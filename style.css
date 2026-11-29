@@ -1,7 +1,7 @@
 /* Wilder landing page. Style locked for the MVP (Wilder-planning DECISIONS.md, 20 Nov 2026):
    colour C2 (pink on warm paper, green), typeface Outfit for everything, mark N1, headline
    "Trips, / friends, / hassle" with "hassle" struck through in pink, illustration V1 (lines that merge into the W). */
-:root {
+.wp-project {
   --pink: #EC4274;
   --paper: #F4EEE2;
   --green: #3FA77D;
@@ -11,26 +11,25 @@
   --card: #fbf8f2;
   --radius: 18px;
 }
-* { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
-body { margin: 0; background: var(--paper); color: var(--ink); font-family: "Outfit", system-ui, sans-serif;
+.wp-project * { box-sizing: border-box; }
+.wp-project { margin: 0; background: var(--paper); color: var(--ink); font-family: WilderOutfit, "Outfit", system-ui, sans-serif;
   font-size: 18px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
-a { color: inherit; }
-h1, h2, h3 { line-height: 1.05; margin: 0; letter-spacing: -0.02em; }
+.wp-project a { color: inherit; }
+.wp-project :is(h1, h2, h3) { line-height: 1.05; margin: 0; letter-spacing: -0.02em; }
 
 .bar { position: sticky; top: 0; z-index: 5; display: flex; justify-content: space-between; align-items: center;
   padding: 14px clamp(20px, 5vw, 64px); background: color-mix(in srgb, var(--paper) 88%, transparent);
   backdrop-filter: blur(8px); border-bottom: 1px solid transparent; }
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 700; font-size: 22px; }
 .brand svg { width: 34px; height: 34px; color: var(--pink); }
-nav a { margin-left: 22px; text-decoration: none; color: var(--ink-2); font-weight: 500; }
-nav a:hover { color: var(--pink); }
+.wp-project nav a { margin-left: 22px; text-decoration: none; color: var(--ink-2); font-weight: 500; }
+.wp-project nav a:hover { color: var(--pink); }
 
-section { padding: clamp(56px, 9vw, 120px) clamp(20px, 5vw, 64px); max-width: 1240px; margin: 0 auto; }
+.wp-project section { padding: clamp(56px, 9vw, 120px) clamp(20px, 5vw, 64px); max-width: 1240px; margin: 0 auto; }
 
 .hero { display: grid; grid-template-columns: 1.15fr 1fr; gap: 40px; align-items: center; padding-top: clamp(32px, 6vw, 80px); }
-h1 { font-size: clamp(64px, 11vw, 148px); font-weight: 800; letter-spacing: -0.045em; line-height: 0.92; }
-h1 span { display: block; }
+.wp-project h1 { font-size: clamp(64px, 11vw, 148px); font-weight: 800; letter-spacing: -0.045em; line-height: 0.92; }
+.wp-project h1 span { display: block; }
 .struck { position: relative; display: inline-block !important; color: color-mix(in srgb, var(--ink) 35%, var(--paper)); }
 .struck::after { content: ""; position: absolute; left: -2%; right: -2%; top: 54%; height: 0.11em; background: var(--pink);
   border-radius: 99px; transform: rotate(-4deg) scaleX(0); transform-origin: left; animation: strike .7s .5s cubic-bezier(.3,.7,.2,1) forwards; }
@@ -54,7 +53,7 @@ h1 span { display: block; }
   animation: land .6s .95s cubic-bezier(.2,1.3,.4,1) forwards; }
 @keyframes land { to { opacity: 1; transform: translateY(-50%) scale(1); } }
 
-h2 { font-size: clamp(36px, 5vw, 60px); font-weight: 700; }
+.wp-project h2 { font-size: clamp(36px, 5vw, 60px); font-weight: 700; }
 .steps { list-style: none; padding: 0; margin: 44px 0 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
 .steps li { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 26px 24px; }
 .steps b { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--pink); color: #fff; font-size: 18px; margin-bottom: 18px; }
@@ -103,10 +102,10 @@ h2 { font-size: clamp(36px, 5vw, 60px); font-weight: 700; }
 .updated { font-size: 14px; color: var(--ink-2); margin-top: 36px; }
 .loading { color: var(--ink-2); }
 
-footer { background: var(--ink); color: var(--paper); text-align: center; padding: 72px 24px 48px; }
+.wp-project footer { background: var(--ink); color: var(--paper); text-align: center; padding: 72px 24px 48px; }
 .tagline { font-size: clamp(30px, 4vw, 46px); font-weight: 700; margin: 0; letter-spacing: -0.02em; }
 .credit { opacity: .7; margin: 8px 0 30px; }
-footer .small { font-size: 14px; opacity: .55; }
+.wp-project footer .small { font-size: 14px; opacity: .55; }
 
 @media (max-width: 900px) {
   .hero, .further { grid-template-columns: 1fr; }
@@ -114,13 +113,22 @@ footer .small { font-size: 14px; opacity: .55; }
   .steps { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 560px) {
-  body { font-size: 17px; }
-  nav a:first-child { display: none; }
+  .wp-project { font-size: 17px; }
+  .wp-project nav a:first-child { display: none; }
   .steps { grid-template-columns: 1fr; }
   .qs { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) {
-  *, *::after { animation: none !important; transition: none !important; }
+  .wp-project *, .wp-project *::after { animation: none !important; transition: none !important; }
   .lines path { stroke-dashoffset: 0; } .mark { opacity: 1; transform: translateY(-50%); }
   .struck::after { transform: rotate(-4deg); }
+}
+
+#wilder-press .wp-header .wp-research { font-size: 15px; font-weight: 520; }
+#wilder-press .wp-header .wp-research:hover { text-decoration: underline; }
+@media (max-width: 760px) {
+  #wilder-press .wp-header .wp-research { font-size: 13px; }
+}
+@media (max-width: 420px) {
+  #wilder-press .wp-header .wp-how { display: none; }
 }

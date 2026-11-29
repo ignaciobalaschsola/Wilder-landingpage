@@ -1,6 +1,6 @@
 # Wilder landing page
 
-The public page at **https://landingpage.wildertrips.app**. It says what Wilder is, and shows our two KTH
+The public page at **https://landingpage.wildertrips.app**. It opens with a 32-second illustrated trip that visitors can play or scroll through, and shows our two KTH
 surveys as research: every question, and how many people picked each answer.
 
 ## How it is served
@@ -12,7 +12,8 @@ page within about a minute.
 
 | File | What it is |
 |---|---|
-| `index.html` | The page: hero, how a trip happens, friends first, research |
+| `index.html` | The trip film, FAQ, how a trip happens, friends first and research |
+| `film/` | Scroll-driven scenes, locally served typeface and downloadable movie |
 | `style.css` | The locked MVP style: pink `#EC4274` on paper `#F4EEE2`, green `#3FA77D`, Outfit, the N1 mark |
 | `research.js` | Draws the research section from `data/research.json` |
 | `data/research.json` | Survey totals only (written by the script below, never by hand) |
