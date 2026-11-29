@@ -1,0 +1,681 @@
+{
+ "updated": "2026-11-29",
+ "surveys": [
+  {
+   "key": "travellers",
+   "name": "Travellers",
+   "who": "People who travel with friends",
+   "title": "Trips with friends: a KTH student project",
+   "intro": "Hi! We are a team of KTH students studying how groups of friends plan trips together, for the course Innovative Business Models. It takes about 7 minutes: most questions are one tap, and three ask for a short story, which helps us most. Answers are anonymous unless you choose to leave your contact at the end, they are only used for this course project, and you can skip any question.",
+   "answer_url": "https://forms.office.com/Pages/ResponsePage.aspx?id=DQSIkWdsW0yxEjajBLZtrQAAAAAAAAAAAAO__SHEHmpUQ0FKQThCUUE1QkdXQldTUzNKSlI3VlZETy4u",
+   "minutes": 7,
+   "responses": 0,
+   "sections": [
+    {
+     "title": "Who answered",
+     "questions": [
+      {
+       "title": "How old are you?",
+       "kind": "single",
+       "answered": null,
+       "choices": [
+        "18-20",
+        "21-24",
+        "25-29",
+        "30-35",
+        "36 or older"
+       ]
+      },
+      {
+       "title": "Which country do you live in?",
+       "kind": "single",
+       "answered": null,
+       "choices": [
+        "Sweden",
+        "Spain",
+        "India",
+        "Another European country",
+        "USA",
+        "Another country"
+       ]
+      },
+      {
+       "title": "What do you do?",
+       "kind": "single",
+       "answered": null,
+       "choices": [
+        "Student",
+        "Working",
+        "Both studying and working",
+        "Neither"
+       ]
+      },
+      {
+       "title": "How much did you spend in total on trips in the last 12 months?",
+       "kind": "single",
+       "answered": null,
+       "choices": [
+        "Under 500 euros",
+        "500-1,000 euros",
+        "1,000-2,500 euros",
+        "More than 2,500 euros"
+       ]
+      }
+     ]
+    },
+    {
+     "title": "The last trip that happened",
+     "questions": [
+      {
+       "title": "In the last 12 months, how many trips with friends (at least one night away) did your group talk about?",
+       "kind": "single",
+       "answered": null,
+       "choices": [
+        "None",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5 or more"
+       ]
+      },
+      {
+       "title": "And how many of them actually happened?",
+       "kind": "single",
+       "answered": null,
+       "choices": [
+        "None",
+        "1",
+        "2",
+        "3",
+        "4 or more"
+       ]
+      },
+      {
+       "title": "On the last trip that did happen, how many of you went?",
+       "kind": "single",
+       "answered": null,
+       "choices": [
+        "2",
+        "3-4",
+        "5-6",
+        "7-10",
+        "More than 10"
+       ]
+      },
+      {
+       "title": "Roughly how much did that trip cost you per person, everything included?",
+       "kind": "single",
+       "answered": null,
+       "choices": [
+        "Under 200 euros",
+        "200-400 euros",
+        "400-700 euros",
+        "700-1,000 euros",
+        "More than 1,000 euros"
+       ]
+      },
+      {
+       "title": "How did your group agree on the dates?",
+       "kind": "single",
+       "answered": null,
+       "choices": [
+        "Back and forth in the group chat",
+        "A poll (WhatsApp poll, Doodle or similar)",
+        "A shared calendar",
+        "One person decided and the others joined",
+        "The dates were fixed (a holiday or an event)",
+        "Other"
+       ]
+      },
+      {
+       "title": "How did you book it?",
+       "kind": "multi",
+       "answered": null,
+       "choices": [
+        "Each person booked their own flights or trains",
+        "One person booked for everyone and the others paid them back",
+        "A travel agency or package",
+        "Airbnb or hotel booked together",
+        "Other"
+       ]
+      },
+      {
+       "title": "Tell us the story of that trip: who had the idea, who organised it, and how long it took from the first message until everyone had booked.",
+       "kind": "text",
+       "answered": null
+      }
+     ]
+    },
+    {
+     "title": "What gets in the way",
+     "questions": [
+      {
+       "title": "Has your group ever shared when everyone is free, in a shared calendar or a date poll?",
+       "kind": "single",
+       "answered": null,
+       "choices": [
+        "Yes, often",
+        "Yes, once or twice",
+        "No, never"
+       ]
+      },
+      {
+       "title": "What were the hardest parts of organising trips with your friends?",
+       "kind": "multi",
+       "answered": null,
+       "choices": [
+        "Finding dates that work for everyone",
+        "Finding people who want to come",
+        "Agreeing on where to go",
+        "Agreeing on a budget",
+        "One person having to do all the organising",
+        "Paying for others and chasing the money",
+        "Comparing prices and options",
+        "Nothing was hard",
+        "Other"
+       ]
+      },
+      {
+       "title": "In the last 12 months, did your friends talk about a trip that never happened?",
+       "kind": "single",
+       "answered": null,
+       "choices": [
+        "Yes, more than one",
+        "Yes, one",
+        "No"
+       ]
+      },
+      {
+       "title": "If yes: tell us about the last one. What was the plan, and what stopped it?",
+       "kind": "text",
+       "answered": null
+      },
+      {
+       "title": "If yes: what stopped it?",
+       "kind": "multi",
+       "answered": null,
+       "choices": [
+        "The dates never lined up",
+        "Too expensive, or we could not agree on a budget",
+        "Nobody took the lead",
+        "We could not agree on where to go",
+        "People dropped out",
+        "Not enough people could come",
+        "Booking got too complicated",
+        "Other"
+       ]
+      },
+      {
+       "title": "If yes: what did you do instead?",
+       "kind": "multi",
+       "answered": null,
+       "choices": [
+        "Nothing",
+        "A smaller trip with fewer people",
+        "A day trip or a weekend at home",
+        "Travelled alone or with a partner",
+        "It is postponed, still planned",
+        "Other"
+       ]
+      }
+     ]
+    },
+    {
+     "title": "Beyond close friends",
+     "questions": [
+      {
+       "title": "In the last 12 months, did a trip you wanted to take not happen, or end up smaller, because not enough of your friends could come?",
+       "kind": "single",
+       "answered": null,
+       "choices": [
+        "Yes, more than once",
+        "Yes, once",
+        "No",
+        "I didn't try to plan a trip in the last 12 months"
+       ]
+      },
+      {
+       "title": "If yes: what happened the last time?",
+       "kind": "single",
+       "answered": null,
+       "choices": [
+        "The trip was cancelled",
+        "We went with fewer people",
+        "Someone invited people from outside the group",
+        "We joined an organised group trip (student association, Erasmus network or similar)",
+        "I went alone",
+        "Other"
+       ]
+      },
+      {
+       "title": "In the last 3 years, how many trips (at least one night away) have you taken where at least one person was a friend of a friend?",
+       "kind": "single",
+       "answered": null,
+       "choices": [
+        "None",
+        "1",
+        "2-3",
+        "4 or more"
+       ]
+      },
+      {
+       "title": "If at least one: how did it go with them?",
+       "kind": "single",
+       "answered": null,
+       "choices": [
+        "We became friends",
+        "It was fine",
+        "It was a bit awkward",
+        "It went badly"
+       ]
+      },
+      {
+       "title": "Has a friend ever asked to bring someone you didn't know on a trip or a weekend away? What did you say?",
+       "kind": "single",
+       "answered": null,
+       "choices": [
+        "Yes, and I said yes",
+        "Yes, and I said it depends who it is",
+        "Yes, and I said no",
+        "That has never happened"
+       ]
+      },
+      {
+       "title": "For a 3-day trip, who would you be comfortable going with? Tick all that apply.",
+       "kind": "multi",
+       "answered": null,
+       "choices": [
+        "Close friends",
+        "A friend of a friend, if our mutual friend comes too",
+        "A friend of a friend, even if our mutual friend doesn't come",
+        "Someone with similar interests whom nobody in the group knows"
+       ]
+      }
+     ]
+    },
+    {
+     "title": "Tools, fees and points",
+     "questions": [
+      {
+       "title": "What has your group used to organise trips?",
+       "kind": "multi",
+       "answered": null,
+       "choices": [
+        "Only the group chat",
+        "Polls (WhatsApp poll, Doodle, When2meet)",
+        "Shared documents or spreadsheets",
+        "Cost-splitting apps (Splitwise, Tricount)",
+        "Trip-planning apps (Wanderlog, TripIt or similar)",
+        "A travel agency",
+        "Nothing in particular",
+        "Other"
+       ]
+      },
+      {
+       "title": "The last time you paid a booking or service fee (Airbnb, Booking, a travel agency, a ticket site), was it worth it?",
+       "kind": "single",
+       "answered": null,
+       "choices": [
+        "Yes, worth it",
+        "Acceptable",
+        "No, but there was no other way",
+        "I did not notice it",
+        "I have not paid one in the last 12 months"
+       ]
+      },
+      {
+       "title": "Which points or loyalty programmes do you actually use?",
+       "kind": "multi",
+       "answered": null,
+       "choices": [
+        "Airline miles",
+        "Hotel points",
+        "Booking Genius or Airbnb rewards",
+        "Bank or card cashback",
+        "None",
+        "Other"
+       ]
+      },
+      {
+       "title": "Has a points or rewards programme ever changed where you booked?",
+       "kind": "single",
+       "answered": null,
+       "choices": [
+        "Yes, several times",
+        "Yes, once",
+        "No",
+        "I do not use any"
+       ]
+      },
+      {
+       "title": "In the last 12 months, did any points or rewards you had expire without being used?",
+       "kind": "single",
+       "answered": null,
+       "choices": [
+        "Yes",
+        "No",
+        "I don't collect any",
+        "Probably",
+        "Not sure"
+       ]
+      }
+     ]
+    },
+    {
+     "title": "Would Wilder help?",
+     "questions": [
+      {
+       "title": "Think of the trip that never happened, or the last trip you organised. Would Wilder have changed what happened? How?",
+       "kind": "text",
+       "answered": null
+      },
+      {
+       "title": "Which parts would help your group most? Pick up to two.",
+       "kind": "multi",
+       "answered": null,
+       "choices": [
+        "Seeing when everyone is free",
+        "Getting a ready trip proposal",
+        "Complete offers from travel agencies",
+        "Each person paying only their own share",
+        "Rewards on the next trip",
+        "None of it"
+       ]
+      },
+      {
+       "title": "What could stop your group from using it?",
+       "kind": "multi",
+       "answered": null,
+       "choices": [
+        "We already manage fine without it",
+        "Friends would not share when they are free",
+        "I would not trust a new app with payments",
+        "We prefer to find and book everything ourselves",
+        "The extra fee",
+        "Agency trips feel too packaged",
+        "Nothing would stop us",
+        "Other"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "agencies",
+   "name": "Travel agencies",
+   "who": "People who work at a travel agency or a travel start-up",
+   "title": "Group trips for travel agencies: a KTH student project",
+   "intro": "Hello! We are a team of KTH students working on a course project (Innovative Business Models) about how groups of friends book trips with travel agencies. We would value your view as a professional. It takes about 6 minutes: most questions are one tap, and one asks for a short story. Answers are only used for this course project and are anonymous unless you leave your contact details at the end. You can skip any question.",
+   "answer_url": "https://forms.office.com/Pages/ResponsePage.aspx?id=DQSIkWdsW0yxEjajBLZtrQAAAAAAAAAAAAO__SHEHmpUMUQ2Uks2VVcySlBWV1U0OEVCNkRBOExHUy4u",
+   "minutes": 8,
+   "responses": 0,
+   "sections": [
+    {
+     "title": "Who answered",
+     "questions": [
+      {
+       "title": "What is your role?",
+       "kind": "single",
+       "answered": null,
+       "choices": [
+        "Owner or founder",
+        "Manager",
+        "Sales or bookings",
+        "Marketing",
+        "Other"
+       ]
+      },
+      {
+       "title": "Where is your agency based?",
+       "kind": "single",
+       "answered": null,
+       "choices": [
+        "Sweden",
+        "Spain",
+        "Another European country",
+        "Outside Europe"
+       ]
+      },
+      {
+       "title": "Where do your trips go?",
+       "kind": "multi",
+       "answered": null,
+       "choices": [
+        "Within our own country",
+        "Elsewhere in Europe",
+        "Outside Europe"
+       ]
+      },
+      {
+       "title": "How many people work at your agency?",
+       "kind": "single",
+       "answered": null,
+       "choices": [
+        "1-5",
+        "6-20",
+        "21-100",
+        "More than 100"
+       ]
+      },
+      {
+       "title": "What kinds of trips do you sell?",
+       "kind": "multi",
+       "answered": null,
+       "choices": [
+        "City breaks",
+        "Ski and snow",
+        "Beach and sun",
+        "Festivals and events",
+        "Adventure and outdoor",
+        "Tailor-made trips",
+        "Other"
+       ]
+      },
+      {
+       "title": "What did one of your trips cost per person, on average, over the last year?",
+       "kind": "single",
+       "answered": null,
+       "choices": [
+        "Under 250 euros",
+        "250-500 euros",
+        "500-1,000 euros",
+        "More than 1,000 euros"
+       ]
+      }
+     ]
+    },
+    {
+     "title": "How agencies win customers",
+     "questions": [
+      {
+       "title": "Where did most of your customers come from in the last year?",
+       "kind": "multi",
+       "answered": null,
+       "choices": [
+        "Our own website and search",
+        "Social media and ads",
+        "Booking platforms and resellers",
+        "Repeat customers and word of mouth",
+        "Schools, companies or associations",
+        "Other"
+       ]
+      },
+      {
+       "title": "Roughly what share of a trip's price did you spend to win the customer last year (ads, platform fees, sales time)?",
+       "kind": "single",
+       "answered": null,
+       "choices": [
+        "Under 3%",
+        "3-6%",
+        "6-10%",
+        "10-15%",
+        "More than 15%",
+        "I don't know"
+       ]
+      },
+      {
+       "title": "Which platforms or resellers do you sell through?",
+       "kind": "multi",
+       "answered": null,
+       "choices": [
+        "Booking.com or Expedia",
+        "GetYourGuide or Viator",
+        "Airbnb Experiences",
+        "Other agencies or local resellers",
+        "None",
+        "Other"
+       ]
+      },
+      {
+       "title": "On average, what commission do they charge you?",
+       "kind": "single",
+       "answered": null,
+       "choices": [
+        "We do not use any",
+        "Under 10%",
+        "10-15%",
+        "15-20%",
+        "More than 20%",
+        "I don't know"
+       ]
+      },
+      {
+       "title": "Are they worth it?",
+       "kind": "single",
+       "answered": null,
+       "choices": [
+        "Yes, they bring customers we would not get",
+        "Only some of them",
+        "No, but we need them",
+        "We do not use any"
+       ]
+      },
+      {
+       "title": "When others sell your trips, who takes the payment from the traveller?",
+       "kind": "single",
+       "answered": null,
+       "choices": [
+        "The platform, which then pays us",
+        "The traveller pays us directly",
+        "It depends on the platform",
+        "We do not sell through others"
+       ]
+      }
+     ]
+    },
+    {
+     "title": "Groups of friends aged 18 to 35",
+     "questions": [
+      {
+       "title": "In the last 12 months, how often did groups of friends aged 18 to 35 contact you?",
+       "kind": "single",
+       "answered": null,
+       "choices": [
+        "Never",
+        "1-5 times",
+        "6-20 times",
+        "More than 20 times"
+       ]
+      },
+      {
+       "title": "Think of the last group of friends aged 18 to 35 that contacted you. What did they ask for, what happened next, and did they book? Why or why not?",
+       "kind": "text",
+       "answered": null
+      },
+      {
+       "title": "How quickly did you send that group an offer?",
+       "kind": "single",
+       "answered": null,
+       "choices": [
+        "The same day",
+        "Within 2 days",
+        "3 to 7 days",
+        "More than a week",
+        "We did not send one"
+       ]
+      },
+      {
+       "title": "Roughly how many hours of work did that offer take?",
+       "kind": "single",
+       "answered": null,
+       "choices": [
+        "Under 1 hour",
+        "1-3 hours",
+        "3-8 hours",
+        "More than 8 hours"
+       ]
+      },
+      {
+       "title": "When you quote for a group, how many other agencies are usually quoting too?",
+       "kind": "single",
+       "answered": null,
+       "choices": [
+        "None",
+        "1-2",
+        "3-5",
+        "More than 5",
+        "I don't know"
+       ]
+      },
+      {
+       "title": "How often do you win those groups?",
+       "kind": "single",
+       "answered": null,
+       "choices": [
+        "Less than 1 in 5",
+        "Between 1 in 5 and half",
+        "More than half",
+        "I don't know"
+       ]
+      },
+      {
+       "title": "What does one serious group enquiry cost you today (ads, fairs, sales time)?",
+       "kind": "single",
+       "answered": null,
+       "choices": [
+        "Under 10 euros",
+        "10-50 euros",
+        "50-150 euros",
+        "More than 150 euros",
+        "I don't know"
+       ]
+      }
+     ]
+    },
+    {
+     "title": "Discounts",
+     "questions": [
+      {
+       "title": "Which discounts do you give today?",
+       "kind": "multi",
+       "answered": null,
+       "choices": [
+        "Early booking",
+        "Group size",
+        "Repeat customers",
+        "Students or young people",
+        "Last minute",
+        "None",
+        "Other"
+       ]
+      },
+      {
+       "title": "How big is your usual discount?",
+       "kind": "single",
+       "answered": null,
+       "choices": [
+        "Under 3%",
+        "3-5%",
+        "5-10%",
+        "More than 10%",
+        "We do not give discounts"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

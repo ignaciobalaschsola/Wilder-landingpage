@@ -1,0 +1,67 @@
+#!/usr/bin/env python3
+"""sync-research: refresh the research section of landingpage.wildertrips.app.
+
+Reads both Wilder surveys from Microsoft Forms through Ignacio's logged-in Safari (one tab, about
+10 seconds), keeps a private copy of the raw answers in the Wilder team drive, writes only the totals
+to data/research.json, and with --push commits and pushes them so GitHub Pages republishes the page.
+
+    scripts/sync-research            # fetch, count, write data/research.json
+    scripts/sync-research --push     # ... and commit + push if the totals changed
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(REPO / "scripts"))
+
+from sync_research.count import count_survey, leaked  # noqa: E402
+from sync_research.safari_fetch import fetch_forms  # noqa: E402
+
+PRIVATE_COPY = Path.home() / ("Library/CloudStorage/OneDrive-KTH/Wilder/Wilder Team Drive/05 Business Model/"
+                              "IBM Team Project/Data and scripts/Interviews/raw answers")
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--push", action="store_true", help="commit and push data/research.json if it changed")
+    ap.add_argument("--from-file", type=Path, help="count a saved raw fetch instead of opening Safari (for testing)")
+    args = ap.parse_args()
+
+    cfg = json.loads((REPO / "research/config.json").read_text())
+    if args.from_file:
+        raw = json.loads(args.from_file.read_text())
+    else:
+        raw = fetch_forms(cfg["api_base"], {s["key"]: s["form_id"] for s in cfg["surveys"]})
+        if PRIVATE_COPY.parent.exists():
+            PRIVATE_COPY.mkdir(exist_ok=True)
+            (PRIVATE_COPY / f"forms {time.strftime('%Y-%m-%d %H%M')}.json").write_text(json.dumps(raw, ensure_ascii=False))
+
+    surveys = [count_survey(s, raw[s["key"]]["form"], raw[s["key"]]["responses"]) for s in cfg["surveys"]]
+    problems = leaked({"surveys": surveys}, raw)
+    if problems:
+        sys.exit(f"STOPPED, nothing written: personal text would be published: {problems[:5]}")
+    out = REPO / "data/research.json"
+    old = json.loads(out.read_text()) if out.exists() else {}
+    new = {"updated": old.get("updated"), "surveys": surveys}
+    if old.get("surveys") != surveys:
+        new["updated"] = time.strftime("%Y-%m-%d")
+    out.write_text(json.dumps(new, ensure_ascii=False, indent=1) + "\n")
+    print(" · ".join(f"{s['name']}: {s['responses']} answers" for s in surveys))
+
+    if args.push and old.get("surveys") != surveys:
+        git = ["git", "-C", str(REPO)]
+        subprocess.run([*git, "add", "data/research.json"], check=True)
+        subprocess.run([*git, "commit", "-qm", "Research: refresh survey totals"], check=True)
+        subprocess.run([*git, "push", "-q"], check=True)
+        print("pushed")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

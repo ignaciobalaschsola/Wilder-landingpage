@@ -1,0 +1,6 @@
+docs/.preview/
+.DS_Store
+__pycache__/
+# raw survey answers never go to GitHub; they live in the Wilder team drive
+*raw*.json
+forms *.json

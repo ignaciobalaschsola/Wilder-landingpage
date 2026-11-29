@@ -1,0 +1,40 @@
+{
+  "_what": "Which Microsoft Forms surveys sync-research reads, how their questions are grouped on the page, and which questions never leave the Mac. Questions are matched by the start of their title.",
+  "api_base": "https://forms.cloud.microsoft/formapi/api/9188040d-6c67-4c5b-b112-36a304b66dad/users/00000000-0000-0000-0003-bffd21c41e6a/",
+  "surveys": [
+    {
+      "key": "travellers",
+      "name": "Travellers",
+      "who": "People who travel with friends",
+      "form_id": "DQSIkWdsW0yxEjajBLZtrQAAAAAAAAAAAAO__SHEHmpUQ0FKQThCUUE1QkdXQldTUzNKSlI3VlZETy4u",
+      "answer_url": "https://forms.office.com/Pages/ResponsePage.aspx?id=DQSIkWdsW0yxEjajBLZtrQAAAAAAAAAAAAO__SHEHmpUQ0FKQThCUUE1QkdXQldTUzNKSlI3VlZETy4u",
+      "minutes": 7,
+      "counts_only_if_yes": ["I am 18 or older and agree"],
+      "never_publish": ["I am 18 or older and agree", "Want your friend group to be among the first", "Can we call you"],
+      "sections": [
+        {"title": "Who answered", "starts_at": "How old are you?"},
+        {"title": "The last trip that happened", "starts_at": "In the last 12 months, how many trips with friends"},
+        {"title": "What gets in the way", "starts_at": "Has your group ever shared when everyone is free"},
+        {"title": "Beyond close friends", "starts_at": "In the last 12 months, did a trip you wanted to take not happen"},
+        {"title": "Tools, fees and points", "starts_at": "What has your group used to organise trips?"},
+        {"title": "Would Wilder help?", "starts_at": "Think of the trip that never happened"}
+      ]
+    },
+    {
+      "key": "agencies",
+      "name": "Travel agencies",
+      "who": "People who work at a travel agency or a travel start-up",
+      "form_id": "DQSIkWdsW0yxEjajBLZtrQAAAAAAAAAAAAO__SHEHmpUMUQ2Uks2VVcySlBWV1U0OEVCNkRBOExHUy4u",
+      "answer_url": "https://forms.office.com/Pages/ResponsePage.aspx?id=DQSIkWdsW0yxEjajBLZtrQAAAAAAAAAAAAO__SHEHmpUMUQ2Uks2VVcySlBWV1U0OEVCNkRBOExHUy4u",
+      "minutes": 8,
+      "counts_only_if_yes": ["I agree that my answers are used", "Do you work at a travel agency"],
+      "never_publish": ["I agree that my answers are used", "Do you work at a travel agency", "Who else in the travel industry", "Would you like to receive real group requests"],
+      "sections": [
+        {"title": "Who answered", "starts_at": "What is your role?"},
+        {"title": "How agencies win customers", "starts_at": "Where did most of your customers come from"},
+        {"title": "Groups of friends aged 18 to 35", "starts_at": "In the last 12 months, how often did groups of friends"},
+        {"title": "Discounts", "starts_at": "Which discounts do you give today?"}
+      ]
+    }
+  ]
+}

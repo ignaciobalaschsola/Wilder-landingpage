@@ -1,0 +1,188 @@
+title: Wilder landing page with live research
+summary: >
+  landingpage.wildertrips.app is a one-page site on GitHub Pages. It says what Wilder is, asks visitors to take the
+  two KTH surveys, and shows every survey question with its answer counts. A small script on the Mac reads the
+  answers from Microsoft Forms through his logged-in Safari, adds them up, and pushes only the totals to the site.
+kind: system
+stage: proposed
+project_path: /Users/ignaciobalaschsola/Documents/Wilder/Wilder-landingpage
+
+glance:
+  headline: One static page; the survey totals reach it through a Mac script, never the raw answers.
+  hero: where
+  numbers:
+    - {value: "57", label: "survey questions shown (33 travellers, 24 agencies)"}
+    - {value: "0", label: "answers so far: the charts fill in as they arrive"}
+    - {value: "0", label: "names, emails or stories published"}
+  ask: Totals only on the page, refreshed when an agent runs the script?
+
+places:
+  - {id: forms, name: Microsoft Forms, device: database, note: "2 surveys, his account"}
+  - {id: mac, name: Mac, device: macbook, note: "his Safari login"}
+  - {id: github, name: GitHub Pages, device: server, note: "public repo Wilder-landingpage"}
+  - {id: ionos, name: IONOS DNS, device: server, note: "landingpage CNAME, done"}
+lanes: [the page, the research]
+
+panels:
+  - id: where
+    kind: map
+    title: What runs where
+    main: [forms-api, sync, totals, site]
+    caption: "4 parts; the raw answers stay on the Mac and in Forms, only the totals file goes to GitHub."
+  - id: visitor
+    kind: scene
+    title: What a visitor sees
+    when: "a friend opens the link from WhatsApp"
+    caption: "Top: what Wilder does in one line. Middle: how a trip happens, in 4 steps. Bottom: the research, with a button to answer."
+    things:
+      - {device: iphone, x: 50, y: 82}
+      - {cast: claude, x: 20, y: 86, pose: front, say: "Wilder proposes the trip; friends say yes; agencies bid."}
+  - id: pick-refresh
+    kind: compare
+    title: How do the answers reach the page?
+    decision: refresh
+    caption: "Forms needs his Microsoft login, so the script borrows his Safari; that opens a window for about 10 seconds."
+  - id: pick-privacy
+    kind: compare
+    title: What of the answers is public?
+    decision: privacy
+    caption: "33 + 24 questions: one-click questions as bar counts; the 7 free-text questions show only how many people answered."
+  - id: pick-tech
+    kind: compare
+    title: How the page is built
+    decision: tech
+    caption: "3 files (HTML, CSS, JS), 0 build steps, so Pep and Akiki can edit it on GitHub directly."
+
+explain:
+  problem:
+    text: "29 Nov: wildertrips.app is bought but shows nothing, and the 2 surveys (57 questions) are visible only to Ignacio inside Microsoft Forms."
+    picture: web
+  idea: A one-page site that explains Wilder and shows the survey results as live research.
+  like: Like a shop window with a noticeboard of what customers told us.
+  stages:
+    - {name: Read, picture: box, says: The script reads both surveys through his Safari, parts: [forms-api, sync]}
+    - {name: Count, picture: brain, says: It counts the answers to each question, parts: [sync, totals]}
+    - {name: Show, picture: web, says: The page draws the counts as bars, parts: [site]}
+  before: "The domain points nowhere; answers are visible only to him in Forms."
+  after: "landingpage.wildertrips.app explains Wilder and shows the answer counts."
+  example:
+    name: The first answer arrives
+    steps:
+      - {say: "A student answers Form 1: age 21-24, 2 trips talked about, 1 happened.", parts: [forms-api]}
+      - {say: "An agent runs sync-research; it adds 1 to each chosen option.", from: forms-api, to: sync, carry: box, value: 1 answer}
+      - {say: "research.json is pushed; the page shows 1 answer under each question.", from: totals, to: site, carry: box, value: totals}
+  words:
+    - {word: CNAME, means: "a DNS line saying 'this name is really that other name' (landingpage -> ignaciobalaschsola.github.io)"}
+    - {word: GitHub Pages, means: "free web hosting that serves the files of a GitHub repository"}
+    - {word: repo, means: "repository: a project folder kept on GitHub with its full history"}
+    - {word: API, means: "the address a program uses to ask a website for data instead of a page"}
+    - {word: research.json, means: "the file with the totals: for each question, how many chose each option"}
+
+components:
+  - id: forms-api
+    name: Forms answers
+    layer: data
+    does: The two surveys and their raw answers, readable only with his Microsoft login.
+    where: forms
+    lane: the research
+    status: existing
+  - id: sync
+    name: sync-research script
+    layer: job
+    does: Opens one Safari tab, fetches questions and answers, counts them, closes the tab, commits and pushes.
+    where: mac
+    lane: the research
+    status: new
+  - id: totals
+    name: research.json
+    layer: data
+    does: Questions, options and counts; no free text, no contacts, no timestamps.
+    where: github
+    lane: the research
+    status: new
+  - id: site
+    name: The page
+    layer: screen
+    does: Hero, how it works, research with bars, links to both surveys. Wilder pink on paper, Outfit, N1 mark.
+    where: github
+    lane: the page
+    status: new
+  - id: dns
+    name: landingpage CNAME
+    layer: outside
+    does: landingpage.wildertrips.app -> ignaciobalaschsola.github.io (done, HTTPS from GitHub).
+    where: ionos
+    lane: the page
+    status: existing
+
+connections:
+  - {from: forms-api, to: sync, what: questions and answers, how: his Safari login}
+  - {from: sync, to: totals, what: counts, how: git push}
+  - {from: totals, to: site, what: read on page load}
+  - {from: dns, to: site, what: the name}
+
+decisions:
+  - id: refresh
+    question: How do the answers reach the page?
+    chosen: A Mac script, run by an agent when asked (or after a batch of answers)
+    options:
+      - name: A Mac script, run by an agent when asked (or after a batch of answers)
+        pros: Uses the login he already has; nothing new to set up; works today.
+        cons: Opens a Safari tab for about 10 s; totals are only as fresh as the last run.
+      - name: The same script every day, started by the Mac's clock
+        pros: Always fresh.
+        cons: A Safari window appears on his screen daily, which his rules forbid.
+      - name: Forms copies answers to an Excel file in OneDrive; a script reads it
+        pros: No Safari at all.
+        cons: The forms live in his personal Microsoft account, not KTH OneDrive, so the Excel file is not on the Mac.
+    why: The only route that works today without a window popping up on a schedule.
+    confidence: medium
+    about: [sync, forms-api]
+    panel: pick-refresh
+  - id: privacy
+    question: What of the answers is public?
+    chosen: Counts for one-click questions; for free text only how many answered
+    options:
+      - name: Counts for one-click questions; for free text only how many answered
+        pros: Nothing personal can leak; matches the consent text ("anonymously, in a KTH course report").
+        cons: The best material, the stories, is not on the page.
+      - name: Counts plus hand-picked anonymous quotes
+        pros: Stories are the strongest research.
+        cons: Someone must pick and strip each quote by hand.
+    why: The consent line promised a course report, not a public website; quotes can be added later by hand.
+    confidence: high
+    about: [totals]
+    panel: pick-privacy
+  - id: tech
+    question: How is the page built?
+    chosen: Plain HTML, CSS and a little JavaScript
+    options:
+      - name: Plain HTML, CSS and a little JavaScript
+        pros: No build; GitHub Pages serves it as is; teammates edit it in the browser.
+        cons: No components if it grows to many pages.
+      - name: Astro static site with a GitHub Action
+        pros: Components, good for many pages.
+        cons: A build step and an Action to maintain for one page.
+      - name: The old Lovable Wilder-landing repo
+        pros: Already exists.
+        cons: React app from September with the old style; Lovable two-way sync fights hand edits.
+    why: One page, three files; grow into Astro only if it becomes a site.
+    confidence: high
+    about: [site]
+    panel: pick-tech
+
+questions:
+  - id: schedule
+    ask: Should an agent run the refresh automatically each evening while you are at the Mac?
+    default: No, only when asked.
+  - id: quotes
+    ask: Hand-picked anonymous quotes from the stories later?
+    default: Not now.
+
+files:
+  - index.html
+  - style.css
+  - research.js
+  - data/research.json
+  - scripts/sync-research.py
+  - CNAME
