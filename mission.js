@@ -2,8 +2,9 @@
 // can, meeting new people and building bonds that last."
 // The section stays pinned while scrolling through it (style.css .mission-story) and scrolling plays four
 // parts, each with its words fading in underneath:
-//   1. "Get people out into the world": a door in a plain wall swings open onto a bright landscape and
-//      the four friends walk out through it.
+//   1. "Get people out into the world": four homes, one per friend (they live apart and only meet on
+//      the trip); one after another each front door swings open onto a bright landscape and its friend
+//      walks out.
 //   2. "on as many adventures as they can": photos of trips are dealt onto a pile, fast, every one a
 //      different kind of trip (hiking, surfing, skiing, a city, a road trip, sailing, camping, a
 //      festival, cycling, kayaking, a train, a market): any kind of travel counts.
@@ -162,37 +163,58 @@
   }
 
   // ---- the door (part 1) --------------------------------------------------------------------------
-  function door(o, walk, t) {
-    // A plain wall with a door in the middle; the door swings open onto light and green hills,
-    // and the four friends walk out of the room through it, getting smaller as they go.
-    const u = Math.min(W / (W > H ? 100 : 62), H / 75) * 0.85, dw = 22 * u, dh = 40 * u, dx = W / 2 - dw / 2, dy = H * 0.38 - dh / 2;
-    c.fillStyle = "#f2e5cf"; c.fillRect(0, 0, W, H);
-    const fl = c.createLinearGradient(0, dy + dh, 0, H * 0.8); fl.addColorStop(0, "#e2cba6"); fl.addColorStop(1, "#f2e5cf");
-    c.fillStyle = fl; c.fillRect(0, dy + dh, W, H * 0.8 - dy - dh);
+  // Four homes, one per friend: they live apart and only meet on the trip. Laid out like the rooms of
+  // the scene before (beds.js): one row on a wide screen, two by two on a tall one.
+  const WALLS = [["#f3e3c8", "#e6cfa9"], ["#f4dccb", "#e8c6ad"], ["#e3ece0", "#cfdcc9"], ["#f3e6c0", "#e4d29f"]];
+  function doors(q, t) {
+    const wide = W / H > 1.05, cols = wide ? 4 : 2, rowsN = 4 / cols;
+    const rw = Math.min(W * (wide ? 0.88 : 0.9) / (cols + (cols - 1) * 0.07), (H * (wide ? 0.5 : 0.56) / rowsN) / 0.87);
+    const rh = rw * 0.8, gap = rw * 0.07;
+    const x0 = (W - cols * rw - (cols - 1) * gap) / 2, y0 = H * 0.44 - (rowsN * rh + (rowsN - 1) * gap) / 2;
+    FRIENDS.forEach((col, k) => {
+      const o = ease(span(0.02 + k * 0.018, 0.09 + k * 0.018, q)), walk = span(0.07 + k * 0.018, 0.17 + k * 0.018, q);
+      const u = rw / 100;
+      c.save(); c.translate(x0 + (k % cols) * (rw + gap), y0 + Math.floor(k / cols) * (rh + gap)); c.scale(u, u);
+      c.beginPath(); c.roundRect(0, 0, 100, 80, 2.4); c.save(); c.clip();
+      door(k, o, walk);
+      c.shadowColor = "rgba(110,76,40,.4)"; c.shadowBlur = 5 * u * dpr; c.shadowOffsetY = 1.2 * u * dpr;
+      c.lineWidth = 6; c.strokeStyle = "#f2e5cf"; c.beginPath(); c.roundRect(-3, -3, 106, 86, 4); c.stroke();
+      c.restore(); c.restore();
+    });
+  }
+  // One home's wall and front door, in 100 x 80 units: the door swings open onto light and green
+  // hills and the friend walks out through it, getting smaller as they go.
+  function door(k, o, walk) {
+    const dw = 26, dh = 48, dx = 37, dy = 16;
+    const wall = c.createLinearGradient(0, 0, 0, 80); wall.addColorStop(0, WALLS[k][0]); wall.addColorStop(1, WALLS[k][1]);
+    box(0, 0, 100, 80, wall);
+    box(0, 64, 100, 16, "#c9ab86"); box(0, 63.4, 100, 1, "#d8bd98");
+    // Something of each home on the wall: a coat hook, a mirror, a plant, a picture.
+    [() => { box(12, 26, 10, 1.2, "#8f7056"); stroke([[15, 27], [14, 40]], 3, "#7f9a8a"); },
+     () => { oval(17, 32, 6, 8, "#8f7056"); oval(17, 32, 5, 7, "#dfe9ea"); },
+     () => { box(12, 52, 9, 12, "#b38d6b", 1); oval(16.5, 46, 6, 7, "#7ea36c"); },
+     () => { box(10, 22, 14, 11, "#8f7056"); box(11, 23, 12, 9, "#e7b99a"); }][k]();
     // Outside, through the doorway.
     c.save(); c.beginPath(); c.rect(dx, dy, dw, dh); c.clip();
     const g = c.createLinearGradient(0, dy, 0, dy + dh); g.addColorStop(0, "#cfe3e6"); g.addColorStop(1, "#f6e6c4");
-    c.fillStyle = g; c.fillRect(dx, dy, dw, dh);
-    c.translate(dx, dy); c.scale(dw / 100, dh / 180);
-    shape([[0, 120], [30, 96], [56, 112], [80, 92], [100, 104], [100, 180], [0, 180]], "#9fbf8a");
-    shape([[0, 140], [50, 128], [100, 138], [100, 180], [0, 180]], "#86a876");
-    oval(74, 50, 10, 10, "#f6c25a");
+    box(dx, dy, dw, dh, g);
+    shape([[dx, dy + 30], [dx + 8, dy + 24], [dx + 15, dy + 28], [dx + 21, dy + 22], [dx + dw, dy + 26], [dx + dw, dy + dh], [dx, dy + dh]], "#9fbf8a");
+    shape([[dx, dy + 36], [dx + 13, dy + 33], [dx + dw, dy + 35], [dx + dw, dy + dh], [dx, dy + dh]], "#86a876");
+    oval(dx + 19 - k * 2, dy + 10, 2.8, 2.8, "#f6c25a");
     c.restore();
-    // Light spilling into the room.
-    c.save(); c.globalAlpha = 0.35 * o; shape([[dx, dy + dh], [dx + dw, dy + dh], [dx + dw + 30 * u, H], [dx - 30 * u, H]], "#fff4d8"); c.restore();
+    // Light spilling onto the floor.
+    c.save(); c.globalAlpha = 0.4 * o; shape([[dx, dy + dh], [dx + dw, dy + dh], [dx + dw + 14, 80], [dx - 14, 80]], "#fff4d8"); c.restore();
     // The door leaf, turning on its hinge (left), seen narrower as it opens.
-    const leaf = dw * (1 - 0.86 * o);
-    box(dx, dy, leaf, dh, "#a57d5e"); box(dx + leaf * 0.1, dy + dh * 0.06, leaf * 0.8, dh * 0.38, "#b38d6b"); box(dx + leaf * 0.1, dy + dh * 0.52, leaf * 0.8, dh * 0.4, "#b38d6b");
-    oval(dx + leaf * 0.86, dy + dh * 0.52, 0.9 * u, 0.9 * u, "#e3c47a");
-    box(dx - 1.6 * u, dy - 1.6 * u, dw + 3.2 * u, 1.6 * u, "#8f7056"); box(dx - 1.6 * u, dy, 1.6 * u, dh, "#8f7056"); box(dx + dw, dy, 1.6 * u, dh, "#8f7056");
-    // The friends: from the front of the room into the doorway and out.
-    FRIENDS.forEach((col, i) => {
-      const p = ease(clamp(walk * 1.5 - i * 0.16));
-      if (p >= 1) return;
-      const x0 = W / 2 + (i - 1.5) * 7 * u, y0 = dy + dh + 14 * u;
-      const x = mix(x0, W / 2 + (i - 1.5) * 2 * u, p), y = mix(y0, dy + dh * 0.86, p), s = mix(1.45, 0.9, p) * u;
-      c.save(); c.globalAlpha = 1 - span(0.85, 1, p); fig(x, y, s, col, i, "walk"); c.restore();
-    });
+    const leaf = dw * (1 - 0.86 * o), wood = ["#a57d5e", "#8f6f8a", "#6f8c80", "#b0805a"][k];
+    box(dx, dy, leaf, dh, wood); c.globalAlpha = 0.25; box(dx + leaf * 0.12, dy + 3, leaf * 0.76, 19, "#ffffff"); box(dx + leaf * 0.12, dy + 25, leaf * 0.76, 20, "#ffffff"); c.globalAlpha = 1;
+    oval(dx + leaf * 0.86, dy + dh * 0.52, 0.9, 0.9, "#e3c47a");
+    box(dx - 2, dy - 2, dw + 4, 2, "#8f7056"); box(dx - 2, dy, 2, dh, "#8f7056"); box(dx + dw, dy, 2, dh, "#8f7056");
+    // The friend: from the front of the room into the doorway and out.
+    const p = ease(clamp(walk));
+    if (p < 1) {
+      const x = mix(50 + (k % 2 ? 6 : -6), 50, p), y = mix(78, dy + dh - 3, p), sc = mix(1.9, 1.05, p);
+      c.save(); c.globalAlpha = 1 - span(0.85, 1, p); fig(x, y, sc, FRIENDS[k], k, "walk"); c.restore();
+    }
   }
 
   // ---- layout and the scroll timeline ---------------------------------------------------------------
@@ -216,7 +238,7 @@
     c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
     // 1. The door (fades as the first photo lands on it).
     const doorFade = 1 - span(0.2, 0.26, q);
-    if (doorFade > 0) { c.save(); c.globalAlpha = doorFade; door(ease(span(0.02, 0.1, q)), span(0.07, 0.2, q), t); c.restore(); }
+    if (doorFade > 0) { c.save(); c.globalAlpha = doorFade; c.fillStyle = "#f2e5cf"; c.fillRect(0, 0, W, H); doors(q, t); c.restore(); }
     // 2-4. The photos: dealt onto the pile, then flown up onto the strings.
     const wide = W > H * 1.1, big = Math.min(W * (wide ? 0.42 : 0.8), H * 0.62 / 0.88);
     const perRow = wide ? 7 : 4, rows = Math.ceil(N / perRow), small = Math.min(W / (perRow + 0.9), H * 0.6 / rows / 0.88);
