@@ -275,7 +275,7 @@
   one('.wp-previous').onclick=()=>step(-1);one('.wp-next').onclick=()=>step(1);
   one('.wp-brand').onclick=e=>{e.preventDefault();jump('idea',0);};
   one('.wp-how').onclick=e=>{e.preventDefault();human();const gap=embedded?host.getBoundingClientRect().top:0;scrollTo(scrollY()+one('#how').getBoundingClientRect().top-gap-one('.wp-header').offsetHeight,reduced.matches?'instant':'smooth');};
-  one('.wp-miss').onclick=()=>change(()=>{state.week='apart';state.decision='interested';},'dates',.85);
+  const miss=one('.wp-miss');if(miss)miss.onclick=()=>change(()=>{state.week='apart';state.decision='interested';},'dates',.85);
   host.addEventListener('scroll',onScroll,{passive:true});
   host.addEventListener('wheel',paceWheel,{passive:false});
   host.addEventListener('touchstart',beginTouch,{passive:true});

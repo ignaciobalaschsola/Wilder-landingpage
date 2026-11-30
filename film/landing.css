@@ -28,7 +28,7 @@ body{margin:0}
 #wilder-press .wp-art canvas{display:block;visibility:hidden;transform-origin:67% 41%}
 #wilder-press .wp-story-text{position:absolute;z-index:2;top:calc(var(--header) + clamp(12px,2.4vh,38px));left:var(--gutter);right:var(--gutter);pointer-events:none;color:var(--ink);opacity:var(--shot-ink,1)}
 #wilder-press .wp-copy{width:min(43%,670px);isolation:isolate}
-#wilder-press .wp-copy h1,#wilder-press #wp-questions h2{font-family:WilderOutfit,Arial,sans-serif;font-weight:675;line-height:.94;letter-spacing:-.059em;text-wrap:balance}
+#wilder-press .wp-copy h1{font-family:WilderOutfit,Arial,sans-serif;font-weight:675;line-height:.94;letter-spacing:-.059em;text-wrap:balance}
 #wilder-press .wp-copy h1{font-size:clamp(47px,min(6.75vw,10.25vh),122px)}
 #wilder-press .wp-copy h1 s{color:var(--pink);text-decoration-color:var(--ink);text-decoration-thickness:.061em}
 #wilder-press .wp-copy em{font-style:normal;color:#98224a}
@@ -65,16 +65,6 @@ body{margin:0}
 #wilder-press .wp-picker{max-width:173px;color:var(--ink);border:0;cursor:pointer;font:550 14px/1.1 WilderOutfit,sans-serif;background:transparent;padding:7px 2px}
 #wilder-press.wp-screening :is(.wp-header nav,.wp-transport,.wp-art-caption,.wp-controls){display:none!important}
 #wilder-press.wp-screening .wp-header{background:none}
-#wilder-press #wp-questions{position:relative;display:grid;grid-template-columns:minmax(0,.83fr) minmax(0,1.25fr);gap:clamp(14px,4vw,80px);background:var(--oat);padding:clamp(44px,7vw,100px) var(--gutter);scroll-margin-top:var(--header)}
-#wilder-press #wp-questions h2{font-size:clamp(43px,5.35vw,91px);line-height:.9}
-#wilder-press .wp-answers details{border-top:1px solid #ab957a}
-#wilder-press .wp-answers details:last-child{border-bottom:1px solid #ab957a}
-#wilder-press .wp-answers summary{display:flex;justify-content:space-between;gap:12px;align-items:center;list-style:none;color:var(--ink);font-weight:570;letter-spacing:-.036em;line-height:1.17;font-size:clamp(18px,1.7vw,27px);padding:15px 0;min-height:48px}
-#wilder-press .wp-answers summary::-webkit-details-marker{display:none}
-#wilder-press .wp-answers summary:after{content:"+";font-size:24px;font-weight:400}
-#wilder-press .wp-answers details[open] summary:after{content:"−"}
-#wilder-press .wp-answers p{margin:0 20px 18px 0;max-width:58ch;color:#503834;font-size:clamp(16px,1.28vw,20px);line-height:1.43;letter-spacing:-.014em}
-#wilder-press .wp-answers .wp-miss{margin:-12px 0 8px}
 #wilder-press footer{padding:23px var(--gutter);display:flex;justify-content:space-between;gap:20px;align-items:center;background:var(--ink);color:var(--stock);font-size:13px}
 #wilder-press .wp-wordmark{font-size:22px}
 #wilder-press .wp-wordmark i{width:24px;height:20px}
@@ -104,9 +94,6 @@ body{margin:0}
   #wilder-press .wp-scene-tools{border:0;background:transparent}
   #wilder-press .wp-scene-tools button{height:38px;width:40px}
   #wilder-press .wp-picker{max-width:185px}
-  #wilder-press #wp-questions{grid-template-columns:1fr;gap:23px}
-  #wilder-press #wp-questions h2{font-size:43px}
-  #wilder-press #wp-questions h2 br{display:none}
   #wilder-press footer>span:last-child{max-width:160px;text-align:right}
 }
 @media(min-aspect-ratio:3/2) and (max-height:550px){

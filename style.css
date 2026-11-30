@@ -1,21 +1,20 @@
 /* Wilder landing page, everything below the film (the film itself is film/landing.css).
    Style locked for the MVP (Wilder-planning DECISIONS.md, 20 Nov 2026): pink on warm paper with green,
-   Outfit for everything. After the film the page stays in the film's paper world: an invitation
-   envelope, a folded paper strip like the film's calendars, and the research pinned to the same cork
-   board the calendars hang on. */
-.wp-project, #wilder-press .wp-yourturn, #wilder-press .wp-flow {
+   Outfit for everything. After the film the page stays in the film's paper world: the twelve steps
+   drawn as one route, and the research pinned to the same cork board the calendars hang on. */
+.wp-project, #wilder-press .wp-flow {
   --pink: #EC4274; --plum: #98224a; --stock: #f2e5cf; --oat: #e7d5b6; --green: #3FA77D; --green-ink: #2f7d5d;
   --ink: #2b1219; --ink-2: #5b483a; --line: #d9c6a6; --paper: #fbf5ea;
   --cork: #c49a68; --frame: #8a5f3b;
   --gutter: clamp(22px, 4vw, 80px);
 }
-.wp-project *, #wilder-press .wp-yourturn *, #wilder-press .wp-flow * { box-sizing: border-box; }
+.wp-project *, #wilder-press .wp-flow * { box-sizing: border-box; }
 .wp-project { margin: 0; background: var(--stock); color: var(--ink); font-family: WilderOutfit, "Outfit", system-ui, sans-serif;
   font-size: 18px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
 .wp-project a { color: inherit; }
-.wp-project :is(h2, h3), #wilder-press :is(.wp-yourturn, .wp-flow) :is(h2, h3) { margin: 0; text-wrap: balance; }
-.wp-project h2, #wilder-press :is(.wp-yourturn, .wp-flow) h2 { font-size: clamp(42px, 5.6vw, 92px); font-weight: 675; line-height: .94; letter-spacing: -.058em; color: var(--ink); }
-.wp-project h2 em, #wilder-press :is(.wp-yourturn, .wp-flow) h2 em { font-style: normal; color: var(--plum); }
+.wp-project :is(h2, h3), #wilder-press .wp-flow :is(h2, h3) { margin: 0; text-wrap: balance; }
+.wp-project h2, #wilder-press .wp-flow h2 { font-size: clamp(42px, 5.6vw, 92px); font-weight: 675; line-height: .94; letter-spacing: -.058em; color: var(--ink); }
+.wp-project h2 em, #wilder-press .wp-flow h2 em { font-style: normal; color: var(--plum); }
 .wp-project section { padding: clamp(64px, 9vw, 130px) var(--gutter); max-width: 1320px; margin: 0 auto; }
 .kicker, #wilder-press .wp-kicker { font-size: clamp(14px, 1.2vw, 18px); font-weight: 650; letter-spacing: .02em; color: var(--green-ink); margin: 0 0 12px; }
 
@@ -30,44 +29,34 @@
 #wilder-press .who-you { background: var(--green); color: #fff; }
 #wilder-press .who-agency { background: var(--ink); color: var(--stock); }
 
-/* 1. Your turn: the film ends asking "Who would you bring?"; the page answers with an invitation
-   for the visitor, drawn like the one Ana and Lea got. */
-#wilder-press .wp-yourturn { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(32px, 5vw, 90px); align-items: center;
-  padding: clamp(80px, 11vw, 160px) var(--gutter); background: var(--stock); color: var(--ink); }
-#wilder-press .turn-copy p:not(.wp-kicker) { margin: 22px 0 0; font-size: clamp(17px, 1.45vw, 22px); line-height: 1.45; color: var(--ink-2); max-width: 34em; }
-#wilder-press .envelope { position: relative; background: var(--paper); border-radius: 6px; padding: clamp(30px, 3.4vw, 52px) clamp(26px, 3.4vw, 56px);
-  box-shadow: 0 30px 60px -30px #2b121955, 0 2px 0 #e2d2b6; transform: rotate(-1.6deg); }
-#wilder-press .env-edge { position: absolute; left: 0; right: 0; height: 10px;
-  background: repeating-linear-gradient(-45deg, var(--pink) 0 14px, transparent 14px 26px, var(--green) 26px 40px, transparent 40px 52px); opacity: .8; }
-#wilder-press .env-edge:first-child { top: 14px; } #wilder-press .env-edge:last-child { bottom: 14px; }
-#wilder-press .env-head { display: flex; justify-content: space-between; align-items: start; margin: 8px 0 26px; }
-#wilder-press .env-from { display: flex; align-items: center; gap: 8px; font-size: clamp(20px, 1.8vw, 26px); font-weight: 650; color: var(--green-ink); }
-#wilder-press .env-from i { width: 26px; height: 26px; background: var(--green-ink); -webkit-mask: url("film/wilder.svg") center/contain no-repeat; mask: url("film/wilder.svg") center/contain no-repeat; }
-#wilder-press .env-stamp { width: 78px; height: 92px; padding: 6px; background: var(--stock); border: 2px dashed #c9b28d; transform: rotate(4deg); }
-#wilder-press .env-stamp b { display: block; width: 100%; height: 100%; background: radial-gradient(circle at 70% 30%, var(--pink) 0 10px, transparent 11px),
-  linear-gradient(160deg, transparent 52%, #6fae8e 52% 70%, #3f7f62 70%), #e9d9bd; }
-#wilder-press .env-to { margin: 0; font-size: 14px; font-weight: 650; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
-#wilder-press .env-name { margin: 6px 0 0; font-size: clamp(26px, 2.6vw, 42px); font-weight: 600; letter-spacing: -.04em; line-height: 1.08;
-  padding-bottom: 14px; border-bottom: 2px solid var(--line); }
-#wilder-press .env-date { margin: 12px 0 0; font-size: clamp(17px, 1.5vw, 22px); color: var(--green-ink); font-weight: 600; }
-#wilder-press .env-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; margin: 28px 0 10px; }
-#wilder-press .env-more { color: var(--ink); font-weight: 600; text-underline-offset: 4px; }
-
-/* 2. The whole flow: six folded panels, like the film's paper calendars, each with a green tab. */
+/* 1. The whole flow: one route of twelve stops, like a trip drawn on a map. Each stop's dot has the
+   colour of who acts (green: you, pink: Wilder, ink: agencies). The stops are grouped into six legs
+   (Availability ... The trip); each leg is as wide as its number of stops, so all stops are evenly spaced. */
 #wilder-press .wp-flow { background: var(--oat); color: var(--ink); padding: clamp(72px, 10vw, 140px) var(--gutter); }
 #wilder-press .flow-lede { margin: 20px 0 0; font-size: clamp(17px, 1.45vw, 22px); color: var(--ink-2); }
-#wilder-press .folds { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); margin-top: clamp(48px, 6vw, 80px); filter: drop-shadow(0 18px 22px #5b3a2233); }
-#wilder-press .fold { position: relative; padding: 46px clamp(12px, 1.3vw, 20px) 26px; min-height: 300px; background: linear-gradient(90deg, #fbf5ea, #f1e6d2); }
-#wilder-press .fold:nth-child(even) { background: linear-gradient(90deg, #e9dcc4, #f8f0e1); transform: translateY(10px); }
-#wilder-press .fold:first-child { border-radius: 6px 0 0 6px; } #wilder-press .fold:last-child { border-radius: 0 6px 6px 0; }
-#wilder-press .fold .tab { position: absolute; top: -12px; left: 12px; background: #2f6b55; color: #fff; font-size: 13px; font-weight: 650;
-  padding: 5px 11px; border-radius: 5px 5px 2px 2px; letter-spacing: .02em; }
-#wilder-press .fold ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; }
-#wilder-press .fold li { font-size: clamp(15px, 1.2vw, 18px); font-weight: 600; letter-spacing: -.02em; line-height: 1.2; }
-#wilder-press .fold .sn { display: block; font-size: clamp(30px, 2.8vw, 44px); font-weight: 650; letter-spacing: -.05em; line-height: 1; color: var(--ink); margin-bottom: 6px; }
-#wilder-press .fold .who { display: table; margin-bottom: 6px; }
+#wilder-press .route { list-style: none; margin: clamp(48px, 6vw, 84px) 0 0; padding: 0;
+  display: grid; grid-template-columns: 2fr 3fr 2fr 2fr 2fr 1fr; gap: 0 clamp(6px, .8vw, 12px); }
+#wilder-press .leg { min-width: 0; }
+#wilder-press .leg > .tab { display: block; font-size: 12.5px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase;
+  color: var(--green-ink, #2f6b55); padding: 0 2px 10px; border-bottom: 2px solid currentColor; margin-bottom: 30px; }
+#wilder-press .leg ol { list-style: none; margin: 0; padding: 0; position: relative;
+  display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+/* The road: a dashed line through every dot, joined across the gap between legs. */
+#wilder-press .leg ol::before { content: ""; position: absolute; top: 23px; left: 0; right: calc(-1 * clamp(6px, .8vw, 12px));
+  border-top: 2px dashed #a88d6c; }
+#wilder-press .leg:last-child ol::before { right: 50%; }
+#wilder-press .leg:first-child ol::before { left: calc(50% / var(--n)); }
+#wilder-press .stop { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0 4px; }
+#wilder-press .stop .dot { position: relative; z-index: 1; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%;
+  font-size: 17px; font-weight: 700; letter-spacing: -.03em; color: #fff; box-shadow: 0 0 0 5px var(--oat), 0 6px 14px #5b3a2229; }
+#wilder-press .stop-you .dot { background: var(--green); }
+#wilder-press .stop-wilder .dot { background: var(--pink); }
+#wilder-press .stop-agency .dot { background: var(--ink); color: var(--stock); }
+#wilder-press .stop .who { margin: 14px 0 8px; font-size: 10.5px; padding: 3px 7px; }
+#wilder-press .stop .what { font-size: clamp(14px, 1.08vw, 17px); font-weight: 600; letter-spacing: -.02em; line-height: 1.25; text-wrap: balance; }
+#wilder-press .leg:last-child .stop .dot { width: 58px; height: 58px; margin-top: -5px; font-size: 20px; }
 
-/* 3. Research, pinned to the cork board the film's calendars hang on */
+/* 2. Research, pinned to the cork board the film's calendars hang on */
 .research-head p:not(.kicker) { color: var(--ink-2); max-width: 44em; margin: 24px 0 0; font-size: clamp(17px, 1.4vw, 21px); }
 .board { margin-top: clamp(40px, 5vw, 64px); padding: clamp(26px, 3.4vw, 52px); border: clamp(12px, 1.4vw, 18px) solid var(--frame); border-radius: 8px;
   background: radial-gradient(#a87c4f 1px, transparent 1.6px) 0 0 / 9px 9px, radial-gradient(#d7b386 1px, transparent 1.6px) 4px 5px / 11px 11px, var(--cork);
@@ -119,17 +108,26 @@
 .sheet-k { margin: 0; font-size: 13px; font-weight: 650; letter-spacing: .08em; text-transform: uppercase; color: var(--green-ink); }
 .sheet h3 { font-size: clamp(30px, 3vw, 46px); font-weight: 660; letter-spacing: -.05em; line-height: 1; margin-top: 6px; }
 .sheet-why { margin: 10px 0 26px; color: var(--ink-2); font-size: 17px; }
-.qs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 22px 28px; }
-.q { padding-top: 14px; border-top: 2px solid var(--line); }
-.q .t { margin: 0 0 4px; font-weight: 620; font-size: 17px; line-height: 1.3; }
-.q .meta { margin: 0 0 10px; font-size: 13px; color: var(--ink-2); }
-.opt { display: grid; grid-template-columns: 1fr auto; gap: 3px 10px; font-size: 14.5px; margin: 9px 0; }
-.opt .bar { grid-column: 1 / -1; height: 8px; border-radius: 99px; background: var(--oat); overflow: hidden; }
-.opt .bar i { display: block; height: 100%; background: var(--pink); border-radius: 99px; transition: width .6s; }
-.opt .n { color: var(--ink-2); font-variant-numeric: tabular-nums; }
-.q.text .private { font-size: 14.5px; color: var(--ink-2); margin: 0; font-style: italic; }
-.q .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.q .chips span { font-size: 13px; border: 1px solid var(--line); border-radius: 99px; padding: 3px 10px; color: var(--ink-2); background: var(--stock); }
+.qs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; }
+.q { background: #fffaf1; border: 1px solid #eadcc3; border-radius: 10px; padding: 18px 20px 20px; display: flex; flex-direction: column; }
+.q .qhead { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; }
+.q .qn { font-size: 12px; font-weight: 750; letter-spacing: .04em; color: #fff; background: var(--plum); border-radius: 99px; padding: 2px 8px; }
+.q .meta { margin: 0; font-size: 12.5px; color: var(--ink-2); letter-spacing: .01em; }
+.q .t { margin: 0 0 14px; font-weight: 640; font-size: 17.5px; line-height: 1.28; letter-spacing: -.02em; }
+.opts { display: grid; gap: 10px; }
+.opt { display: grid; grid-template-columns: 1fr auto; gap: 5px 12px; font-size: 14.5px; align-items: baseline; }
+.opt .l { line-height: 1.25; }
+.opt .n { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ink-2); min-width: 3ch; text-align: right; }
+.opt .bar { grid-column: 1 / -1; height: 12px; border-radius: 99px; background: #efe2cb; overflow: hidden; }
+.opt .bar i { display: block; width: var(--w); height: 100%; border-radius: 99px; background: #b98a9c; transition: width .7s cubic-bezier(.2,.8,.2,1); }
+.opt.top .bar i { background: var(--pink); }
+.opt.top .l, .opt.top .n { color: var(--ink); font-weight: 700; }
+.q:not(.live) .opt .bar { background: transparent; border: 1.5px dashed #cdb894; height: 10px; }
+.q:not(.live) .opt .l { color: var(--ink-2); }
+.q:not(.live) .opt .n { color: #b9a582; font-weight: 500; }
+.q .wait { margin: 14px 0 0; padding-top: 10px; border-top: 1px dashed #e0cfb1; font-size: 12.5px; color: var(--ink-2); }
+.q.text { background: var(--stock); border-style: dashed; }
+.q.text .private { font-size: 15px; color: var(--ink-2); margin: auto 0 0; font-style: italic; line-height: 1.4; }
 
 .privacy { margin: 36px 0 0; color: var(--ink-2); font-size: 15.5px; max-width: 60em; }
 .privacy b { color: var(--ink); }
@@ -137,8 +135,6 @@
 .loading { color: #fff; }
 
 .wp-project footer { background: var(--ink); color: var(--stock); text-align: center; padding: 80px 24px 52px; }
-.tagline { font-size: clamp(30px, 4vw, 52px); font-weight: 675; margin: 0; letter-spacing: -.045em; }
-.credit { opacity: .7; margin: 8px 0 30px; }
 .wp-project footer .small { font-size: 14px; opacity: .55; margin: 4px 0; }
 
 #wilder-press > .wp-viewport > footer { display: none; }
@@ -147,21 +143,28 @@
 #wilder-press .wp-header .wp-research:hover { text-decoration: underline; }
 
 @media (max-width: 980px) {
-  #wilder-press .wp-yourturn { grid-template-columns: 1fr; }
-  #wilder-press .folds { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 34px; }
-  #wilder-press .fold:nth-child(n) { border-radius: 6px; }
+  /* Narrow screens: the route turns and runs down the page, the dots on one vertical road. */
+  #wilder-press .route { grid-template-columns: 1fr; max-width: 560px; }
+  #wilder-press .leg > .tab { border-bottom: 0; margin: 0 0 14px 64px; padding: 0; }
+  #wilder-press .leg ol { grid-template-columns: 1fr; gap: 22px; padding-bottom: 30px; }
+  #wilder-press .leg ol::before { top: 0; bottom: 0; left: 23px; right: auto; border-top: 0; border-left: 2px dashed #a88d6c; }
+  #wilder-press .leg:first-child ol::before { left: 23px; top: 24px; }
+  #wilder-press .leg:last-child ol::before { bottom: auto; height: 24px; }
+  #wilder-press .stop { display: grid; grid-template-columns: 48px 1fr; column-gap: 16px; align-items: center; text-align: left; padding: 0; }
+  #wilder-press .stop .dot { grid-row: span 2; }
+  #wilder-press .stop .who { margin: 0 0 4px; justify-self: start; }
+  #wilder-press .stop .what { font-size: 17px; }
+  #wilder-press .leg:last-child .stop .dot { width: 48px; height: 48px; margin: 0; font-size: 17px; }
   .surveys { grid-template-columns: 1fr; }
 }
 @media (max-width: 600px) {
   .wp-project { font-size: 17px; }
-  #wilder-press .folds { grid-template-columns: 1fr 1fr; }
-  #wilder-press .fold { min-height: 0; }
-  #wilder-press .env-name br, .wp-project h2 br { display: none; }
+  .wp-project h2 br { display: none; }
   .notes { grid-template-columns: 1fr 1fr; }
   .note { min-height: 0; }
 }
 @media (max-width: 420px) { #wilder-press .wp-header .wp-how { display: none; } }
-@media (prefers-reduced-motion: reduce) { .wp-project *, #wilder-press .wp-yourturn *, #wilder-press .wp-flow * { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { .wp-project *, #wilder-press .wp-flow * { transition: none !important; } }
 
 /* The phone in the film: what the Wilder app shows at each step (film/phone.js). It sits bottom-left,
    under the caption, and looks like the green phone the friends use in the group-chat scene. */
@@ -200,5 +203,3 @@
   #wilder-press .wp-phone-screen { padding: 10px 11px; min-height: 0; }
   #wilder-press .ph-row { font-size: 12px; padding: 3px 0; }
 }
-/* The film's questions section follows the oat flow strip; on plain paper the two don't merge. */
-#wilder-press .wp-viewport #wp-questions { background: #f2e5cf; }
