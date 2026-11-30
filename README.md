@@ -3,18 +3,65 @@
 The public page at **https://landingpage.wildertrips.app**. It opens with a 32-second illustrated trip that visitors can play or scroll through, and shows our two KTH
 surveys as research: every question, and how many people picked each answer.
 
+## Read these first: where Wilder's context lives
+
+This repository is only the public page. What Wilder is, how the app works and what the team has decided
+lives in two other places. An agent (or person) about to change this page should read both first: the film's
+steps, the wording and the research all have to match them.
+
+### 1. The planning repository: what Wilder is and how it works
+
+**https://github.com/ignaciobalaschsola/Wilder-planning** (private; Ignacio, Akiki and Pep have access).
+It is the decision and evidence record for the company, not app code. Start with:
+
+| Where | What it tells you |
+|---|---|
+| `README.md` | One-page map: the product, the two surfaces (members' app and agencies' market), where everything is |
+| `AGENTS.md` | The rules every agent follows before changing anything, including the operating boundary |
+| `docs/specs/2026-09-17-marketplace-design.md` | The design of record: how a trip is created, how the market runs, how money moves |
+| `workspace/idea/overview.md` | The idea in plain words, and "How it works, start to finish": availability → proposal → brief → sealed offers → checkout with the organiser named → the trip. The film's twelve steps come from here |
+| `workspace/ui/application/journeys/` | One file per screen journey (proposal, brief, offers, checkout, shares, ledger…), for exact app wording |
+| `workspace/style/` | Colour, typeface, mark, headline and motion decisions (the locked MVP style) |
+| `DECISIONS.md` | Every decision with date, who made it and why. Check it before changing anything visible |
+| `QUESTIONS.md`, `ROADMAP.md` | What is still open, and what comes when |
+
+### 2. The OneDrive team drive: documents, pitches and the research
+
+**KTH OneDrive → `Wilder` → `Wilder Team Drive`**, shared with the team. Pitches and course work are edited
+there as Word, PowerPoint and Excel files, not in git. Start with `00 Read me first.docx`.
+
+| Folder | What is in it |
+|---|---|
+| `01 Full vision` | The full vision as a document and slides: the long story of Wilder |
+| `02 Investor pitch` | Pitch for investors (document and slides) |
+| `03 Agency pitch` | Pitch for travel agencies, the supply side |
+| `04 Applications` | Applications to programmes, e.g. KTH Innovation Launch |
+| `05 Business Model/IBM Team Project` | The KTH Innovative Business Models course project, where this page's research comes from. See below |
+| `09 Archive` | Older versions; don't work from these |
+
+Inside `05 Business Model/IBM Team Project`:
+
+- `Forms/`: links to the two Microsoft Forms surveys (Form 1 travellers, Form 2 travel agencies), to answer or to edit and see results.
+- `Data and scripts/Interviews/`: the survey questions as Word files, backups, and `raw answers/`, the private copies `scripts/sync-research` saves. **Personal data: never copy anything from here into this repository.**
+- `Data and scripts/Assumption map`, `Points model`, `Evidence`: the business-model analysis (Python scripts and their outputs) and the sources behind them.
+- `Business model design/`: the assumption map and hypotheses, and the token, tier and commission model.
+- `Report/`: the team's course report. `Requirements/`: the course brief, grading and readings.
+
+**In short:** take what Wilder does and how it is said from the planning repository. Take what the team is
+testing, and the survey material, from the OneDrive project folder. Only totals from the surveys ever come here.
+
 ## How it is served
 
 GitHub Pages serves the files in this repository exactly as they are; there is no build step. The `CNAME` file
-holds the name `landingpage.wildertrips.app`, and at IONOS (where wildertrips.app is registered) a DNS line of
-type CNAME says `landingpage` is really `ignaciobalaschsola.github.io`. Editing a file on `main` republishes the
+holds the name `landingpage.wildertrips.app`, and in Cloudflare (which runs the DNS for wildertrips.app; the name is registered at IONOS) a DNS line of
+type CNAME, set to "DNS only", says `landingpage` is really `ignaciobalaschsola.github.io`. Editing a file on `main` republishes the
 page within about a minute.
 
 | File | What it is |
 |---|---|
-| `index.html` | The trip film, FAQ, how a trip happens, friends first and research |
+| `index.html` | The trip film, then the sections after it and the research |
 | `film/` | Scroll-driven scenes, locally served typeface and downloadable movie |
-| `style.css` | The locked MVP style: pink `#EC4274` on paper `#F4EEE2`, green `#3FA77D`, Outfit, the N1 mark |
+| `style.css` | Everything below the film, plus the film's app phone, in the film's paper style: pink `#EC4274`, green `#3FA77D`, Outfit |
 | `research.js` | Draws the research section from `data/research.json` |
 | `data/research.json` | Survey totals only (written by the script below, never by hand) |
 | `research/config.json` | Which surveys, how questions are grouped, which questions are never published |
