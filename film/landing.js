@@ -172,6 +172,11 @@
     const phone=one('.wp-phone');
     const screen=c.shared&&n&&!(s.id==='invitation'&&c.decision==='pass')?window.wilderPhone(n,c):'';
     phone.hidden=!screen;if(screen){phone.querySelector('.wp-phone-screen').innerHTML=screen;phone.dataset.step=n;}
+    // After the trip is bought, the pictures speak: only the title, no step line, no phone, no caption.
+    // The very end keeps its one line saying what Wilder is.
+    const afterPurchase=['tickets','flyover','mountains','beach','harbour','trail','midnight'].includes(s.id);
+    if(afterPurchase){place='';phone.hidden=true;if(!(s.id==='midnight'&&beat))body='';}
+    text.hidden=!body;
     const locationLine=one('.wp-location');
     locationLine.textContent=place;locationLine.hidden=!place;
     title.innerHTML=heading;text.textContent=body;
