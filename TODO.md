@@ -38,14 +38,6 @@ threads arrive, write the W (Wilder's own opening from Wilder-planning, `opening
   `tabs.js` makes them rise in). Still to do: screenshot it at desktop and phone widths and fix what
   looks off. (The film's "Step n of 12" count was removed on 30 Nov; the line now names only what happens.)
 
-- [ ] **6. Show Ignacio the new opening.** Rebuilt on 30 Nov to his order, checked with screenshots at
-  1440x900 and 390x844: the threads write the W (`intro.js`, Wilder's own engine in `opening/`) and the
-  W stays made and scrolls away; "Wilder" / "A social network for travel" rises in letter by letter
-  with no threads; the four threads come back down from the top (`threads.js`), pass the tagline,
-  stop at the roof of a night scene of four friends alone in bed with their phones (`beds.js`, "Close
-  friends. Far apart.") and each drops into its own friend's phone; then they let go and fade into
-  the storybook's calendar board. Waiting for his opinion on the beds drawing and the copy.
-
 ## Waiting on someone else
 
 - [ ] **The web address.** Pep adds the DNS record in Cloudflare: CNAME `landingpage` pointing to
