@@ -3,13 +3,13 @@
   const routed = (id, label, duration, group, title, copy, art, controls) =>
     ({id, label, duration, group, title, copy, art, controls});
   const shots = [
-    routed('idea','Find a weekend',2.7,0,'Trips, friends, <s>hassle.</s>', 'Three calendars. One weekend together.', 'cal'),
-    routed('invitation','Invite your friends',2.9,1,'Are <em>you in?</em>', c=>'An invitation for '+c.company+' to get away on '+c.date+'.', 'invite'),
-    routed('group-chat','Make a plan',3.1,1,'A hike by <em>the sea?</em>', 'The friends agree on a budget of €400 each.', 'chat'),
-    routed('bureau','Send the group brief',3.6,2,'One brief. <em>Two offers.</em>', 'The friends send their dates, budget and wish list to travel agencies.', 'brief'),
-    routed('offers','Choose a trip',3.6,2,'Which <em>trip?</em>', 'Two offers come back. The friends vote for their favourite.', 'ballot'),
-    routed('shares','Pay your share',2.5,3,'Everyone <em>chips in.</em>', c=>c.organiser+' runs the trip. Each friend authorises '+c.price+'.', 'shares'),
-    routed('tickets','Pack for the trip',1.9,4,'See you <em>Friday.</em>', c=>c.offer+' on '+c.date+'. A ticket for each friend.', 'tickets'),
+    routed('idea','Find a weekend',2.7,0,'Trips, friends, <s>hassle.</s>', 'Wilder looks at your friends’ calendars for a weekend you’re all free.', 'cal'),
+    routed('invitation','Invite your friends',2.9,1,'Are <em>you in?</em>', c=>'Wilder invites you and '+c.company+' to get away on '+c.date+'.', 'invite'),
+    routed('group-chat','Make a plan',3.1,1,'A hike by <em>the sea?</em>', 'In a private chat, the friends agree what they want: the sea, a hike, at most €400 each.', 'chat'),
+    routed('bureau','Send the group brief',3.6,2,'One brief. <em>Two offers.</em>', 'Wilder sends their dates, budget and wishes to travel agencies. Their names stay hidden.', 'brief'),
+    routed('offers','Choose a trip',3.6,2,'Which <em>trip?</em>', 'Agencies answer with complete trips. The friends vote for their favourite.', 'ballot'),
+    routed('shares','Pay your share',2.5,3,'Everyone <em>chips in.</em>', c=>c.organiser+' will run the trip. Each friend pays their own '+c.price+'. Nobody pays for the others.', 'shares'),
+    routed('tickets','Pack for the trip',1.9,4,'See you <em>Friday.</em>', c=>'The trip is booked: '+c.offer+', '+c.date+'. Every friend gets their own ticket.', 'tickets'),
     routed('flyover','Departure',2,5,'Next stop, <em>Lofoten.</em>', c=>'The paper plane takes off with '+c.date+' on its banner. Beyond the window, the first mountains start to rise.', 'departure'),
     routed('mountains','The mountains',1.8,5,'Hello, <em>Lofoten.</em>', 'Red fishing cabins sit at the foot of the mountains. This is where the friends begin.', 'mountains'),
     routed('beach','The beach',1.7,5,'Down to the <em>water.</em>', 'Over the headland, a strip of pale sand. They leave their shoes together at the edge of the surf.', 'beach'),
@@ -30,7 +30,7 @@
   };
   window.WilderFilm = {
     shots,
-    groups:['Calendars','Invitation','Offers','Booking','Tickets','Lofoten'],
+    groups:['Free dates','Invitation','Offers','Payment','Tickets','The trip'],
     aliases:Object.fromEntries(Object.entries(oldMoments).map(([id,[next]])=>[id,next])),
     resolve(id,t){
       const old=oldMoments[id];

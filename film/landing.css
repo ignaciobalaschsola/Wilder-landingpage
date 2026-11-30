@@ -124,5 +124,5 @@ body{margin:0}
 }
 @media(prefers-reduced-motion:reduce){#wilder-press *{scroll-behavior:auto!important;animation:none!important}}
 
-#wilder-press .wp-copy .wp-location{display:block;color:#5b483a;font-size:clamp(13px,1.08vw,16px);font-weight:600;letter-spacing:.027em;line-height:1.2;margin:0 0 8px}
+#wilder-press .wp-copy .wp-location{display:block;color:#2f7d5d;font-size:clamp(14px,1.25vw,19px);font-weight:650;letter-spacing:.027em;line-height:1.2;margin:0 0 8px}
 @media(max-height:560px){#wilder-press .wp-copy .wp-location{margin-bottom:4px;font-size:12px}}

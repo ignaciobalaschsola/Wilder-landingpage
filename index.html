@@ -18,7 +18,7 @@
   <div class="wp-viewport">
     <header class="wp-header">
       <a class="wp-brand" href="#wp-top" aria-label="Wilder, back to the beginning"><i aria-hidden="true"></i>Wilder</a>
-      <nav aria-label="Page"><a href="#wp-questions" class="wp-how">How it works</a><a class="wp-research" href="#research">Research</a><button type="button" class="wp-primary wp-play" aria-pressed="false">Play film · 32s</button></nav>
+      <nav aria-label="Page"><a href="#how" class="wp-how">How it works</a><a class="wp-research" href="#research">Research</a><button type="button" class="wp-primary wp-play" aria-pressed="false">Play film · 32s</button></nav>
     </header>
     <div id="wp-top">
       <div class="wp-track">
@@ -60,6 +60,22 @@
           </nav>
         </div>
       </div>
+      <section id="how" class="wp-recap" aria-labelledby="how-heading">
+        <p class="wp-kicker">How Wilder works</p>
+        <h2 id="how-heading">From “we should go somewhere” <br>to a booked trip, <em>in six steps.</em></h2>
+        <ol class="wp-steps">
+        <li><img src="img/steps/1.jpg" alt="" width="720" height="524"><span class="n">1</span><h3>Wilder spots a free weekend</h3><p>Each friend marks roughly when they could go and what they can spend. When your free days overlap, Wilder notices before anyone has to ask.</p></li>
+        <li><img src="img/steps/2.jpg" alt="" width="720" height="524"><span class="n">2</span><h3>Wilder invites the friends</h3><p>Everyone gets the same invitation and answers on their own. Those who say yes get a private group chat to agree what they want: sea or mountains, how much, what to do.</p></li>
+        <li><img src="img/steps/3.jpg" alt="" width="720" height="524"><span class="n">3</span><h3>Wilder asks travel agencies</h3><p>The group's wishes go to travel agencies as one brief: dates, budget, wish list. Your names stay hidden, so nobody gets spammed.</p></li>
+        <li><img src="img/steps/4.jpg" alt="" width="720" height="524"><span class="n">4</span><h3>The friends vote</h3><p>Agencies answer with complete trips at a fixed price. The group compares them side by side and votes for one.</p></li>
+        <li><img src="img/steps/5.jpg" alt="" width="720" height="524"><span class="n">5</span><h3>Everyone pays their own share</h3><p>Each friend pays only their part, so nobody fronts the money and chases the others. You see which agency runs the trip before anyone pays.</p></li>
+        <li><img src="img/steps/6.jpg" alt="" width="720" height="524"><span class="n">6</span><h3>You go</h3><p>A few days ago it was a pink square on a calendar. Now it's the trip.</p></li>
+        </ol>
+        <div class="wp-recap-cta">
+          <a class="wp-cta" id="cta-try" href="#research">Be one of the first groups</a>
+          <p>Wilder is being built by three KTH students in Stockholm. First real trips: early 2027.</p>
+        </div>
+      </section>
       <section id="wp-questions" aria-labelledby="wp-questions-heading">
         <h2 id="wp-questions-heading">About the <br>trip.</h2>
         <div class="wp-answers">
@@ -76,20 +92,6 @@
   <span role="status" class="wp-sr" aria-live="polite"></span>
 </div>
 <div class="wp-project">
-  <section id="how" class="how">
-    <h2>How a trip happens</h2>
-    <ol class="steps">
-      <li><b>1</b><h3>Mark when you could go</h3><p>The weeks you are free, roughly what you can spend, and anything you already have: a car, gear, a flat somewhere.</p></li>
-      <li><b>2</b><h3>Wilder proposes</h3><p>When friends are free the same week, Wilder suggests the trip before anyone has to: dates, a budget band and who is in.</p></li>
-      <li><b>3</b><h3>Your group says what it wants</h3><p>Where you leave from, what the price must cover, what kind of trip. The destination is optional.</p></li>
-      <li><b>4</b><h3>Offers come in</h3><p>Travel agencies answer with complete trips. Your group picks one, and each person pays only their own share. The agency that sells and runs the trip is named before anyone pays.</p></li>
-    </ol>
-      <div class="ctas">
-        <a class="btn primary" id="cta-try" href="#research">Be one of the first groups</a>
-        <a class="btn ghost" href="#research">See our research</a>
-      </div>
-      <p class="note">Wilder is being built by three KTH students in Stockholm. First real trip proposals: early 2027.</p>
-  </section>
 
   <section class="further">
     <div>
@@ -99,14 +101,16 @@
     <ul class="rings" aria-hidden="true"><li>you</li><li>friends</li><li>friends of friends</li><li>people you have not met</li></ul>
   </section>
 
-  <section id="research" class="research">
+  <section id="research" class="research" aria-labelledby="research-heading">
     <div class="research-head">
-      <p class="kicker">Research · KTH, Innovative Business Models, autumn 2026</p>
-      <h2>What we are asking, and what people answer</h2>
-      <p>Before building, we are testing whether trips with friends really fall apart, and why. These are our two surveys: every question we ask, and the answers so far. The page shows only totals. Stories, contact details and anything typed in stay private with the team, and no totals appear until a survey has at least 5 answers, so nobody can be picked out.</p>
+      <p class="kicker">Our research · KTH, autumn 2026</p>
+      <h2 id="research-heading">Before building it, <br><em>we're checking it.</em></h2>
+      <p>Do trips with friends really fall apart in the planning? Would a friend of a friend fill an empty seat? Would travel agencies answer a group's brief? We're asking travellers and agencies. Below is every question, and the answers as they come in.</p>
     </div>
-    <div class="tabs" role="tablist" id="tabs"></div>
+    <div class="surveys" id="surveys"></div>
+    <div class="tabs" role="tablist" id="tabs" aria-label="Survey"></div>
     <div id="survey"><p class="loading">Loading the research…</p></div>
+    <p class="privacy"><b>Private by design.</b> This page shows totals only. Stories, contact details and anything typed stay with the team, and no totals appear until a survey has 5 answers, so nobody can be picked out.</p>
     <p class="updated" id="updated"></p>
   </section>
 </div>

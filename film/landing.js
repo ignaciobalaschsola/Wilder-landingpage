@@ -129,36 +129,39 @@
     let panel=s.controls,place='';
     if(s.id==='idea'){
       if(!c.shared){heading='Another <em>weekend?</em>';body='No shared dates this week. Try another.';}
-      else if(beat===2)body=c.date+'. All three friends are free.';
+      else if(beat===2)body='Wilder found one: '+c.date+'. All three of you are free.';
       if(beat!==0||!c.shared)panel='weeks';
     }else if(s.id==='invitation'){
       place='At home';
       const addressing=beat===0||!c.names.length;
       panel=addressing?'friends':'rsvp';
       if(!c.names.length)body='Choose a friend to invite.';
-      else if(addressing)body=watching?'To '+c.company+', for '+c.date+'.':'Choose who gets the invitation for '+c.date+'.';
+      else if(addressing)body=watching?'Wilder invites you and '+c.company+' to get away on '+c.date+'.':'Choose who gets Wilder’s invitation for '+c.date+'.';
       else if(beat===2&&c.decision==='pass'){heading='Another <em>time.</em>';body='You can open the invitation again whenever you like.';}
-      else if(beat===2)body=c.company+(c.names.length===1?' says':' say')+' yes. A private group chat opens.';
-      else body='A weekend away on '+c.date+'. Together?';
+      else if(beat===2)body=c.company+(c.names.length===1?' says':' say')+' yes. Wilder opens a private group chat.';
+      else body='A weekend away on '+c.date+'. Each friend answers on their own.';
     }else if(s.id==='group-chat'){
       place='Private group chat';
     }else if(s.id==='bureau'){
       place=beat===0?'Home → Travel agency':'At the travel agency';
-      body=beat===0?'Their anonymous brief flies to the agency.':'Agencies reply with a trip and a price.';
+      body=beat===0?'Wilder sends the group’s wishes to travel agencies. No names, just dates, budget and what they want.':'Each agency answers with a complete trip and a price.';
     }else if(s.id==='offers'){
       place=beat===0?'Travel agency → Home':'Back at home';
-      if(beat===0)body='Two sealed offers fly back to the friends.';
+      if(beat===0)body='The offers fly back to the friends.';
       else{
         panel='ballot';
         body=beat===2?'The group picks '+c.offer+' for '+c.price+' each.':'Two trips to Lofoten. Everyone gets a vote.';
       }
     }else if(s.id==='shares'){
-      if(beat===1)body='All '+c.count+' shares are in. The trip is booked.';
+      if(beat===1)body='All '+c.count+' shares are in, so the trip is booked.';
     }else if(s.id==='tickets'){
       heading=c.week==='midweek'?'See you <em>Wednesday.</em>':'See you <em>Friday.</em>';
     }else if(s.id==='midnight'&&beat){
-      heading='Who would <em>you bring?</em>';body='You know that friend who always says, “We should go somewhere”? Picture them here.';
+      heading='Who would <em>you bring?</em>';body='That’s Wilder: it notices when your friends are free, and turns it into a trip.';
     }
+    const stepLine={idea:'Wilder spots a free weekend',invitation:'Wilder invites the friends','group-chat':'The friends say what they want',
+      bureau:'Wilder asks travel agencies',offers:'The friends vote',shares:'Each friend pays their share',tickets:'The trip is booked'}[s.id]||'The trip';
+    place='Step '+(s.group+1)+' of '+shotBook.groups.length+' · '+stepLine;
     const locationLine=one('.wp-location');
     locationLine.textContent=place;locationLine.hidden=!place;
     title.innerHTML=heading;text.textContent=body;
@@ -254,7 +257,7 @@
   function step(dir){const ix=route.findIndex(s=>s.id===active);const s=route[ix+dir];if(s)jump(s.id);}
   one('.wp-previous').onclick=()=>step(-1);one('.wp-next').onclick=()=>step(1);
   one('.wp-brand').onclick=e=>{e.preventDefault();jump('idea',0);};
-  one('.wp-how').onclick=e=>{e.preventDefault();human();const gap=embedded?host.getBoundingClientRect().top:0;scrollTo(scrollY()+one('#wp-questions').getBoundingClientRect().top-gap-one('.wp-header').offsetHeight,reduced.matches?'instant':'smooth');};
+  one('.wp-how').onclick=e=>{e.preventDefault();human();const gap=embedded?host.getBoundingClientRect().top:0;scrollTo(scrollY()+one('#how').getBoundingClientRect().top-gap-one('.wp-header').offsetHeight,reduced.matches?'instant':'smooth');};
   one('.wp-miss').onclick=()=>change(()=>{state.week='apart';state.decision='interested';},'dates',.85);
   host.addEventListener('scroll',onScroll,{passive:true});
   host.addEventListener('wheel',paceWheel,{passive:false});
