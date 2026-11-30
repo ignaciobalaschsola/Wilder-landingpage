@@ -161,6 +161,10 @@
   #wilder-press .ph-row { font-size: 12px; padding: 3px 0; }
 }
 
+/* Paper in light and dark mode alike (see the color-scheme note in index.html); form controls stay light. */
+html { color-scheme: light dark; background: #f2e5cf; }
+body { color-scheme: light; background: #f2e5cf; }
+
 /* The opening (intro.js): a huge W, then the headline, then the film. The section is tall so that
    scrolling through it drives the zoom; its inner stage stays pinned to the screen meanwhile. */
 .intro { height: 260vh; background: #f2e5cf; position: relative; }
