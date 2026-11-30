@@ -163,7 +163,7 @@
 
 /* The opening (intro.js): a huge W, then the headline, then the film. The section is tall so that
    scrolling through it drives the zoom; its inner stage stays pinned to the screen meanwhile. */
-.intro { height: 360vh; background: #f2e5cf; position: relative; }
+.intro { height: 260vh; background: #f2e5cf; position: relative; }
 .intro-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; display: grid; place-items: center; }
 /* The W is Wilder's own opening (opening/, copied from Wilder-planning
    workspace/style/explorations/2026-11-10-round2-lines-and-flare/motion/opening/, decision of 10 Nov 2026).
@@ -172,6 +172,11 @@
    the middle of the screen, so the lines arrive from the real window edges. */
 .intro-mark { position: absolute; left: 50%; top: 50%; width: 100vw; aspect-ratio: 390 / 450;
   translate: -50% calc(-78.2% + var(--tilt, 0px)); }
+/* "Wilder" and its one line, after the W has scrolled away (intro.js sets each letter rising in). */
+.brand-block { min-height: 100vh; display: grid; place-content: center; justify-items: center; gap: 2.2vh; background: #f2e5cf; color: #2b1219; text-align: center; }
+.brand-word { margin: 0; font: 700 clamp(84px, 19vw, 300px)/.9 WilderOutfit, "Outfit", system-ui, sans-serif; letter-spacing: -.035em; }
+.brand-word span { display: inline-block; opacity: 0; }
+.brand-line { margin: 0; font: 500 clamp(20px, 2.6vw, 38px)/1.2 WilderOutfit, "Outfit", system-ui, sans-serif; letter-spacing: -.01em; color: #5b483a; opacity: 0; }
 .tagline-block { min-height: 100vh; display: grid; place-items: center; background: #f2e5cf; }
 .intro-head { position: relative; margin: 0; padding: 0 4vw; text-align: center; color: #2b1219; opacity: 0;
   font: 675 clamp(64px, 13.5vw, 240px)/.9 WilderOutfit, "Outfit", system-ui, sans-serif; letter-spacing: -.062em; }
@@ -189,7 +194,19 @@
   .intro-mark { position: relative; left: auto; top: auto; translate: none; width: min(70vw, 60vh); margin: -20vh auto; }
   .intro-head { position: relative; }
   .intro-cue { display: none; }
+  .brand-word span, .brand-line { opacity: 1; }
 }
+
+/* Four friends alone in bed at night (beds.js draws the rooms on the canvas; the section stays pinned
+   while scrolling through it). Paper all round, so it never looks like a box. */
+.beds { height: 300vh; position: relative; background: #f2e5cf; }
+.beds-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+.beds-art { position: absolute; inset: 0; width: 100%; height: 100%; }
+.beds-copy { position: absolute; left: 0; right: 0; bottom: 9vh; padding: 0 6vw; text-align: center; color: #2b1219; font-family: WilderOutfit, "Outfit", system-ui, sans-serif; }
+.beds-head { margin: 0; font-weight: 675; font-size: clamp(44px, min(6.6vw, 10vh), 116px); line-height: .94; letter-spacing: -.059em; opacity: 0; }
+.beds-head em { font-style: normal; color: #98224a; }
+.beds-line { margin: 2.2vh auto 0; max-width: 34em; font-size: clamp(17px, 1.6vw, 23px); line-height: 1.35; color: #5b483a; opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .beds { height: auto; } .beds-stage { position: relative; } .beds-head, .beds-line { opacity: 1; } }
 
 /* The four live threads (threads.js): drawn on one canvas over the whole window, never catching clicks. */
 .threads { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 30; pointer-events: none; }

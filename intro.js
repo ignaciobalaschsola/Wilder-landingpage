@@ -4,15 +4,18 @@
 //      it creeps back and forth a little so the threads look alive while waiting.
 //   2. Scrolling through #intro (which stays pinned) plays that opening forward: the threads weave
 //      side by side, write the W and swell into the pink logo.
-//   3. The W comes apart: it fades into four coloured bands that thin into threads and slide out of the
-//      W's right end, like yarn being pulled (threads.js), and walk on down the page.
-//   4. The tagline "Trips, friends, hassle" rises in as it reaches the middle of the screen and the
+//   3. The W stays made. The pin ends and the W scrolls away upwards with the page.
+//   4. "Wilder" and "A social network for travel" rise in, letter by letter, with no threads around.
+//   5. The four threads come back down from the top of the screen (threads.js), as if they had left the
+//      W, and the tagline "Trips, friends, hassle" rises in as it reaches the middle of the screen; the
 //      line strikes through "hassle". It then stays as it is.
 (() => {
   const intro = document.getElementById("intro");
   if (!intro) return;
   const mark = intro.querySelector(".intro-mark"), cue = intro.querySelector(".intro-cue");
   const tag = document.querySelector(".tagline-block"), head = tag && tag.querySelector(".intro-head");
+  const brand = document.querySelector(".brand-block");
+  const letters = brand ? [...brand.querySelectorAll(".brand-word span")] : [], line = brand && brand.querySelector(".brand-line");
   const still = matchMedia("(prefers-reduced-motion: reduce)");
   const W = window.WilderOpening;
   const clamp = v => Math.min(1, Math.max(0, v));
@@ -31,18 +34,29 @@
     if (W && ready) {
       // Waiting at the top, the threads creep in and out a little; scrolling then plays the rest.
       const alive = (1 - span(0, 0.04, p)) * BREATHE * (0.5 + 0.5 * Math.sin(now / 900));
-      const ms = p >= 1 ? W.duration : Math.round(FIRST - BREATHE + alive + (W.duration - FIRST + BREATHE) * ease(span(0, 0.55, p)));
+      const ms = p >= 1 ? W.duration : Math.round(FIRST - BREATHE + alive + (W.duration - FIRST + BREATHE) * ease(span(0, 0.82, p)));
       if (ms !== lastMs && intro.getBoundingClientRect().bottom > 0) { W.renderAt(ms); lastMs = ms; }
     }
     // The camera follows the threads down: at the top the view is on the arriving threads (high on
     // the opening's screen), and it tilts down onto the W as they write it (190 phone units).
-    mark.style.setProperty("--tilt", (190 * innerWidth / 390 * (1 - ease(span(0, 0.45, p)))).toFixed(1) + "px");
-    // Then the pink W comes apart into the four threads again (threads.js draws them): it fades as they appear.
-    mark.style.opacity = String(1 - span(0.6, 0.68, p));
+    mark.style.setProperty("--tilt", (190 * innerWidth / 390 * (1 - ease(span(0, 0.7, p)))).toFixed(1) + "px");
+    // How far an element's middle has come up the screen: 0 at the bottom edge, 1 at mid-screen.
+    const H = innerHeight, risen = el => { const r = el.getBoundingClientRect(); return still.matches ? 1 : clamp((H - (r.top + r.height / 2)) / (H * 0.5)); };
+    if (brand) {
+      // "Wilder" sets itself letter by letter, each one rising and settling; then the line under it.
+      const q = risen(brand);
+      letters.forEach((el, k) => {
+        const a = ease(span(0.1 + k * 0.07, 0.45 + k * 0.07, q));
+        el.style.opacity = String(a);
+        el.style.transform = `translateY(${((1 - a) * 0.35).toFixed(3)}em)`;
+      });
+      const b = ease(span(0.6, 0.95, q));
+      line.style.opacity = String(b);
+      line.style.transform = `translateY(${((1 - b) * 14).toFixed(1)}px)`;
+    }
     if (cue) cue.style.opacity = String(1 - span(0, 0.06, p));
     if (head) {
-      const r = tag.getBoundingClientRect(), mid = r.top + r.height / 2, H = innerHeight;
-      const q = still.matches ? 1 : clamp((H - mid) / (H * 0.5));   // 0 = its middle at the bottom, 1 = mid-screen
+      const q = risen(tag);
       const rise = ease(span(0, 0.7, q));
       head.style.opacity = String(rise);
       head.style.transform = `translateY(${(1 - rise) * 6}vh)`;
