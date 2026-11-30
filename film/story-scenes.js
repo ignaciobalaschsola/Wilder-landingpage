@@ -3,7 +3,7 @@
   const routed = (id, label, duration, group, title, copy, art, controls) =>
     ({id, label, duration, group, title, copy, art, controls});
   const shots = [
-    routed('idea','Find a weekend',2.7,0,'Trips, friends, <s>hassle.</s>', 'Wilder looks at your friends’ calendars for a weekend you’re all free.', 'cal'),
+    routed('idea','Find a weekend',2.7,0,'When could <em>everyone</em> go?', 'Wilder looks at your friends’ calendars for a weekend you’re all free.', 'cal'),
     routed('invitation','Invite your friends',2.9,1,'Are <em>you in?</em>', c=>'Wilder invites you and '+c.company+' to get away on '+c.date+'.', 'invite'),
     routed('group-chat','Make a plan',3.1,1,'A hike by <em>the sea?</em>', 'Together they write a brief: dates, at most €400 each, the sea and a hike. Where exactly is left open.', 'chat'),
     routed('bureau','Send the group brief',3.6,2,'One brief. <em>Two offers.</em>', 'Wilder sends their dates, budget and wishes to travel agencies. Their names stay hidden.', 'brief'),

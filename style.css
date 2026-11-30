@@ -206,3 +206,35 @@
   #wilder-press .wp-phone-screen { padding: 10px 11px; min-height: 0; }
   #wilder-press .ph-row { font-size: 12px; padding: 3px 0; }
 }
+
+/* The opening (intro.js): a huge W, then the headline, then the film. The section is tall so that
+   scrolling through it drives the zoom; its inner stage stays pinned to the screen meanwhile. */
+.intro { height: 320vh; background: #f2e5cf; position: relative; }
+.intro-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; display: grid; place-items: center; }
+.intro-mark { position: absolute; width: min(72vw, 92vh); height: auto; transform-origin: 49.6% 41%; will-change: transform; }
+.intro-mark .rib { transform-box: fill-box; transform: translateY(-105%); animation: rib-in .75s cubic-bezier(.6,0,.2,1) forwards; }
+.intro-mark .rib-1 { fill: #3FA77D; animation-delay: .25s; }
+.intro-mark .rib-2 { fill: #98224a; animation-delay: .45s; }
+.intro-mark .rib-3 { fill: #EC4274; animation-delay: .65s; }
+.intro-mark .rib-fill { fill: #EC4274; opacity: 0; animation: rib-merge .5s 1.35s ease-out forwards; }
+.intro-mark { animation: ta-dum .55s 1.45s cubic-bezier(.3,1.6,.5,1) both; }
+@keyframes rib-in { to { transform: translateY(0); } }
+@keyframes rib-merge { to { opacity: 1; } }
+@keyframes ta-dum { 0% { scale: 1; } 40% { scale: 1.06; } 100% { scale: 1; } }
+.intro-head { position: relative; margin: 0; padding: 0 4vw; text-align: center; color: #2b1219; opacity: 0;
+  font: 675 clamp(64px, 13.5vw, 240px)/.9 WilderOutfit, "Outfit", system-ui, sans-serif; letter-spacing: -.062em; }
+.intro-head span { display: inline-block; }
+.intro-struck { position: relative; color: #EC4274; }
+.intro-struck::after { content: ""; position: absolute; left: -3%; right: -3%; top: 55%; height: .085em; background: #2b1219; border-radius: 99px;
+  transform: scaleX(var(--strike, 0)); transform-origin: left; }
+.intro-cue { position: absolute; bottom: 5vh; margin: 0; font: 600 15px WilderOutfit, sans-serif; letter-spacing: .12em; text-transform: uppercase;
+  color: #5b483a; animation: cue 1.6s 2.2s ease-in-out infinite; }
+.intro-cue::after { content: ""; display: block; width: 2px; height: 34px; margin: 10px auto 0; background: currentColor; }
+@keyframes cue { 0%, 100% { translate: 0 0; } 50% { translate: 0 8px; } }
+@media (prefers-reduced-motion: reduce) {
+  .intro { height: auto; }
+  .intro-stage { position: relative; height: auto; padding: 18vh 0; gap: 6vh; display: grid; }
+  .intro-mark, .intro-head { position: relative; animation: none; }
+  .intro-mark .rib, .intro-mark .rib-fill { animation: none; transform: none; opacity: 1; }
+  .intro-cue { display: none; }
+}
