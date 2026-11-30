@@ -1,44 +1,54 @@
-// The opening before the film: a big Wilder W, then "Trips, friends, hassle", then the story.
-// On load, Wilder's own opening plays (opening/opening.js, chosen 10 Nov 2026): four friends' lines
-// write the W side by side and swell into the pink N1 logo, and "Wilder" fades up under it. Scrolling through the tall #intro section then drives three moves, by how far
-// through it you are (0 = top, 1 = the film starts):
-//   0.02-0.30  the opening plays backwards: the W un-writes and the four friends' lines leave through
-//              the edges they came in from (threads.js then brings them back as the live threads);
-//   0.30-0.62  the headline rises in, very large;
-//   0.50-0.70  the pink line strikes through "hassle";
-//   0.86-1.00  the headline fades as the film's first scene comes up.
+// The opening is one animation, told by scrolling:
+//   1. On load the four friends' threads are arriving from the edges of the screen: this is Wilder's
+//      own opening (Wilder Style, opening/opening.js, chosen 10 Nov 2026) held at an early frame, and
+//      it creeps back and forth a little so the threads look alive while waiting.
+//   2. Scrolling through #intro (which stays pinned) plays that opening forward: the threads weave
+//      side by side, write the W and swell into the pink logo.
+//   3. The W comes apart: it fades into four coloured bands that thin into threads and slide out of the
+//      W's right end, like yarn being pulled (threads.js), and walk on down the page.
+//   4. The tagline "Trips, friends, hassle" rises in as it reaches the middle of the screen and the
+//      line strikes through "hassle". It then stays as it is.
 (() => {
   const intro = document.getElementById("intro");
   if (!intro) return;
-  const mark = intro.querySelector(".intro-mark"), head = intro.querySelector(".intro-head"), cue = intro.querySelector(".intro-cue");
+  const mark = intro.querySelector(".intro-mark"), cue = intro.querySelector(".intro-cue");
+  const tag = document.querySelector(".tagline-block"), head = tag && tag.querySelector(".intro-head");
   const still = matchMedia("(prefers-reduced-motion: reduce)");
   const W = window.WilderOpening;
-  if (W) { mark.style.position = "absolute"; }
-  // Play the opening once on load; scrolling then scrubs it backwards (renderAt draws any moment).
-  const start = () => { if (!ready) return setTimeout(start, 50); if (still.matches) W.renderAt(W.duration + 600); else W.play(); setTimeout(() => { played = true; draw(); }, W.duration + 80); };
-  if (W) setTimeout(start, 250);
   const clamp = v => Math.min(1, Math.max(0, v));
   const span = (a, b, v) => clamp((v - a) / (b - a));
   const ease = t => t * t * (3 - 2 * t);
-  let frame = 0, ready = false, played = false, lastMs = -1;
-  if (W) W.mount(mark, { word: false, maxDpr: 1.5 }).then(() => { ready = true; });
-  function draw() {
-    frame = 0;
-    const travel = intro.offsetHeight - innerHeight;
-    const p = still.matches ? 0.65 : clamp(-intro.getBoundingClientRect().top / Math.max(1, travel));
-    if (W && ready && played && !still.matches) {
-      const ms = Math.round(W.duration * (1 - ease(span(0.02, 0.3, p))));
-      if (ms !== lastMs) { W.renderAt(ms); lastMs = ms; }
+  // One paper colour for the whole page, so the opening has no edge.
+  if (window.WilderOpeningAssets) window.WilderOpeningAssets.colors.paper = "#F2E5CF";
+  // At 220 ms the four threads are on screen, curving in from the edges, before they meet.
+  const FIRST = 250, BREATHE = 30;
+  let ready = false, lastMs = -1;
+  if (W) { mark.style.position = "absolute"; W.mount(mark, { word: false, maxDpr: 1.5 }).then(() => { ready = true; }); }
+  const progress = () => still.matches ? 1 : clamp(-intro.getBoundingClientRect().top / Math.max(1, intro.offsetHeight - innerHeight));
+  function frame(now) {
+    const p = progress();
+    window.wilderWritten = p;   // threads.js: 1 = the W is written
+    if (W && ready) {
+      // Waiting at the top, the threads creep in and out a little; scrolling then plays the rest.
+      const alive = (1 - span(0, 0.04, p)) * BREATHE * (0.5 + 0.5 * Math.sin(now / 900));
+      const ms = p >= 1 ? W.duration : Math.round(FIRST - BREATHE + alive + (W.duration - FIRST + BREATHE) * ease(span(0, 0.55, p)));
+      if (ms !== lastMs && intro.getBoundingClientRect().bottom > 0) { W.renderAt(ms); lastMs = ms; }
     }
-    const rise = ease(span(0.30, 0.62, p));
-    head.style.opacity = String(rise * (1 - span(0.86, 1, p)));
-    head.style.transform = `translateY(${(1 - rise) * 8}vh) scale(${0.92 + 0.08 * rise})`;
-    head.style.setProperty("--strike", String(ease(span(0.5, 0.7, p))));
-    cue.style.opacity = String(1 - span(0, 0.06, p));
+    // The camera follows the threads down: at the top the view is on the arriving threads (high on
+    // the opening's screen), and it tilts down onto the W as they write it (190 phone units).
+    mark.style.setProperty("--tilt", (190 * innerWidth / 390 * (1 - ease(span(0, 0.45, p)))).toFixed(1) + "px");
+    // Then the pink W comes apart into the four threads again (threads.js draws them): it fades as they appear.
+    mark.style.opacity = String(1 - span(0.6, 0.68, p));
+    if (cue) cue.style.opacity = String(1 - span(0, 0.06, p));
+    if (head) {
+      const r = tag.getBoundingClientRect(), mid = r.top + r.height / 2, H = innerHeight;
+      const q = still.matches ? 1 : clamp((H - mid) / (H * 0.5));   // 0 = its middle at the bottom, 1 = mid-screen
+      const rise = ease(span(0, 0.7, q));
+      head.style.opacity = String(rise);
+      head.style.transform = `translateY(${(1 - rise) * 6}vh)`;
+      head.style.setProperty("--strike", String(ease(span(0.65, 1, q))));
+    }
+    requestAnimationFrame(frame);
   }
-  const ask = () => { if (!frame) frame = requestAnimationFrame(draw); };
-  addEventListener("scroll", ask, { passive: true });
-  addEventListener("resize", ask);
-  still.addEventListener("change", ask);
-  draw();
+  requestAnimationFrame(frame);
 })();

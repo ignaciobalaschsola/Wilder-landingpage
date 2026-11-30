@@ -82,7 +82,7 @@
   function rebuild(){
     context=calcContext();total=0;
     route=shotBook.getStops(context).map(s=>{const offset=total;total+=s.duration;return {...s,offset};});
-    track.style.setProperty('--ride',Math.round(total*.47*scrollUnit())+'px');
+    track.style.setProperty('--ride',Math.round(total*.47*scrollUnit()+lead())+'px');
     picker.replaceChildren();
     for(let n=0;n<groups.length;n++){
       const eligible=route.filter(s=>s.group===n);
@@ -93,10 +93,21 @@
     }
     revision++;lastKey='';measure();
   }
+  // The storybook builds itself in parts: once the stage is pinned, the first lead() pixels of
+  // scrolling assemble it (room, calendars, title, caption, phone, chapter bar; style.css reads
+  // --build from 0 to 1) before the film itself starts. Before it is pinned the stage is empty paper,
+  // the same colour as the page, so no box ever slides in.
+  let pinAt=0;
+  function lead(){return embedded?0:Math.round(stage.clientHeight*.9);}
+  function build(){
+    const b=embedded?1:clamp((scrollY()-pinAt)/Math.max(1,lead()));
+    stage.style.setProperty('--build',b.toFixed(3));window.wilderBuild=b;
+  }
   function measure(){
     const hostTop=embedded?host.getBoundingClientRect().top:0;
-    start=scrollY()+track.getBoundingClientRect().top-hostTop;
-    distance=Math.max(1,track.offsetHeight-stage.offsetHeight);
+    pinAt=scrollY()+track.getBoundingClientRect().top-hostTop;
+    start=pinAt+lead();
+    distance=Math.max(1,track.offsetHeight-stage.offsetHeight-lead());
   }
   function midpoint(shot){
     return ({idea:.82,invitation:.65,'group-chat':.72,bureau:.65,offers:.72,shares:.48,tickets:.25,mountains:.55,midnight:.75})[shot.id]??.57;
@@ -231,6 +242,7 @@
     director.draw(s,filmT,context);
   }
   function onScroll(){
+    build();
     // Past the film, the header becomes a solid bar so it reads cleanly over the sections below.
     root.classList.toggle('wp-past',scrollY()>start+distance+stage.offsetHeight*.5);
     if(glide&&performance.now()>=glide.until)glide=null;
@@ -313,7 +325,7 @@
     }
   }
   root.classList.toggle('wp-screening',screening);
-  rebuild();render(0);if(!embedded)anchor();
+  rebuild();render(0);build();if(!embedded)anchor();
   window.addEventListener('hashchange',()=>{human();anchor();});
   let measured=stage.clientWidth+'x'+stage.clientHeight;
   new ResizeObserver(()=>{
