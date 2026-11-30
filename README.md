@@ -60,6 +60,7 @@ page within about a minute.
 | File | What it is |
 |---|---|
 | `index.html` | The trip film, then the sections after it and the research |
+| `opening/` + `intro.js` | The opening before the film: Wilder's own W animation (copied unchanged from Wilder-planning `workspace/style/explorations/2026-11-10-round2-lines-and-flare/motion/opening/`, the opening chosen on 10 Nov 2026, plus a `maxDpr` option), then the scroll zoom into the W and the struck headline |
 | `film/` | Scroll-driven scenes, locally served typeface and downloadable movie |
 | `style.css` | Everything below the film, plus the film's app phone, in the film's paper style: pink `#EC4274`, green `#3FA77D`, Outfit |
 | `research.js` | Draws the research section from `data/research.json` |

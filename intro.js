@@ -1,6 +1,6 @@
 // The opening before the film: a big Wilder W, then "Trips, friends, hassle", then the story.
-// On load, three ribbons (green, plum, pink) sweep into the W and merge into one pink mark (CSS
-// animation). Scrolling through the tall #intro section then drives three moves, by how far
+// On load, Wilder's own opening plays (opening/opening.js, chosen 10 Nov 2026): four friends' lines
+// write the W side by side and swell into the pink N1 logo, and "Wilder" fades up under it. Scrolling through the tall #intro section then drives three moves, by how far
 // through it you are (0 = top, 1 = the film starts):
 //   0.00-0.42  the W grows until you fly through the notch in its middle;
 //   0.30-0.62  the headline rises in, very large;
@@ -11,6 +11,12 @@
   if (!intro) return;
   const mark = intro.querySelector(".intro-mark"), head = intro.querySelector(".intro-head"), cue = intro.querySelector(".intro-cue");
   const still = matchMedia("(prefers-reduced-motion: reduce)");
+  const W = window.WilderOpening;
+  if (W) { mark.style.position = "absolute"; }
+  if (W) W.mount(mark, { word: false, maxDpr: 1.5 }).then(() => {
+    if (still.matches) W.renderAt(W.duration + 600);   // no motion: show the finished logo
+    else setTimeout(() => W.play(), 250);
+  });
   const clamp = v => Math.min(1, Math.max(0, v));
   const span = (a, b, v) => clamp((v - a) / (b - a));
   const ease = t => t * t * (3 - 2 * t);
