@@ -1,7 +1,7 @@
-// Before the calendar board: four friends, each alone in bed late at night, lit only by a phone.
+// Before the calendar board: four friends, each alone in bed with a phone.
 // The section stays pinned while scrolling through it (style.css .beds), and scrolling builds it:
-//   1. the four rooms are cut into the paper one after another, each a little window onto the night;
-//   2. in each room the phone switches on and lights its owner's face;
+//   1. the four rooms are cut into the paper one after another;
+//   2. in each room the phone's screen lights up;
 //   3. the four threads (threads.js) come down and each one ends in its friend's phone: the same four
 //      lines that wrote the W, now apart. window.wilderBeds tells threads.js where the phones are
 //      (window coordinates) and how strongly to pull the threads into them (0 to 1).
@@ -17,10 +17,10 @@
   const mix = (a, b, t) => a + (b - a) * t;
   // The four friends, in the threads' order: blue, orange, teal, gold.
   const FRIENDS = [
-    { glow: "#cfdcff", duvet: "#3b5590", fold: "#4b67a6", skin: "#d7a37f", hair: "#3a2a22", poster: "#4a5f8f", moon: true },
-    { glow: "#ffe0cc", duvet: "#94523a", fold: "#a8654a", skin: "#a8724f", hair: "#1d1513", poster: "#8a5a49" },
-    { glow: "#d4fffb", duvet: "#33716e", fold: "#438582", skin: "#e5bb98", hair: "#8a5a33", poster: "#3e6d6a", moon: true },
-    { glow: "#fff1c4", duvet: "#7a6424", fold: "#8d7631", skin: "#8b5d44", hair: "#171111", poster: "#6f6235" },
+    { glow: "#ffffff", duvet: "#86a4dc", fold: "#6f8dca", skin: "#d7a37f", hair: "#3a2a22", poster: "#9fb6d9" },
+    { glow: "#ffffff", duvet: "#efa781", fold: "#dc8f68", skin: "#a8724f", hair: "#1d1513", poster: "#e7b99a" },
+    { glow: "#ffffff", duvet: "#82c4be", fold: "#68ada7", skin: "#e5bb98", hair: "#8a5a33", poster: "#a9d3cb" },
+    { glow: "#ffffff", duvet: "#d6b860", fold: "#c09f47", skin: "#8b5d44", hair: "#171111", poster: "#e3cf8f" },
   ];
 
   function shape(pts, fill) {
@@ -33,39 +33,36 @@
 
   // One room. on = how far the phone has switched on (0 to 1), t = seconds, k = which friend.
   function room(f, k, t, on) {
-    // The night behind the paper.
+    // A warm paper room, in the storybook's colours.
     const wall = c.createLinearGradient(0, 0, 0, 80);
-    wall.addColorStop(0, "#2e2a46"); wall.addColorStop(1, "#211e34");
+    wall.addColorStop(0, "#f4e6cc"); wall.addColorStop(1, "#e6cfa9");
     box(0, 0, 100, 80, wall);
-    box(0, 70, 100, 10, "#1a1828");
-    c.fillStyle = "#24223a"; for (let i = 0; i < 6; i++) c.fillRect(i * 17 + (k * 5) % 17, 72, 0.5, 8);
-    // A window onto the city: other people's windows, a few still lit.
+    box(0, 70, 100, 10, "#c9ab86"); box(0, 69.4, 100, 1, "#d8bd98");
+    c.fillStyle = "#b89a76"; for (let i = 0; i < 6; i++) c.fillRect(i * 17 + (k * 5) % 17, 72, 0.5, 8);
+    // A window onto the town: other people's windows.
     const sky = c.createLinearGradient(0, 8, 0, 34);
-    sky.addColorStop(0, "#2f3b66"); sky.addColorStop(1, "#4a4c78");
+    sky.addColorStop(0, "#cfdcd9"); sky.addColorStop(1, "#f0dcbc");
     box(54, 8, 30, 25, sky);
-    if (f.moon) { oval(77 - k * 3, 14, 2.6, 2.6, "#f1e3c0"); oval(78.2 - k * 3, 13.4, 2.3, 2.3, k % 2 ? "#33406b" : "#30406a"); }
     for (let i = 0; i < 4; i++) {
       const bx = 54 + i * 7.5, bh = 9 + ((i * 7 + k * 3) % 8);
-      box(bx, 33 - bh, 7, bh, "#262741");
-      for (let j = 0; j < 3; j++) if ((i + j + k) % 3 === 0) box(bx + 1.5 + (j % 2) * 2.4, 33 - bh + 2 + j * 2.6, 1.4, 1.2, "#e8b75c");
+      box(bx, 33 - bh, 7, bh, i % 2 ? "#c8b394" : "#d4c0a0");
+      for (let j = 0; j < 3; j++) if ((i + j + k) % 3 === 0) box(bx + 1.5 + (j % 2) * 2.4, 33 - bh + 2 + j * 2.6, 1.4, 1.2, "#a8917a");
     }
-    c.fillStyle = "#17152a";
+    c.fillStyle = "#a6876a";
     c.fillRect(53, 7, 32, 1.4); c.fillRect(53, 32.6, 32, 1.4); c.fillRect(53, 7, 1.4, 27); c.fillRect(83.6, 7, 1.4, 27); c.fillRect(68.3, 7, 1.2, 27);
-    box(51.5, 33.8, 35, 2, "#3a3654");
+    box(51.5, 33.8, 35, 2, "#d6ba95");
     // A travel poster on the wall: a mountain and a sea he has never been to.
-    box(23, 11, 13, 17, "#1c1a2c"); box(24, 12, 11, 15, f.poster);
-    shape([[24, 24], [28.5, 16], [31, 20], [32.5, 18], [35, 22], [35, 24]], "#2d2b45");
-    box(24, 24, 11, 3, "#3b4a74"); oval(32.4, 15, 1.2, 1.2, "#d9c79f");
-    // The bedside table and its clock: 23:47.
-    box(2, 55, 11, 15, "#332d40"); box(2, 54, 11, 1.6, "#3d364b");
-    box(4, 50.4, 7, 3.6, "#141221", 0.8);
-    c.fillStyle = "#e5574f"; c.font = "600 2.8px WilderOutfit, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle";
-    c.fillText("23:47", 7.5, 52.3);
+    box(23, 11, 13, 17, "#8f7056"); box(24, 12, 11, 15, f.poster);
+    shape([[24, 24], [28.5, 16], [31, 20], [32.5, 18], [35, 22], [35, 24]], "#f6ecd8");
+    box(24, 24, 11, 3, "#7fa6c4"); oval(32.4, 15, 1.2, 1.2, "#f3c35f");
+    // The bedside table and its lamp.
+    box(2, 55, 11, 15, "#b38d6b"); box(2, 54, 11, 1.6, "#c8a27e"); box(3.5, 61, 8, 0.6, "#9c7859");
+    box(6.8, 47, 1.4, 7, "#8f7056"); shape([[4, 47.5], [11, 47.5], [9.6, 42], [5.4, 42]], "#ecc98c"); box(5.5, 53, 4, 1.2, "#8f7056");
     // The bed, head on the left.
-    box(14, 36, 5, 34, "#3f3242", 1.2);
-    box(15, 62, 79, 5, "#3a2e3b"); box(16, 67, 2.4, 3, "#2a2230"); box(90, 67, 2.4, 3, "#2a2230");
-    box(17, 56.5, 77, 6, "#56536c", 1.4);
-    oval(27, 53.4, 8, 3.4, "#77748f");
+    box(14, 36, 5, 34, "#9a7556", 1.2);
+    box(15, 62, 79, 5, "#8a6a4e"); box(16, 67, 2.4, 3, "#6f533c"); box(90, 67, 2.4, 3, "#6f533c");
+    box(17, 56.5, 77, 6, "#efe2c9", 1.4);
+    oval(27, 53.4, 8, 3.4, "#fbf4e6");
     // Breathing: the duvet over the chest rises and falls.
     const breath = 0.55 * Math.sin(t * 1.4 + k * 1.9);
     c.beginPath(); c.moveTo(31, 58);
@@ -85,7 +82,7 @@
     c.beginPath(); c.moveTo(41, 47.5 - breath); c.lineTo(34.5 + thumb, 38.6); c.lineWidth = 2.6; c.strokeStyle = f.skin; c.stroke();
     // The phone, its screen facing down at the face.
     c.save(); c.translate(32.5, 37.4); c.rotate(-0.12);
-    box(-4, -1.2, 8, 2.4, "#121020", 0.6);
+    box(-4, -1.2, 8, 2.4, "#2b1219", 0.6);
     const flicker = on * (0.86 + 0.09 * Math.sin(t * 6.3 + k * 2) + 0.05 * Math.sin(t * 17 + k * 5));
     c.globalAlpha = flicker; box(-3.5, 0.8, 7, 0.7, f.glow, 0.3); c.globalAlpha = 1;
     c.restore();
@@ -140,7 +137,7 @@
       // shadow onto the night inside.
       c.beginPath(); c.roundRect(0, 0, 100, Math.max(0.5, 80 * a), 2.4); c.save(); c.clip();
       room(FRIENDS[k], k, t, on);
-      c.shadowColor = "rgba(10,8,20,.65)"; c.shadowBlur = 5 * rm.u * dpr; c.shadowOffsetY = 1.2 * rm.u * dpr;
+      c.shadowColor = "rgba(110,76,40,.4)"; c.shadowBlur = 5 * rm.u * dpr; c.shadowOffsetY = 1.2 * rm.u * dpr;
       c.lineWidth = 6; c.strokeStyle = "#f2e5cf"; c.beginPath(); c.roundRect(-3, -3, 106, 80 * a + 6, 4); c.stroke();
       c.restore(); c.restore();
     });
