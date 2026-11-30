@@ -169,6 +169,9 @@
     const n=({idea:[1,2,2],invitation:[3,4,5],'group-chat':[6],bureau:[7,8,8],offers:[8,9,9],shares:[10,11],tickets:[12]}[s.id]||[])[beat]
       ??({idea:2,invitation:5,bureau:8,offers:9,shares:11}[s.id]);
     place=n?'Step '+n+' of 12 · '+STEPS[n-1]:'The trip';
+    const phone=one('.wp-phone');
+    const screen=c.shared&&n&&!(s.id==='invitation'&&c.decision==='pass')?window.wilderPhone(n,c):'';
+    phone.hidden=!screen;if(screen){phone.querySelector('.wp-phone-screen').innerHTML=screen;phone.dataset.step=n;}
     const locationLine=one('.wp-location');
     locationLine.textContent=place;locationLine.hidden=!place;
     title.innerHTML=heading;text.textContent=body;

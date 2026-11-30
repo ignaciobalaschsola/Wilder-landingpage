@@ -59,7 +59,7 @@
       status,
       el("div", { class: "actions" },
         el("a", { class: "wp-cta", href: s.answer_url, target: "_blank", rel: "noopener" }, "Answer it"),
-        Object.assign(el("button", { type: "button", class: "see" }, "See the questions"), { onclick: () => { show(s); root.scrollIntoView({ behavior: "smooth", block: "start" }); } })));
+        Object.assign(el("button", { type: "button", class: "see" }, "See the questions"), { onclick: () => { show(s); tabs.scrollIntoView({ behavior: "smooth", block: "start" }); } })));
   }
 
   function question(q) {
@@ -82,18 +82,32 @@
     return li;
   }
 
+  // The survey's themes are notes pinned on the board. Clicking one lays its questions out on a
+  // sheet of paper under the board.
+  const sheet = document.getElementById("sheet");
+  function open(s, i, note) {
+    const sec = s.sections[i];
+    for (const n of root.children) n.setAttribute("aria-pressed", n === note);
+    sheet.hidden = false;
+    sheet.replaceChildren(
+      el("p", { class: "sheet-k" }, `${s.name} · theme ${i + 1} of ${s.sections.length}`),
+      el("h3", {}, sec.title || "Questions"),
+      el("p", { class: "sheet-why" }, why[sec.title] || ""),
+      el("ol", { class: "qs" }, ...sec.questions.map(question)));
+  }
   function show(s) {
     for (const b of tabs.children) b.setAttribute("aria-selected", b.dataset.key === s.key);
     root.replaceChildren();
+    sheet.hidden = true;
     s.sections.forEach((sec, i) => {
       const n = sec.questions.length;
-      const row = el("details", { class: "theme" },
-        el("summary", {},
-          el("span", { class: "num" }, String(i + 1).padStart(2, "0")),
-          el("span", { class: "head" }, el("b", {}, sec.title || "Questions"), el("small", {}, why[sec.title] || "")),
-          el("span", { class: "qn" }, `${n} ${n === 1 ? "question" : "questions"}`)),
-        el("ol", { class: "qs" }, ...sec.questions.map(question)));
-      root.append(row);
+      const note = el("button", { type: "button", class: "note", "aria-pressed": "false", "aria-controls": "sheet" },
+        el("span", { class: "num" }, String(i + 1).padStart(2, "0")),
+        el("b", {}, sec.title || "Questions"),
+        el("small", {}, why[sec.title] || ""),
+        el("span", { class: "qn" }, `${n} ${n === 1 ? "question" : "questions"} →`));
+      note.onclick = () => { open(s, i, note); sheet.scrollIntoView({ behavior: "smooth", block: "nearest" }); };
+      root.append(note);
     });
   }
 
