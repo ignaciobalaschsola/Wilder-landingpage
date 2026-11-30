@@ -202,11 +202,7 @@
 .beds { height: 300vh; position: relative; background: #f2e5cf; }
 .beds-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
 .beds-art { position: absolute; inset: 0; width: 100%; height: 100%; }
-.beds-copy { position: absolute; left: 0; right: 0; bottom: 9vh; padding: 0 6vw; text-align: center; color: #2b1219; font-family: WilderOutfit, "Outfit", system-ui, sans-serif; }
-.beds-head { margin: 0; font-weight: 675; font-size: clamp(44px, min(6.6vw, 10vh), 116px); line-height: .94; letter-spacing: -.059em; opacity: 0; }
-.beds-head em { font-style: normal; color: #98224a; }
-.beds-line { margin: 2.2vh auto 0; max-width: 34em; font-size: clamp(17px, 1.6vw, 23px); line-height: 1.35; color: #5b483a; opacity: 0; }
-@media (prefers-reduced-motion: reduce) { .beds { height: auto; } .beds-stage { position: relative; } .beds-head, .beds-line { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .beds { height: auto; } .beds-stage { position: relative; } }
 
 /* The four live threads (threads.js): drawn on one canvas over the whole window, never catching clicks. */
 .threads { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 30; pointer-events: none; }

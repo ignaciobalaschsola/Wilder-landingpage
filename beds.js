@@ -2,8 +2,7 @@
 // The section stays pinned while scrolling through it (style.css .beds), and scrolling builds it:
 //   1. the four rooms are cut into the paper one after another, each a little window onto the night;
 //   2. in each room the phone switches on and lights its owner's face;
-//   3. the title and the line rise in;
-//   4. the four threads (threads.js) come down and each one ends in its friend's phone: the same four
+//   3. the four threads (threads.js) come down and each one ends in its friend's phone: the same four
 //      lines that wrote the W, now apart. window.wilderBeds tells threads.js where the phones are
 //      (window coordinates) and how strongly to pull the threads into them (0 to 1).
 // Each room is drawn in its own 100 x 80 units, in the film's paper-cut style: flat shapes, no outlines.
@@ -11,7 +10,6 @@
   const sec = document.querySelector(".beds");
   if (!sec) return;
   const stage = sec.querySelector(".beds-stage"), cv = sec.querySelector(".beds-art"), c = cv.getContext("2d");
-  const head = sec.querySelector(".beds-head"), line = sec.querySelector(".beds-line");
   const still = matchMedia("(prefers-reduced-motion: reduce)");
   const clamp = v => Math.min(1, Math.max(0, v));
   const span = (a, b, v) => clamp((v - a) / (b - a));
@@ -112,9 +110,9 @@
     W = stage.clientWidth; H = stage.clientHeight;
     cv.width = W * dpr; cv.height = H * dpr;
     const wide = W / H > 1.05;
-    // Rooms in one row on a wide screen, two by two on a tall one; the title sits under them, so the
-    // threads come down into the rooms without crossing any words.
-    const top = H * (wide ? 0.1 : 0.07), room_h = H * (wide ? 0.5 : 0.6);
+    // Rooms in one row on a wide screen, two by two on a tall one, in the middle of the screen. No
+    // words: the reader makes of the scene what they will.
+    const top = H * (wide ? 0.25 : 0.2), room_h = H * (wide ? 0.5 : 0.6);
     let rw, cols = wide ? 4 : 2;
     rw = Math.min(W * (wide ? 0.88 : 0.9) / (cols + (cols - 1) * 0.07), (room_h / (4 / cols)) / (0.8 + 0.07));
     const rh = rw * 0.8, gap = rw * 0.07, rowsN = 4 / cols;
@@ -146,9 +144,6 @@
       c.lineWidth = 6; c.strokeStyle = "#f2e5cf"; c.beginPath(); c.roundRect(-3, -3, 106, 80 * a + 6, 4); c.stroke();
       c.restore(); c.restore();
     });
-    const h = ease(span(0.3, 0.44, q)), l = ease(span(0.4, 0.54, q));
-    head.style.opacity = String(h); head.style.transform = `translateY(${((1 - h) * 3).toFixed(2)}vh)`;
-    line.style.opacity = String(l); line.style.transform = `translateY(${((1 - l) * 2).toFixed(2)}vh)`;
     // For the threads: where each phone is on the window, how strongly each thread is pulled into its
     // phone (once that phone has lit up; all let go at the end), and the rooms' roof line, where the
     // threads wait until then.
