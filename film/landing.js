@@ -128,6 +128,8 @@
     let heading=s.title,body=typeof s.copy==='function'?s.copy(c):s.copy;
     let panel=s.controls,place='';
     if(s.id==='idea'){
+      if(beat===0)body='Each friend marks the days they could go, a rough budget and what they need.';
+      if(beat===1)body='Wilder compares everyone’s days and needs, looking for a window that works for all three.';
       if(!c.shared){heading='Another <em>weekend?</em>';body='No shared dates this week. Try another.';}
       else if(beat===2)body='Wilder found one: '+c.date+'. All three of you are free.';
       if(beat!==0||!c.shared)panel='weeks';
@@ -138,13 +140,13 @@
       if(!c.names.length)body='Choose a friend to invite.';
       else if(addressing)body=watching?'Wilder invites you and '+c.company+' to get away on '+c.date+'.':'Choose who gets Wilder’s invitation for '+c.date+'.';
       else if(beat===2&&c.decision==='pass'){heading='Another <em>time.</em>';body='You can open the invitation again whenever you like.';}
-      else if(beat===2)body=c.company+(c.names.length===1?' says':' say')+' yes. Wilder opens a private group chat.';
-      else body='A weekend away on '+c.date+'. Each friend answers on their own.';
+      else if(beat===2)body=c.company+(c.names.length===1?' says':' say')+' yes. The group is full, so Wilder opens a private chat for it.';
+      else body='Each friend answers on their own. Nobody sees why someone passed.';
     }else if(s.id==='group-chat'){
       place='Private group chat';
     }else if(s.id==='bureau'){
       place=beat===0?'Home → Travel agency':'At the travel agency';
-      body=beat===0?'Wilder sends the group’s wishes to travel agencies. No names, just dates, budget and what they want.':'Each agency answers with a complete trip and a price.';
+      body=beat===0?'Wilder sends the brief to vetted travel agencies. They see the dates, budget and wishes, never the names.':'Each agency answers with one complete trip at a fixed price, without seeing the others’ offers.';
     }else if(s.id==='offers'){
       place=beat===0?'Travel agency → Home':'Back at home';
       if(beat===0)body='The offers fly back to the friends.';
@@ -153,15 +155,20 @@
         body=beat===2?'The group picks '+c.offer+' for '+c.price+' each.':'Two trips to Lofoten. Everyone gets a vote.';
       }
     }else if(s.id==='shares'){
-      if(beat===1)body='All '+c.count+' shares are in, so the trip is booked.';
+      if(beat===1)body='Nothing is charged until the last share lands. All '+c.count+' are in, so the trip is booked.';
     }else if(s.id==='tickets'){
       heading=c.week==='midweek'?'See you <em>Wednesday.</em>':'See you <em>Friday.</em>';
     }else if(s.id==='midnight'&&beat){
       heading='Who would <em>you bring?</em>';body='That’s Wilder: it notices when your friends are free, and turns it into a trip.';
     }
-    const stepLine={idea:'Wilder spots a free weekend',invitation:'Wilder invites the friends','group-chat':'The friends say what they want',
-      bureau:'Wilder asks travel agencies',offers:'The friends vote',shares:'Each friend pays their share',tickets:'The trip is booked'}[s.id]||'The trip';
-    place='Step '+(s.group+1)+' of '+shotBook.groups.length+' · '+stepLine;
+    // The twelve steps of the real flow (Wilder-planning, workspace/idea/overview.md), mapped onto the
+    // film's scenes and their beats. Step 5 (Wilder fills the trip) is told while the friends say yes.
+    const STEPS=['You mark when you could go','Wilder finds a window','Wilder proposes a trip','Each friend answers on their own',
+      'Wilder fills the group','The group writes a brief','The brief goes out without names','Agencies send sealed offers',
+      'The group compares and votes','The organiser is named','Everyone pays their own share','Booked'];
+    const n=({idea:[1,2,2],invitation:[3,4,5],'group-chat':[6],bureau:[7,8,8],offers:[8,9,9],shares:[10,11],tickets:[12]}[s.id]||[])[beat]
+      ??({idea:2,invitation:5,bureau:8,offers:9,shares:11}[s.id]);
+    place=n?'Step '+n+' of 12 · '+STEPS[n-1]:'The trip';
     const locationLine=one('.wp-location');
     locationLine.textContent=place;locationLine.hidden=!place;
     title.innerHTML=heading;text.textContent=body;
@@ -209,6 +216,8 @@
     director.draw(s,filmT,context);
   }
   function onScroll(){
+    // Past the film, the header becomes a solid bar so it reads cleanly over the sections below.
+    root.classList.toggle('wp-past',scrollY()>start+distance+stage.offsetHeight*.5);
     if(glide&&performance.now()>=glide.until)glide=null;
     if(glide&&(scrollY()-glide.limit)*glide.sign>1)scrollTo(glide.limit);
     if(raf||playing||exportPosition!==null)return;

@@ -30,31 +30,33 @@
   font-weight: 620; text-decoration: none; transition: transform .15s; }
 .wp-cta:hover { transform: translateY(-2px); }
 
-/* 1. The six steps, right after the film: the same story in still frames, for people who skip the film. */
-#wilder-press .wp-recap { background: var(--stock); padding: clamp(64px, 9vw, 130px) var(--gutter); color: var(--ink); }
-#wilder-press .wp-steps { list-style: none; padding: 0; margin: clamp(36px, 5vw, 64px) 0 0; display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(22px, 3vw, 44px) clamp(16px, 2vw, 28px); }
-#wilder-press .wp-steps li { position: relative; }
-#wilder-press .wp-steps img { display: block; width: 100%; height: auto; aspect-ratio: 720 / 524; object-fit: cover;
-  border-radius: var(--radius); background: var(--oat); }
-#wilder-press .wp-steps .n { position: absolute; top: 12px; left: 12px; display: grid; place-items: center; width: 36px; height: 36px;
-  border-radius: 50%; background: var(--pink); color: #fff; font-weight: 700; font-size: 16px; }
-#wilder-press .wp-steps li:nth-child(even) .n { background: var(--green); }
-#wilder-press .wp-steps h3 { font-size: clamp(21px, 1.8vw, 27px); font-weight: 640; letter-spacing: -.035em; line-height: 1.1; margin: 18px 0 8px; }
-#wilder-press .wp-steps p { margin: 0; color: var(--ink-2); font-size: clamp(15.5px, 1.15vw, 17.5px); line-height: 1.45; max-width: 36ch; }
-#wilder-press .wp-recap-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 26px; margin-top: clamp(40px, 5vw, 64px); }
-#wilder-press .wp-recap-cta p { margin: 0; color: var(--ink-2); font-size: 15.5px; max-width: 44ch; }
-
-/* 2. Friends first */
-.further { display: grid; grid-template-columns: 1.2fr 1fr; gap: 48px; align-items: center; border-top: 1px solid var(--line); }
-.further p { color: var(--ink-2); font-size: clamp(17px, 1.4vw, 21px); margin-top: 22px; max-width: 32em; }
-.rings { list-style: none; padding: 0; margin: 0; position: relative; aspect-ratio: 2 / 1; max-width: 460px; width: 100%; justify-self: center; }
-.rings li { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); border-radius: 50% 50% 0 0 / 100% 100% 0 0;
-  display: flex; justify-content: center; padding-top: 10px; font-weight: 600; font-size: 15px; border: 2px solid var(--ink); border-bottom: none; }
-.rings li:nth-child(1) { width: 22%; height: 22%; background: var(--pink); color: #fff; border-color: var(--pink); align-items: center; padding: 0; }
-.rings li:nth-child(2) { width: 46%; height: 46%; border-color: var(--pink); color: var(--pink); }
-.rings li:nth-child(3) { width: 72%; height: 72%; border-color: var(--green); color: var(--green); }
-.rings li:nth-child(4) { width: 100%; height: 100%; border-style: dashed; color: var(--ink-2); }
+/* 1. The twelve steps, right after the film. A dark plum band, like the credits after a film: it marks
+   "the story is over, here is how it really works". Six stages, each with a still from the film, and
+   under it the steps, each tagged with who does it (You, Wilder, Agencies). */
+#wilder-press .wp-recap { background: var(--ink); color: var(--stock); padding: clamp(72px, 10vw, 140px) var(--gutter); }
+#wilder-press .wp-recap h2 { color: var(--stock); }
+#wilder-press .wp-recap .wp-kicker { color: #7fd1ae; }
+#wilder-press .wp-recap-top { max-width: 980px; }
+#wilder-press .wp-recap-lede { margin: 26px 0 0; font-size: clamp(17px, 1.45vw, 22px); line-height: 1.5; color: #e8d6bf; max-width: 46em; }
+#wilder-press .who { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+  padding: 3px 9px 2px; border-radius: 99px; vertical-align: .15em; }
+#wilder-press .who-wilder { background: var(--pink); color: #fff; }
+#wilder-press .who-you { background: var(--green); color: #fff; }
+#wilder-press .who-agency { background: var(--stock); color: var(--ink); }
+#wilder-press .wp-phase { display: grid; grid-template-columns: minmax(220px, 340px) 1fr; gap: clamp(24px, 4vw, 64px);
+  padding: clamp(32px, 4vw, 52px) 0; border-top: 1px solid #ffffff22; }
+#wilder-press .wp-phase:first-of-type { margin-top: clamp(44px, 6vw, 80px); }
+#wilder-press .wp-phase-head img { display: block; width: 100%; height: auto; aspect-ratio: 720 / 524; object-fit: cover; border-radius: 16px; }
+#wilder-press .wp-phase-head h3 { margin: 16px 0 0; font-size: clamp(26px, 2.4vw, 38px); font-weight: 660; letter-spacing: -.045em; color: var(--stock); }
+#wilder-press .wp-phase ol { list-style: none; margin: 0; padding: 0; display: grid; gap: clamp(18px, 2.2vw, 28px); align-content: start; }
+#wilder-press .wp-phase li { display: grid; grid-template-columns: 3.2em 1fr; gap: 12px; }
+#wilder-press .wp-phase .sn { font-size: clamp(26px, 2.4vw, 36px); font-weight: 300; letter-spacing: -.04em; color: #ffffff55; line-height: 1; font-variant-numeric: tabular-nums; }
+#wilder-press .wp-phase h4 { margin: 8px 0 4px; font-size: clamp(19px, 1.65vw, 25px); font-weight: 620; letter-spacing: -.03em; line-height: 1.15; color: var(--stock); }
+#wilder-press .wp-phase p { margin: 0; color: #d9c6ad; font-size: clamp(15.5px, 1.15vw, 17.5px); line-height: 1.5; max-width: 52ch; }
+#wilder-press .wp-recap-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 26px; padding-top: clamp(40px, 5vw, 64px); border-top: 1px solid #ffffff22; }
+#wilder-press .wp-recap-cta p { margin: 0; color: #d9c6ad; font-size: 15.5px; max-width: 44ch; }
+#wilder-press > .wp-viewport > footer { display: none; }
+#wilder-press.wp-past .wp-header { background: var(--stock); box-shadow: 0 1px 0 var(--line); }
 
 /* 3. Research */
 .research { border-top: 1px solid var(--line); }
@@ -118,12 +120,14 @@
 .wp-project footer .small { font-size: 14px; opacity: .55; }
 
 @media (max-width: 980px) {
-  #wilder-press .wp-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .further, .surveys { grid-template-columns: 1fr; }
+  .surveys { grid-template-columns: 1fr; }
+}
+@media (max-width: 760px) {
+  #wilder-press .wp-phase { grid-template-columns: 1fr; }
+  #wilder-press .wp-phase-head img { max-width: 420px; }
 }
 @media (max-width: 600px) {
   .wp-project { font-size: 17px; }
-  #wilder-press .wp-steps { grid-template-columns: 1fr; }
   #wilder-press .wp-recap h2 br, .wp-project h2 br { display: none; }
   .theme summary { grid-template-columns: 2.2em 1fr 24px; }
   .theme .qn { display: none; }
