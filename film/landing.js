@@ -179,6 +179,11 @@
     const benefit=['beach','harbour','trail','midnight'].includes(s.id);
     if(afterPurchase){place='';phone.hidden=true;if(!benefit)body='';}
     text.hidden=!body;
+    // The live threads (threads.js) read this to act out the story: 1-12 = the step, 13 = the trip.
+    window.wilderStep=afterPurchase?13:(n||0);
+    // The trip appears on its own, bit by bit: no title, no top bar, no chapter bar; only the picture
+    // (and, from the beach on, one quiet line about what Wilder did).
+    root.classList.toggle('wp-trip',['flyover','mountains','beach','harbour','trail','midnight'].includes(s.id));
     const locationLine=one('.wp-location');
     locationLine.textContent=place;locationLine.hidden=!place;
     title.innerHTML=heading;text.textContent=body;

@@ -219,7 +219,7 @@
 .intro { background: #F4EEE2; }
 .intro-stage { background: #F4EEE2; }
 .intro-mark { position: absolute; left: 50%; top: 50%; width: 100vw; aspect-ratio: 390 / 450;
-  translate: -50% -78.2%; transform-origin: 50.5% 74.2%; will-change: transform; }
+  translate: -50% -78.2%; }
 .intro-head { position: relative; margin: 0; padding: 0 4vw; text-align: center; color: #2b1219; opacity: 0;
   font: 675 clamp(64px, 13.5vw, 240px)/.9 WilderOutfit, "Outfit", system-ui, sans-serif; letter-spacing: -.062em; }
 .intro-head span { display: inline-block; }
@@ -237,3 +237,14 @@
   .intro-head { position: relative; }
   .intro-cue { display: none; }
 }
+
+/* The four live threads (threads.js): drawn on one canvas over the whole window, never catching clicks. */
+.threads { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 30; pointer-events: none; }
+
+/* The trip (film/landing.js sets .wp-trip from the departure on): the landscape builds up by itself with
+   no title and no bars; the top bar and chapter bar fade out, the caption drifts in late and soft. */
+#wilder-press .wp-header, #wilder-press .wp-transport, #wilder-press .wp-copy h1 { transition: opacity .9s ease; }
+#wilder-press.wp-trip:not(.wp-past) .wp-header, #wilder-press.wp-trip .wp-transport { opacity: 0; pointer-events: none; }
+#wilder-press.wp-trip .wp-copy h1 { display: none; }
+#wilder-press.wp-trip .wp-narration { margin-top: 0; animation: trip-line 1.6s .5s ease both; }
+@keyframes trip-line { from { opacity: 0; translate: 0 10px; } to { opacity: 1; translate: 0 0; } }
