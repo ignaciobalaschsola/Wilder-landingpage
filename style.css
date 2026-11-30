@@ -135,6 +135,9 @@
 .loading { color: #fff; }
 
 .wp-project footer { background: var(--ink); color: var(--stock); text-align: center; padding: 80px 24px 52px; }
+.wp-project footer .mission-k { margin: 0 0 14px; font-size: 13px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--pink); }
+.wp-project footer .mission { max-width: 22em; margin: 0 auto 44px; font-size: clamp(26px, 3.4vw, 46px); font-weight: 650; line-height: 1.08; letter-spacing: -.045em; text-wrap: balance; }
+.wp-project footer .mission em { font-style: normal; color: #f6a9c0; }
 .wp-project footer .small { font-size: 14px; opacity: .55; margin: 4px 0; }
 
 #wilder-press > .wp-viewport > footer { display: none; }

@@ -12,10 +12,10 @@
     routed('tickets','Pack for the trip',1.9,4,'See you <em>Friday.</em>', c=>'Booked: '+c.offer+', '+c.date+'. A ticket for each friend, and one shared tab for meals and petrol.', 'tickets'),
     routed('flyover','Departure',2,5,'Next stop, <em>Lofoten.</em>', c=>'The paper plane takes off with '+c.date+' on its banner. Beyond the window, the first mountains start to rise.', 'departure'),
     routed('mountains','The mountains',1.8,5,'Hello, <em>Lofoten.</em>', 'Red fishing cabins sit at the foot of the mountains. This is where the friends begin.', 'mountains'),
-    routed('beach','The beach',1.7,5,'Down to the <em>water.</em>', 'Over the headland, a strip of pale sand. They leave their shoes together at the edge of the surf.', 'beach'),
-    routed('harbour','The harbour',1.7,5,'Along the <em>quay.</em>', 'By the time they reach the harbour, the little boats are rocking against the dock.', 'harbour'),
-    routed('trail','The ridge walk',1.7,5,'One more <em>switchback.</em>', 'From up here they can trace the coast they’ve just walked. They stop on the ridge and look back.', 'trail'),
-    routed('midnight','Midnight sun',2.8,5,'Still <em>light.</em>', 'It’s nearly midnight. The friends sit by the water a little longer. A few days ago, this was just a pink square on a calendar.', 'midnight','ending')
+    routed('beach','Knows when you’re free',1.7,5,'It knew when <em>you were free.</em>', 'Nobody had to ask “when works for everyone?”. Wilder saw when everyone could go and proposed the weekend.', 'beach'),
+    routed('harbour','Gets everyone to a yes',1.7,5,'Everyone got <em>to a yes.</em>', 'Wilder asked each friend on their own and filled the group, so the plan never died in the group chat.', 'harbour'),
+    routed('trail','Best price, side by side',1.7,5,'A good price, <em>side by side.</em>', 'Agencies competed for this trip in plain sight: agency quality at close to the price of booking it yourself, and each friend paid only their own share.', 'trail'),
+    routed('midnight','Off the app, together',2.8,5,'Off the app, <em>together.</em>', 'Most apps win when you stay. Wilder wins when you leave it, together. Afterwards each friend rates the trip, and the next one is easier to start.', 'midnight','ending')
   ];
   // Keep bookmarked scenes and saved review notes pointing at the same action
   // even when that action now lives within a longer continuous shot.

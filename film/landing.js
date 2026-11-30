@@ -172,10 +172,12 @@
     const phone=one('.wp-phone');
     const screen=c.shared&&n&&!(s.id==='invitation'&&c.decision==='pass')?window.wilderPhone(n,c):'';
     phone.hidden=!screen;if(screen){phone.querySelector('.wp-phone-screen').innerHTML=screen;phone.dataset.step=n;}
-    // After the trip is bought, the pictures speak: only the title, no step line, no phone, no caption.
-    // The very end keeps its one line saying what Wilder is.
+    // After the trip is bought there is no step line and no phone. Up to "Hello, Lofoten" the pictures
+    // speak (title only); the scenes after it each name one thing Wilder does for the group (from the
+    // full-vision slides, "Every question that killed the chat, answered"), so they keep their caption.
     const afterPurchase=['tickets','flyover','mountains','beach','harbour','trail','midnight'].includes(s.id);
-    if(afterPurchase){place='';phone.hidden=true;if(!(s.id==='midnight'&&beat))body='';}
+    const benefit=['beach','harbour','trail','midnight'].includes(s.id);
+    if(afterPurchase){place='';phone.hidden=true;if(!benefit)body='';}
     text.hidden=!body;
     const locationLine=one('.wp-location');
     locationLine.textContent=place;locationLine.hidden=!place;
