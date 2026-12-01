@@ -1,7 +1,8 @@
 /* Wilder's typeface for the menu on every page (Home loads no other copy of it). */
 @font-face { font-family: WilderOutfit; src: url("film/outfit.ttf") format("truetype"); font-weight: 100 900; font-display: swap; }
 /* Pages start flush with the window edge (the browser adds an 8px margin by default). */
-body { margin: 0; }
+:root { --site-paper: #f2e5cf; background: var(--site-paper); }
+body { margin: 0; background: var(--site-paper); }
 /* The one header every page shares: the Wilder mark on the left, three page links on the right.
    The page you are on is marked with a pink underline (and aria-current="page" for screen readers).
    It is a plain block at the top of the page, so on the story page it scrolls away with the page. */
@@ -28,8 +29,6 @@ body { margin: 0; }
   .site-header nav a { font-size: 13px; }
 }
 @media (max-width: 365px) { .site-header { width: calc(100% - 28px); } .site-header nav { gap: 9px; } }
-/* On the story and research pages the header sits on the same warm paper as the page below it, with no band. */
-body:has(#wilder-press), body:has(#research) { background: #f2e5cf; }
 
 /* 1 Dec 2026: the page names are easier to read and to hit. Each is a pill with bigger, darker words;
    the page you are on is filled in ink, so it stands out at a glance. */
@@ -54,3 +53,7 @@ body:has(#wilder-press), body:has(#research) { background: #f2e5cf; }
 @media (max-width: 720px) { .site-header .nav-long { display: none; } .site-header .nav-short { display: inline; } }
 @media (max-width: 560px) { .site-header nav { gap: 0; } .site-header nav a { padding: 0 7px; font-size: 13.5px; } }
 @media (max-width: 375px) { .site-header nav a { padding: 0 5px; font-size: 13px; } }
+@media (max-width: 340px) {
+  .site-header { width: calc(100% - 16px); gap: 4px; }
+  .site-header nav a { padding-inline: 3px; }
+}

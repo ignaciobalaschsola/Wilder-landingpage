@@ -335,5 +335,5 @@ export const scenes = {
   'reels/scenes/cyclades': onPlate(480,560,islandHarbour)
 };
 export const plates = Object.fromEntries(Object.keys(scenes).map(id =>
-  [id, `img/preview-scenes/coasts/${id.split('/').pop()}.webp`]
+  [id, `img/preview-scenes/coasts/${id.split('/').pop()}.svg`]
 ));

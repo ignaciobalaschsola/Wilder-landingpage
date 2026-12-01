@@ -158,7 +158,7 @@
   window.drawWilderCalendars=function render(canvas,progress=0,key='weekend',leave=0,framing,arrive=1){
     const width=canvas.clientWidth,heightPx=canvas.clientHeight;
     if(!width||!heightPx)return;
-    const ratio=Math.min(window.devicePixelRatio||1,2.5,Math.sqrt(2_400_000/(width*heightPx)));
+    const ratio=window.WilderPaper.density(width, heightPx, canvas.wilderMagnification);
     const pixelsW=Math.max(1,Math.floor(width*ratio)),pixelsH=Math.max(1,Math.floor(heightPx*ratio));
     if(canvas.width!==pixelsW)canvas.width=pixelsW;
     if(canvas.height!==pixelsH)canvas.height=pixelsH;

@@ -64,7 +64,7 @@
   const HOMES = [
     function cityFlat({wash, rect, cut, line, sun, through}) {
       // A city apartment at blue hour. The steel sash looks across chimney pots and pitched roofs.
-      wash(0, 0, 100, 80, "#d4dfe0", "#acbec1");
+      wash(0, 0, 100, 80, "#d4dfe0", "#93b7bd");
       rect(0, 53, 100, 14, "#afc0c2"); rect(0, 52.5, 100, .85, "#dde2d8");
       rect(0, 66, 100, 14, "#b3947a"); rect(0, 64.5, 100, 1.7, "#84979a");
       cut("M0 76L100 69V74L9 80H0Z", "#bfa289");
@@ -94,7 +94,7 @@
     },
     function timberAttic({wash, rect, cut, line, sun, through}) {
       // The eaves of a terracotta attic frame a round timber window above the low bed.
-      wash(0, 0, 100, 80, "#f1d0b1", "#e0b39a");
+      wash(0, 0, 100, 80, "#f1d0b1", "#dfaa87");
       cut("M0 0H43L0 22Z", "#e1b395");
       cut("M0 18.4L38.2 0H45L0 23.9Z", "#b27e62");
       cut("M0 18.4L38.2 0H40.3L0 19.7Z", "#c69370");
@@ -123,7 +123,7 @@
     },
     function coastalStudio({wash, rect, cut, line, through}) {
       // Bleached boards and a long picture window face the coast.
-      wash(0, 0, 100, 80, "#d8e4d7", "#bdd2c4");
+      wash(0, 0, 100, 80, "#d8e4d7", "#a9cfbb");
       for (let x = 5; x < 100; x += 11) rect(x, 0, .45, 67, "#bdcfc2");
       rect(0, 65, 100, 15, "#d5c398"); rect(0, 64, 100, 1.5, "#97aaa0");
       cut("M2 75Q16 68 42 69Q62 69 75 74Q57 80 30 79Q10 79 2 75Z", "#b29e7b");
@@ -150,7 +150,7 @@
     },
     function readingRoom({wash, rect, cut, line, sun, through}) {
       // A book-lined reading room looks through an arched sash into a snowy pine wood.
-      wash(0, 0, 100, 80, "#d8c8ce", "#c3aeb9");
+      wash(0, 0, 100, 80, "#d8c8ce", "#bd9eb1");
       rect(0, 52, 100, 14.8, "#ad99a5"); rect(0, 51.3, 100, 1.2, "#dfccd0");
       for (let x = 8; x < 100; x += 20) rect(x, 52.3, .95, 13.8, "#beabb5");
       rect(0, 66, 100, 14, "#a78a7e"); rect(0, 64.8, 100, 1.5, "#8f7778");
@@ -472,7 +472,7 @@
 
   let W = 0, H = 0, dpr = 1, rooms = [];
   function layout() {
-    dpr = Math.min(devicePixelRatio || 1, 2);
+    dpr = window.WilderPaper.density(stage.clientWidth, stage.clientHeight);
     W = stage.clientWidth; H = stage.clientHeight;
     const wide = W / H > 1.05;
     // Rooms in one row on a wide screen, two by two on a tall one, in the middle of the screen. No
@@ -512,7 +512,7 @@
     };
   }
   function ensureLayout() {
-    if (stage.clientWidth !== W || stage.clientHeight !== H || dpr !== Math.min(devicePixelRatio || 1, 2)) layout();
+    if (stage.clientWidth !== W || stage.clientHeight !== H || dpr !== window.WilderPaper.density(stage.clientWidth, stage.clientHeight)) layout();
   }
   window.wilderBedCords = () => {
     ensureLayout();
@@ -538,13 +538,20 @@
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     if (visible) schedule();
-  }).observe(stage);
+    else {
+      cv.width = cv.height = 1;
+      for (const paper of backdrops) paper.width = paper.height = 1;
+      backdrops.length = 0;
+    }
+  }, { rootMargin: "150px 0px" }).observe(stage);
   new ResizeObserver(schedule).observe(stage);
   addEventListener("resize", schedule);
+  window.WilderPaper.watchDensity(schedule);
   still.addEventListener("change", schedule);
 
   function frame(now) {
     raf = 0;
+    if (!visible) return;
     ensureLayout();
     if (!W || !H) return;
     const pw = Math.round(W * dpr), ph = Math.round(H * dpr);
@@ -565,7 +572,4 @@
     });
     if (visible && !still.matches) schedule();
   }
-  // A fast scroll or direct link can expose this stage before the intersection observer fires.
-  // Paint it once on load. The observer only starts and stops the live phone feeds.
-  frame(performance.now());
 })();

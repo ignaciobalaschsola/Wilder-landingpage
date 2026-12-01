@@ -437,7 +437,7 @@
   }
   window.drawWilderPost=function drawWilderPost(canvas,state={}){
     const width=canvas.clientWidth,height=canvas.clientHeight;if(!width||!height)return;
-    const density=Math.min(window.devicePixelRatio||1,2,Math.sqrt(2400000/(width*height)));
+    const density=window.WilderPaper.density(width, height, canvas.wilderMagnification);
     const pw=Math.max(1,Math.floor(width*density)),ph=Math.max(1,Math.floor(height*density));
     if(canvas.width!==pw)canvas.width=pw;if(canvas.height!==ph)canvas.height=ph;
     const c=canvas.getContext('2d');if(!c)return;

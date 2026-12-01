@@ -1,7 +1,7 @@
 @font-face{font-family:WilderOutfit;src:url("outfit.ttf") format("truetype");font-style:normal;font-weight:100 900;font-display:swap}
 html{scroll-behavior:auto}
 body{margin:0}
-#wilder-press{--stock:#f2e5cf;--oat:#e7d5b6;--biscuit:#d6bc94;--ink:#2b1219;--green:#3fa77d;--pink:#ec4274;--rule:#b8a485;--mark:url("wilder.svg");--header:70px;--stage:100vh;--nav-height:66px;--ride:clamp(2350px,330vh,3600px);--gutter:clamp(22px,4vw,80px);color-scheme:light;width:100%;background:var(--stock);color:var(--ink);font:450 17px/1.32 WilderOutfit,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+#wilder-press{--stock:var(--site-paper, #f2e5cf);--oat:#e7d5b6;--biscuit:#d6bc94;--ink:#2b1219;--green:#3fa77d;--pink:#ec4274;--rule:#b8a485;--mark:url("wilder.svg");--header:70px;--stage:100vh;--nav-height:66px;--ride:clamp(2350px,330vh,3600px);--gutter:clamp(22px,4vw,80px);color-scheme:light;width:100%;background:var(--stock);color:var(--ink);font:450 17px/1.32 WilderOutfit,Arial,sans-serif;-webkit-font-smoothing:antialiased}
 @supports(height:100svh){#wilder-press{--stage:100svh}}
 #wilder-press *{box-sizing:border-box}
 #wilder-press [hidden]{display:none!important}
@@ -73,6 +73,9 @@ body{margin:0}
 #wilder-press .wp-scene-tools button{appearance:none;display:grid;place-items:center;background:none;color:var(--ink);border:0;font:440 25px/1 WilderOutfit,sans-serif;width:37px;height:39px}
 #wilder-press .wp-scene-tools button:disabled{opacity:.30}
 #wilder-press .wp-picker{max-width:173px;color:var(--ink);border:0;cursor:pointer;font:550 14px/1.1 WilderOutfit,sans-serif;background:transparent;padding:7px 2px}
+/* Keep the maker's mark on the downloadable print, including the final landscape. */
+#wilder-press .wp-brand.wp-film-brand{display:none}
+#wilder-press.wp-screening .wp-film-brand{display:inline-flex;position:absolute;top:calc((var(--header) - 30px) / 2);left:var(--gutter);z-index:3;pointer-events:none}
 #wilder-press.wp-screening :is(.wp-header nav,.wp-transport,.wp-art-caption,.wp-controls){display:none!important}
 #wilder-press:is(.wp-screening,.wp-playing) .wp-phone{display:none}
 #wilder-press.wp-screening .wp-viewport .wp-header{display:flex;opacity:1;background:none;box-shadow:none}
@@ -205,4 +208,24 @@ body{margin:0}
   #wilder-press .wp-scene-tools { max-width: 100%; }
   #wilder-press .wp-scene-tools .wp-picker { max-width: min(42vw, 170px); }
   #wilder-press .wp-scene-tools button { flex-shrink: 0; }
+}
+
+/* Only the printed illustrations feather into the shared paper. The controls, type
+   and the cords connecting sections sit on their own layers. */
+.beds-art, .ms-art, #wilder-press .wp-art {
+  --feather-left: clamp(44px, 14.5vw, 320px);
+  --feather-top: clamp(40px, 13.5vh, 210px);
+  --paper-edges:
+    linear-gradient(to right, transparent calc(var(--feather-left) * .06),
+      rgb(0 0 0 / .02) calc(var(--feather-left) * .15), rgb(0 0 0 / .09) calc(var(--feather-left) * .26),
+      rgb(0 0 0 / .27) calc(var(--feather-left) * .40), rgb(0 0 0 / .55) calc(var(--feather-left) * .57),
+      rgb(0 0 0 / .82) calc(var(--feather-left) * .73), rgb(0 0 0 / .96) calc(var(--feather-left) * .87), #000 var(--feather-left)),
+    linear-gradient(to bottom, transparent calc(var(--feather-top) * .06),
+      rgb(0 0 0 / .02) calc(var(--feather-top) * .15), rgb(0 0 0 / .09) calc(var(--feather-top) * .26),
+      rgb(0 0 0 / .27) calc(var(--feather-top) * .40), rgb(0 0 0 / .55) calc(var(--feather-top) * .57),
+      rgb(0 0 0 / .82) calc(var(--feather-top) * .73), rgb(0 0 0 / .96) calc(var(--feather-top) * .87), #000 var(--feather-top));
+  -webkit-mask-image: var(--paper-edges);
+  -webkit-mask-composite: source-in;
+  mask-image: var(--paper-edges);
+  mask-composite: intersect;
 }

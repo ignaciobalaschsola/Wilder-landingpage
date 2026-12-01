@@ -1,12 +1,14 @@
+import '../film/island-subjects.js?v=958f46457';
+
 // Positions use thousandths of the illustration's width and height, independently of its rendered size.
 // Fresh inks colour each still. The harbour, beach and mountain plates leave space for moving cutouts.
 export const plates = {
-  'preview-scenes/story-harbour': 'img/preview-scenes/motion-harbour.webp',
-  'preview-scenes/story-beach': 'img/preview-scenes/motion-beach.webp',
-  'preview-scenes/story-trail': 'img/preview-scenes/motion-trail.webp',
-  'preview-scenes/story-midnight': 'img/preview-scenes/motion-midnight.webp',
-  'preview-scenes/story-panorama': 'img/preview-scenes/motion-panorama.webp',
-  'preview-scenes/story-mountains': 'img/preview-scenes/motion-mountains.webp'
+  'preview-scenes/story-harbour': 'img/preview-scenes/motion-harbour.svg',
+  'preview-scenes/story-beach': 'img/preview-scenes/motion-beach.svg',
+  'preview-scenes/story-trail': 'img/preview-scenes/motion-trail.svg',
+  'preview-scenes/story-midnight': 'img/preview-scenes/motion-midnight.svg',
+  'preview-scenes/story-panorama': 'img/preview-scenes/motion-panorama.svg',
+  'preview-scenes/story-mountains': 'img/preview-scenes/motion-mountains.svg'
 };
 
 const tau = Math.PI * 2;
@@ -78,40 +80,7 @@ function harbour(c, t) {
   c.translate(x, y);
   c.scale(1.52, 1.28);
   c.rotate(roll);
-  // Wheelhouse, glazing bars and running rigging retain the folded shapes of the film's fishing boat.
-  shape(c, '#ba4c69', [
-    [-103, -5], [-31, 2], [36, 1], [78, -5], [110, -19], [101, 0], [88, 13], [61, 24], [9, 29], [-51, 22],
-    [-86, 12]
-  ]);
-  shape(c, '#334f4b', [[-87, 12], [-45, 17], [14, 20], [72, 12], [103, -3], [88, 13], [61, 25], [8, 30], [-51, 22]]);
-  shape(c, '#ffe9bd', [
-    [-103, -5], [-34, -1], [38, -1], [80, -7], [110, -19], [106, -12], [80, -1], [34, 7], [-59, 7], [-93, 1]
-  ]);
-  line(c, '#ed9193', 1.2, [[-75, 11], [-26, 16], [22, 16], [66, 11]]);
-  shape(c, '#f1d8a4', [[-53, -3], [-48, -29], [-42, -39], [-5, -45], [16, -28], [18, -2]]);
-  shape(c, '#bd986d', [[-5, -45], [18, -44], [33, -26], [35, -4], [18, -2], [14, -28]]);
-  shape(c, '#638983', [[-47, -29], [-41, -38], [-7, -43], [5, -32], [3, -22], [-47, -21]]);
-  for (const wx of [-35, -19])
-    line(c, '#f8eaca', 2.1, [[wx, -39], [wx - 1, -21]]);
-  shape(c, '#45655b', [[-52, -40], [-8, -49], [19, -48], [23, -44], [-5, -43], [-48, -35]]);
-  shape(c, '#925747', [[-24, -46], [-23, -56], [-17, -57], [-16, -47]]);
-  for (const wx of [-39, -24])
-    shape(c, '#a16a62', [[wx, -15], [wx + 7, -15], [wx + 7, -7], [wx, -7]]);
-  line(c, '#776447', 2.5, [[36, -1], [41, -101]]);
-  line(c, '#9b8563', 0.95, [[-70, -1], [40, -79], [81, -3]]);
-  line(c, '#8e7754', 0.85, [[-7, -45], [41, -97], [80, -4]]);
-  line(c, '#876d4e', 1.7, [[23, -63], [57, -66]]);
-  const flutter = sin(t * 2.3) * 2.5 + sin(t * 3.8 + 0.6) * 0.8;
-  shape(c, '#d74874', [
-    [41, -99], [53, -98], [66, -95 + flutter], [59, -91 + flutter * 0.7], [65, -87 + flutter], [52, -91],
-    [41, -91]
-  ]);
-  shape(c, '#f28a94', [[41, -99], [51, -98], [52, -91], [41, -92]]);
-  line(c, '#f6e5c4', 1.35, [[-80, -1], [-80, -13], [-53, -13]]);
-  for (const fx of [-76, -59, 47]) {
-    oval(c, '#415953', fx, 4, 4.4, 4.4);
-    oval(c, '#af7867', fx, 4, 2, 2);
-  }
+  globalThis.WilderIslandSubjects.cutter(c, t * 2.3);
   c.restore();
   for (let i = 0; i < 2; i++)
     bird(
@@ -161,9 +130,29 @@ function willowherb(c, x, y, height, phase, t, bloom) {
   }
 }
 
-function trail(c, t, image) {
-  // The original gull is on unbroken horizontal sky. Borrow its neighbour so the bird can bank away.
-  c.drawImage(image, image.naturalWidth * 0.52, image.naturalHeight * 0.328, image.naturalWidth * 0.043, image.naturalHeight * 0.035, 578, 328, 43, 35);
+function trail(c, t) {
+  // Walk the same three switchbacks as the Story cutouts. A planted boot advances with the ground.
+  // Positions here are in the 900 × 1100 logical pixels used to compose these portrait plates.
+  c.save();
+  c.scale(1000 / 900, 1000 / 1100);
+  const ridgeX = u => u * 990 - 60.624;
+  for (const [u, v, nextU, nextV, size, colour, start] of [
+    [.63, .597, .655, .563, .75, '#bf4f68', 0.1],
+    [.655, .563, .61, .563, .69, '#e5d5a7', 1.18],
+    [.687, .502, .704, .48, .59, '#526f64', 1.92]
+  ]) {
+    const angle = start + t * .16, direction = cos(angle) < 0 ? -1 : 1;
+    const along = .50 + .45 * sin(angle), dx = (nextU - u) * 990, dy = (nextV - v) * 1100;
+    const distance = Math.hypot(dx, dy), unit = size * (900 / 510), stride = 11.4;
+    const phase = ((along * direction * distance / (stride * unit)) % 1 + 1) % 1;
+    c.save();
+    c.translate(ridgeX(u) + dx * along, v * 1100 + dy * along);
+    // As they turn on the path, the body's profile rotates through the narrow side view.
+    c.scale(Math.sign(dx) * unit * Math.tanh(cos(angle) * 22), unit);
+    globalThis.WilderIslandSubjects.hiker(c, colour, phase, stride, Math.abs(dx) / distance, direction * dy / distance);
+    c.restore();
+  }
+  c.restore();
   bird(c, 615 + 138 * sin(0.115 * t + 0.7), 360 + 24 * sin(0.23 * t + 0.6), 1.03, sin(t * 1.4) * 0.45, cos(t * 0.115 + 0.7) * 0.23);
   for (const [x, y, h, seed] of [
     [15, 940, 57, 0.1], [31, 944, 88, 0.23], [51, 946, 64, 0.38], [72, 946, 32, 0.51], [148, 873, 21, 0.75],
@@ -183,33 +172,29 @@ function trail(c, t, image) {
   }
 }
 
-function midnight(c, t, image) {
-  // Bend the reflected sun across successive bands of water; the seated friends stay anchored on the headland.
+function midnight(c, t) {
+  // The paper strips which catch the low sun move on the water behind the headland.
+  const coast = [[-150, 921], [-22, 877], [66, 878], [104, 892], [148, 894], [205, 924], [277, 931],
+    [299, 944], [372, 946], [429, 968], [506, 956], [550, 926], [589, 923], [646, 881], [688, 870],
+    [754, 841], [793, 842], [832, 813], [872, 806], [911, 817], [965, 804], [1170, 749]];
   c.save();
   c.beginPath();
-  c.moveTo(463, 619);
-  c.lineTo(781, 619);
-  c.lineTo(777, 779);
-  c.lineTo(694, 829);
-  c.lineTo(631, 860);
-  c.lineTo(568, 902);
-  c.lineTo(478, 914);
+  c.moveTo(-150, 615);
+  for (const [x, y] of coast) c.lineTo(x - .44, y);
+  c.lineTo(1170, 615);
   c.closePath();
   c.clip();
-  for (let row = 0; row < 30; row++) {
-    const y = 618 + row * 10,
-      dx = sin(t * 0.75 + row * 0.53) * (1 + row * 0.18);
-    c.drawImage(
-      image,
-      image.naturalWidth * 0.451,
-      (image.naturalHeight * y) / 1000,
-      image.naturalWidth * 0.344,
-      image.naturalHeight * 0.011,
-      451 + dx,
-      y,
-      344,
-      11
-    );
+  const reflection = ['#f8d3ad', '#f0c39d', '#dfb392', '#f5cc9d'];
+  for (let i = 1; i <= 48; i++) {
+    const depth = i / 49;
+    const y = 618 + 370 * depth ** 1.67;
+    const width = (0.26 + 0.77 * depth) * 125.9 * (0.68 + 0.29 * cos(i * 2.3) + 0.18 * sin(i * 0.84));
+    const x = 649.84 + 125.9 * (0.06 + 0.16 * depth) * sin(i * 1.69 + .87) + (1 + 6 * depth) * sin(t * .75 + i * .53);
+    const thickness = (0.45 + depth ** 1.45 * 2.6) * 1.64;
+    shape(c, reflection[i % 4], [[x - width, y], [x - width * .47, y - thickness * .4], [x + width * .03, y],
+      [x + width * .59, y - thickness * .42], [x + width, y], [x + width * .6, y + thickness * .62],
+      [x - width * .18, y + thickness], [x - width * .67, y + thickness * .4]]);
+    if (i % 3 === 0) glint(c, x + width * 1.46, y + thickness * .4, width * .33, thickness * .75, '#edc7a2');
   }
   c.restore();
   for (let i = 0; i < 21; i++) {
@@ -239,32 +224,39 @@ function midnight(c, t, image) {
 }
 
 function shoreWave(c, t, x0, x1, set) {
-  const crest = [],
-    rim = [],
-    base = [],
-    count = 32;
-  for (let i = 0; i <= count; i++) {
-    const v = i / count,
-      x = x0 + (x1 - x0) * v,
-      bend = 37 * sin((Math.PI * (x + 35)) / 1070),
-      envelope = sin(Math.PI * v);
-    const pulse = 0.5 + 0.5 * sin(0.7 * t - x * 0.01 + set * 1.35);
-    const seaLevel = 683 + bend + set * 19 + 3.4 * sin(0.68 * t + set + 0.008 * x) + 1.4 * sin(0.041 * x + t * 0.5);
-    const lift = (3 + 6 * pulse) * envelope,
-      y = seaLevel - lift;
-    crest.push([x, y]);
-    rim.push([x, y + (1 + pulse) * envelope]);
-    base.push([x, seaLevel + 1.6 * envelope]);
+  const runs=[.07,.15,.083,.05,.12,.099,.063];
+  for(let k=0;k<runs.length;k++){
+    const begin=.006+k*.144+.008*sin(1.7*k+set),end=Math.min(1,begin+runs[k]);
+    const crest=[],rim=[],base=[];
+    for(let i=0;i<=13;i++){
+      const f=i/13,v=begin+(end-begin)*f,x=x0+(x1-x0)*v;
+      const bend=37*sin(Math.PI*(x+35)/1070), envelope=sin(Math.PI*f);
+      const pulse=.5+.5*sin(.7*t-x*.013+set*1.35);
+      const level=683+bend+set*19+3.4*sin(.68*t+set+.008*x)+1.4*sin(.041*x+t*.5);
+      const lift=(1.45+3*pulse)*envelope,y=level-lift;
+      crest.push([x,y]);rim.push([x,y+(.62+.84*pulse)*envelope]);base.push([x,level+.76*envelope]);
+    }
+    shape(c,k%2?'#93c4ab':'#7cb49f',[...crest,...base.reverse()]);
+    const endFoam=k%3===0?9:13;
+    shape(c,k%3?'#f7efd4':'#e0e6c6',[...crest.slice(1,endFoam),...rim.slice(1,endFoam).reverse()]);
   }
-  shape(c, set ? '#82baa0' : '#54a98f', [...crest, ...base.reverse()]);
-  shape(c, '#f9eed1', [...crest, ...rim.reverse()]);
 }
 
 function beach(c, t) {
+  // Distant crests briefly catch the sun below the headlands. Nearer flecks spread apart.
+  for (let i = 0; i < 21; i++) {
+    const depth = (i + .4) / 21;
+    const x = 274 + (13 + depth * 65) * sin(i * 2.4 + t * .14);
+    const y = 629 + 18 * depth ** 1.4 + 1.2 * sin(t * .49 + i * 1.6);
+    const strength = .5 + .5 * sin(i * 1.55 + t * .77);
+    glint(c, x, y, (2.2 + 5.4 * depth) * (.35 + strength), .45 + .5 * depth, i % 3 ? '#ffe3a782' : '#f8ebbb9c');
+  }
   const breath = sin(t * 0.72),
     slip = 4 * sin(t * 0.4);
   c.save();
-  c.translate(slip, 2.1 * breath);
+  c.translate(slip, 670 + 2.1 * breath);
+  c.scale(1, .68);
+  c.translate(0, -670);
   // The curl rises off its dark underside, while a few fragments peel away from the foam.
   const h = 7 * breath;
   shape(c, '#55a28d', [

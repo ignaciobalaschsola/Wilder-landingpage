@@ -216,24 +216,24 @@
     ctx.globalAlpha = 1;
   }
 
+  function sleepCanvas() {
+    if (!density) return;
+    canvas.width = canvas.height = 1;
+    density = 0;
+  }
   function frame() {
     raf = 0;
     if (painted) ctx.clearRect(0, 0, W, H);
     painted = false;
     const opening = intro.getBoundingClientRect(), end = mission.getBoundingClientRect();
-    if (still.matches || opening.top > 0 || end.top < -1) return;
-    const w = document.documentElement.clientWidth, h = innerHeight, scale = Math.min(devicePixelRatio || 1, 2);
-    if (w !== W || h !== H || scale !== density) {
-      W = w; H = h; density = scale;
-      canvas.style.width = W + "px"; canvas.style.height = H + "px";
-      canvas.width = Math.round(W * scale); canvas.height = Math.round(H * scale);
-      ctx.setTransform(scale, 0, 0, scale, 0, 0);
-    }
+    if (still.matches || opening.top > 0 || end.top < -1) return sleepCanvas();
+    const w = document.documentElement.clientWidth, h = innerHeight, scale = window.WilderPaper.density(w, h);
+    W = w; H = h;
     const p = clamp(-opening.top / Math.max(1, opening.height - H));
     const unspool = smooth((p - .81) / .19);
-    if (!unspool) return;
+    if (!unspool) return sleepCanvas();
     const bed = window.wilderBedCords?.();
-    if (!bed) return;
+    if (!bed) return sleepCanvas();
     const section = track.getBoundingClientRect(), stage = film.getBoundingClientRect();
     const rail = window.wilderFilmRail;
     const progress = rail?.progress || 0;
@@ -247,7 +247,14 @@
     const build = window.wilderBuild || 0;
     const turnAt = window.WilderFilm?.railTurnAt ?? 1;
     const leaving = progress > turnAt && stage.top < H && stage.bottom > 0;
-    if (!arrival && !outgoing && !leaving) return;
+    if (!arrival && !outgoing && !leaving) return sleepCanvas();
+    const pw = Math.round(W * scale), ph = Math.round(H * scale);
+    if (canvas.width !== pw || canvas.height !== ph || density !== scale) {
+      density = scale;
+      canvas.style.width = W + "px"; canvas.style.height = H + "px";
+      canvas.width = pw; canvas.height = ph;
+      ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    }
     const lanes = outgoing || leaving ? Array.from(film.querySelectorAll(".wp-cord-lane"), el => el.getBoundingClientRect()) : [];
     const entries = leaving ? window.wilderMissionCordEntry?.() : null;
     const knots = outgoing ? window.wilderCalendarKnots?.() : null;
@@ -288,6 +295,7 @@
   function schedule() { if (!raf) raf = requestAnimationFrame(frame); }
   addEventListener("scroll", schedule, {passive: true});
   addEventListener("resize", schedule);
+  window.WilderPaper.watchDensity(schedule);
   addEventListener("wilder:railchange", schedule);
   addEventListener("wilder:buildchange", schedule);
   still.addEventListener("change", schedule);

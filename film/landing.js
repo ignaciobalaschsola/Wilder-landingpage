@@ -281,6 +281,7 @@
     const travelled=y-start;
     const f=travelled<=1?0:travelled>=distance-1?1:travelled/distance;
     if(y+stage.offsetHeight<pinAt||y>start+distance+stage.offsetHeight){
+      director.release();
       position=f;
       const lastGroup=route.at(-1).group;
       setRail(f===1?(lastGroup+1)/groups.length:0,f===1&&lastGroup===groups.length-1);
@@ -414,10 +415,11 @@
     if(restoredHash!==location.hash)anchor();
     restoredHash=null;
   });
-  let measured=stage.clientWidth+'x'+stage.clientHeight, resizeFrame=0;
+  function stageSize(){return [stage.clientWidth,stage.clientHeight,window.WilderPaper.density(stage.clientWidth,stage.clientHeight)].join('x');}
+  let measured=stageSize(), resizeFrame=0;
   function fitStage(){
     resizeFrame=0;
-    const size=stage.clientWidth+'x'+stage.clientHeight;
+    const size=stageSize();
     if(measured===size)return;
     measured=size;
     const f=position;
@@ -427,9 +429,9 @@
     if(exportPosition!==null)render(exportPosition);else syncScroll();
   }
   // Rebuilding changes the track and page heights. Let WebKit finish its size notifications first.
-  new ResizeObserver(()=>{
-    if(!resizeFrame)resizeFrame=requestAnimationFrame(fitStage);
-  }).observe(stage);
+  function scheduleFit(){if(!resizeFrame)resizeFrame=requestAnimationFrame(fitStage);}
+  new ResizeObserver(scheduleFit).observe(stage);
+  window.WilderPaper.watchDensity(scheduleFit);
   document.fonts.ready.then(()=>{
     director.refresh();lastKey='';
     if(exportPosition!==null)render(exportPosition);else syncScroll();

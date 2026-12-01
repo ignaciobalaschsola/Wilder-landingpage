@@ -397,7 +397,7 @@
   // ---- layout and the scroll timeline ---------------------------------------------------------------
   let W = 0, H = 0, dpr = 1;
   function layout() {
-    dpr = Math.min(devicePixelRatio || 1, 2);
+    dpr = window.WilderPaper.density(stage.clientWidth, stage.clientHeight);
     W = stage.clientWidth; H = stage.clientHeight;
     cv.width = W * dpr; cv.height = H * dpr;
   }
@@ -408,8 +408,10 @@
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     if (visible) schedule();
-  }).observe(sec);
+    else { cv.width = cv.height = 1; W = 0; lastProgress = -1; }
+  }, { rootMargin: "150px 0px" }).observe(sec);
   addEventListener("resize", schedule);
+  window.WilderPaper.watchDensity(schedule);
   still.addEventListener("change", schedule);
   const N = PHOTOS.length;
   // Four cords on every screen. In landscape they form two pairs of clotheslines.
@@ -468,7 +470,7 @@
     raf = 0;
     if (!visible) return;
     const q = progress(sec.getBoundingClientRect()), t = q * 12;
-    const resized = stage.clientWidth !== W || stage.clientHeight !== H || dpr !== Math.min(devicePixelRatio || 1, 2);
+    const resized = stage.clientWidth !== W || stage.clientHeight !== H || dpr !== window.WilderPaper.density(stage.clientWidth, stage.clientHeight);
     if (q === lastProgress && !resized) return;
     if (resized) layout();
     lastProgress = q;

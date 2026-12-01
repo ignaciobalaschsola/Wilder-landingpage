@@ -23,7 +23,7 @@
   let sharedDates = "";
 
   function picture(placeKey) {
-    return placeKey === "lofoten" ? "img/steps/lofoten-mountains.webp" : "img/trips/" + placeKey + ".webp";
+    return placeKey === "lofoten" ? "img/preview-scenes/story-mountains.svg" : "img/trips/" + placeKey + ".svg";
   }
 
   function progress(stage) {

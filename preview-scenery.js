@@ -2,31 +2,31 @@
   const scenery = document.querySelector(".preview-scenery");
   if (!scenery) return;
 
-  const film = () => import("./scenery/film-places.js?v=ca38d6631");
-  const coast = () => import("./scenery/coastal-places.js?v=232b0b657");
-  const mountainAndStreet = () => import("./scenery/mountains-and-streets.js?v=dba66fe37");
-  // Each entry pairs its drawing module and light with the vertical focal point of its narrow crop.
+  const film = () => import("./scenery/film-places.js?v=7f9142628");
+  const coast = () => import("./scenery/coastal-places.js?v=e63c11a07");
+  const mountainAndStreet = () => import("./scenery/mountains-and-streets.js?v=7be131b5a");
+  // Narrow portrait panels look into the scene below the sky. Each offset is a percentage of panel height.
   const destinations = {
-    "preview-scenes/story-harbour": [film, "coast", 91],
-    "preview-scenes/story-trail": [film, "alpine", 78],
-    "preview-scenes/story-midnight": [film, "evening", 83],
-    "preview-scenes/story-beach": [film, "coast", 86],
-    "preview-scenes/story-panorama": [film, "coast", 87],
-    "preview-scenes/story-mountains": [film, "alpine", 88],
-    "reels/scenes/annapurna-1": [mountainAndStreet, "alpine", 56],
-    "reels/scenes/annapurna-2": [mountainAndStreet, "evening", 58],
-    "reels/scenes/are-1": [mountainAndStreet, "alpine", 70],
-    "reels/scenes/are-2": [mountainAndStreet, "alpine", 67],
-    "reels/scenes/beirut-2": [coast, "evening", 70],
-    "trips/beirut": [coast, "evening", 60],
-    "reels/scenes/byron-1": [coast, "coast", 66],
-    "reels/scenes/byron-2": [coast, "coast", 58],
-    "reels/scenes/costa-brava-1": [coast, "coast", 55],
-    "reels/scenes/costa-brava-2": [coast, "coast", 68],
-    "reels/scenes/cyclades": [coast, "coast", 70],
-    "reels/scenes/ibiza-1": [mountainAndStreet, "courtyard", 43],
-    "reels/scenes/kyoto": [mountainAndStreet, "evening", 47],
-    "reels/scenes/medina": [mountainAndStreet, "courtyard", 51]
+    "preview-scenes/story-harbour": [film, "coast", -92],
+    "preview-scenes/story-trail": [film, "alpine", -56],
+    "preview-scenes/story-midnight": [film, "evening", -103],
+    "preview-scenes/story-beach": [film, "coast", -130],
+    "preview-scenes/story-panorama": [film, "coast", -153],
+    "preview-scenes/story-mountains": [film, "alpine", -56],
+    "reels/scenes/annapurna-1": [mountainAndStreet, "alpine", -8],
+    "reels/scenes/annapurna-2": [mountainAndStreet, "evening", -96],
+    "reels/scenes/are-1": [mountainAndStreet, "alpine", -44],
+    "reels/scenes/are-2": [mountainAndStreet, "alpine", -40],
+    "reels/scenes/beirut-2": [coast, "evening", -42],
+    "trips/beirut": [coast, "evening", -24],
+    "reels/scenes/byron-1": [coast, "coast", -37],
+    "reels/scenes/byron-2": [coast, "coast", -18],
+    "reels/scenes/costa-brava-1": [coast, "coast", -28],
+    "reels/scenes/costa-brava-2": [coast, "coast", -40],
+    "reels/scenes/cyclades": [coast, "coast", -30],
+    "reels/scenes/ibiza-1": [mountainAndStreet, "courtyard", -18],
+    "reels/scenes/kyoto": [mountainAndStreet, "evening", -22],
+    "reels/scenes/medina": [mountainAndStreet, "courtyard", -15]
   };
   const pictures = Object.keys(destinations);
   const key = "wilder.home.scenes.v1";
@@ -51,11 +51,11 @@
     try { history.replaceState({ ...history.state, [key]: round }, ""); } catch { /* Storage is optional. */ }
   }
   const chosen = round[round.length - 1];
-  const [loadCollection, light, narrowFocus] = destinations[chosen];
+  const [loadCollection, light, portraitOffset] = destinations[chosen];
   const art = scenery.querySelector(".scenery-art");
   const toggle = document.querySelector(".scenery-motion");
   scenery.dataset.light = light;
-  scenery.style.setProperty("--narrow-focus", `${narrowFocus}%`);
+  scenery.style.setProperty("--portrait-offset", `${portraitOffset}%`);
   scenery.classList.add("scenery-pending");
 
   function animate(canvas, ctx, image, illustrate) {
@@ -79,18 +79,23 @@
     function fit() {
       const { width, height } = art.getBoundingClientRect();
       if (!width || !height) return;
-      const dpr = Math.min(devicePixelRatio || 1, 2, Math.sqrt(1600000 / (width * height)));
-      canvas.width = Math.max(1, Math.round(width * dpr));
-      canvas.height = Math.max(1, Math.round(height * dpr));
+      const screenScale = (devicePixelRatio || 1) * (window.visualViewport?.scale || 1);
+      // Allow a 4K physical display at full density; bound one transparent animation surface at extreme zoom.
+      const density = Math.min(screenScale, 8192 / Math.max(width, height), Math.sqrt(16_000_000 / (width * height)));
+      const pixelWidth = Math.max(1, Math.round(width * density));
+      const pixelHeight = Math.max(1, Math.round(height * density));
+      if (canvas.width !== pixelWidth) canvas.width = pixelWidth;
+      if (canvas.height !== pixelHeight) canvas.height = pixelHeight;
       // Match the plate's object-fit: cover, including the crop on a narrow phone.
-      const cover = Math.max(width / image.naturalWidth, height / image.naturalHeight);
+      const imageBox = image.getBoundingClientRect();
+      const cover = Math.max(imageBox.width / image.naturalWidth, imageBox.height / image.naturalHeight);
       const drawnWidth = image.naturalWidth * cover * canvas.width / width;
       const drawnHeight = image.naturalHeight * cover * canvas.height / height;
       scaleX = drawnWidth / 1000;
       scaleY = drawnHeight / 1000;
       left = (canvas.width - drawnWidth) / 2;
-      const focus = parseFloat(getComputedStyle(image).getPropertyValue("--focus-y")) / 100;
-      top = (canvas.height - drawnHeight) * focus;
+      const imageTop = imageBox.top - art.getBoundingClientRect().top;
+      top = (imageTop + imageBox.height / 2) * canvas.height / height - drawnHeight / 2;
       paint();
     }
     function tick(now) {
@@ -116,6 +121,15 @@
     }
     fit();
     new ResizeObserver(fit).observe(art);
+    window.visualViewport?.addEventListener("resize", fit);
+    // Moving the window between monitors can change pixel density without changing its CSS size.
+    function watchDensity() {
+      matchMedia(`(resolution: ${devicePixelRatio}dppx)`).addEventListener("change", () => {
+        fit();
+        watchDensity();
+      }, { once: true });
+    }
+    watchDensity();
     new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; update(); }).observe(art);
     document.addEventListener("visibilitychange", update);
     reduced.addEventListener("change", update);
@@ -132,7 +146,7 @@
     const ctx = canvas.getContext("2d");
     const collection = ctx ? await loadCollection().catch(() => null) : null;
     const draw = collection?.scenes?.[chosen];
-    const original = `img/${chosen}.webp`;
+    const original = `img/${chosen}.svg`;
     const image = new Image();
     image.alt = "";
     image.src = (draw && collection.plates?.[chosen]) || original;

@@ -597,7 +597,7 @@
   function drawWilderValise(canvas,fraction=0,date='',framing,itinerary){
     if(!canvas || !canvas.clientWidth || !canvas.clientHeight)return;
     const width=canvas.clientWidth,height=canvas.clientHeight;
-    const dpr=Math.min(window.devicePixelRatio||1,2.5,Math.sqrt(2_400_000/(width*height)));
+    const dpr=window.WilderPaper.density(width, height, canvas.wilderMagnification);
     const w=Math.max(1,Math.floor(width*dpr)),h=Math.max(1,Math.floor(height*dpr));
     const scale=Number.isFinite(framing?.scale)&&framing.scale>0?framing.scale:Math.min(width/906,height/493);
     const x=Number.isFinite(framing?.x)?framing.x:(width-906*scale)/2;

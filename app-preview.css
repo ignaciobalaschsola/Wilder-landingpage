@@ -3,7 +3,6 @@
   position: relative;
   padding: 17px 12px 14px;
   border-radius: inherit;
-  background: linear-gradient(to bottom, rgb(244 238 226 / .66), transparent 21% 80%, rgb(244 238 226 / .80));
   text-align: center;
   scroll-margin-top: 16px;
 }
@@ -71,8 +70,8 @@
 #app-preview .tb-screen { padding-top: 2em; }
 #app-preview .tb-trip { display: grid; grid-template-columns: 5.3em minmax(0, 1fr); align-content: start; gap: .22em .75em; }
 #app-preview .tb-trip .tb-pic { grid-column: 1; grid-row: 1 / span 4; width: 100%; height: 100%; min-height: 3em; margin: 0; border-radius: .65em; }
-#app-preview .tb-trip .tb-pic.a1 { background: #98bed2 url("img/steps/lofoten-mountains.webp") center / cover no-repeat; }
-#app-preview .tb-trip .tb-pic.a2 { background: #e8ba86 url("img/steps/lofoten-coast.webp") center / cover no-repeat; }
+#app-preview .tb-trip .tb-pic.a1 { background: #98bed2 url("img/preview-scenes/story-mountains.svg") center / cover no-repeat; }
+#app-preview .tb-trip .tb-pic.a2 { background: #e8ba86 url("img/preview-scenes/story-beach.svg") center / cover no-repeat; }
 #app-preview .tb-trip > :not(.tb-pic) { grid-column: 2; }
 #app-preview .tb-trip .tb-ppl { margin: .15em 0; }
 #app-preview .tb-trip .tb-wait { grid-column: 1 / -1; }
@@ -176,8 +175,8 @@
 #app-preview .demo-options input:checked + span { background: #38252d; color: #fffaf3; border-color: #38252d; }
 #app-preview .demo-options input:focus-visible + span { outline: 3px solid #287150; outline-offset: 1px; }
 #app-preview .demo-result { overflow: hidden; border: 1px solid #ddd0bc; border-radius: 13px; background: #fffaf2; }
-#app-preview .demo-illustration { height: 77px; background: #e4d7ba url("img/steps/6.jpg") center 85% / cover; }
-#app-preview .demo-result[data-state="match"] .demo-illustration { background-image: url("img/steps/lofoten-mountains.webp"); background-position: center 60%; }
+#app-preview .demo-illustration { height: 77px; background: #e4d7ba url("img/preview-scenes/story-midnight.svg") center 85% / cover; }
+#app-preview .demo-result[data-state="match"] .demo-illustration { background-image: url("img/preview-scenes/story-mountains.svg"); background-position: center 60%; }
 #app-preview .demo-message { padding: 9px 10px; }
 #app-preview .demo-message strong { font-size: 17px; font-weight: 660; letter-spacing: -.025em; }
 #app-preview .demo-message p { font-size: 14px; margin: 3px 0 0; color: #635045; }

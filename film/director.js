@@ -7,8 +7,14 @@
   const frame = (scale,ax,ay,x,y,world=false) => ({scale,x:x-ax*scale,y:y-ay*scale,openWorld:world});
   window.createWilderDirector = function(stage) {
     const layers=Object.fromEntries(Array.from(stage.querySelectorAll('canvas[data-layer]'),c=>[c.dataset.layer,c]));
-    let cache=new Map();
+    const cache=new Map();
     let previous=new Set();
+    function release(name){
+      const c=layers[name];
+      c.style.opacity='0';c.style.visibility='hidden';
+      c.width=c.height=1;
+      cache.delete(name);
+    }
     function draw(shot,t,state){
       const w=stage.clientWidth,h=stage.clientHeight;
       if(!w||!h)return;
@@ -24,7 +30,8 @@
         const c=layers[name];visible.add(name);
         c.style.opacity=String(Math.min(1,alpha));c.style.visibility='visible';
         c.style.transform=zoom===1?'none':'scale('+zoom+')';
-        const key=JSON.stringify([w,h,devicePixelRatio,args]);
+        c.wilderMagnification=zoom;
+        const key=JSON.stringify([w,h,window.WilderPaper.density(w,h,zoom),args]);
         if(cache.get(name)===key)return;
         renderer(c,...args);cache.set(name,key);
       }
@@ -35,8 +42,8 @@
         const info={kind,t:progress,x,y,scale,date:state.date,names:['You',...state.names],offer:state.offer,price:state.price,decision:state.decision,...motion};
         paint('post',alpha,window.drawWilderPost,[info]);
       }
-      function plane(x,y,scale,bank,progress,banner=false,alpha=1){
-        paint('plane',alpha,window.drawWilderFlight,[progress,state.date,{centerX:x,centerY:y,scale,bank,banner}]);
+      function plane(x,y,scale,bank,roll,progress,banner=false,alpha=1){
+        paint('plane',alpha,window.drawWilderFlight,[progress,state.date,{centerX:x,centerY:y,scale,bank,roll,banner}]);
       }
       // The carrier collects a stationary parcel, takes the weight on its sling and then
       // releases it on the receiving desk. The same geometry runs backwards when scrubbing.
@@ -46,7 +53,7 @@
         const approach=ease(.005,.20,t), depart=ease(.80,1,t);
         const rise=ease(.215,.47,t), land=ease(.61,.79,t);
         const air=rise*(1-land), travel=ease(.22,.78,t);
-        room('sky',1,outbound?travel:1-travel);
+        room('sky',1,outbound?travel:1-travel,1,outbound?1:3);
         room(sender,1-ease(.275,.35,t),0,1+.07*rise);
         room(recipient,ease(.635,.715,t),0,1+.07*(1-land));
         const parcel=mix(deskS,planeS*(tall?.37:.40),air), scale=parcel/.60;
@@ -75,7 +82,7 @@
         const py=hookY-scale*(-45*Math.sin(bank)+27*Math.cos(bank));
         const jaws=pins.map(([x,y])=>[x+freeX,y+freeY]);
         paint('plane',1,window.drawWilderFlight,[t,'',{centerX:px,centerY:py,scale,bank,
-          direction:dir,banner:false,mail:{pins:jaws,slack:1-taut,
+          direction:dir,roll:-.14+.27*Math.sin(travel*2*Math.PI-.65)-.12*depart,banner:false,mail:{pins:jaws,slack:1-taut,
             grip:ease(.19,.22,t)*(1-ease(.785,.813,t)),angle}}]);
       }
       function suitcase(progress,x=deskX,departure=0){
@@ -129,7 +136,7 @@
           if(id==='mountains'){
             paint('mountains',alpha,window.drawWilderPopUp,[unfold,frame(scale,tall?393:464,357,x,y,true)]);
           }else{
-            paint('beach',alpha,window.drawWilderBeach,[unfold,frame(scale,tall?554:475,364,x,y,true)]);
+            paint('beach',alpha,window.drawWilderBeach,[unfold,{...frame(scale,tall?554:475,364,x,y,true),sunlight:pan}]);
           }
         }else{
           paint(id,alpha,window.drawWilderIsland,[{place:id,t:unfold,pan,count:state.count}]);
@@ -172,9 +179,13 @@
         // the first wingtip appears. The room holds still over the empty table.
         if(t>=.57){
           const s=planeS*(tall?.67:.83);
-          const x=mix(-s*164,w*(tall?.70:.69),launch)+clear*w*1.22;
-          const y=mix(h*.71,h*(tall?.48:.45),launch)-clear*h*.18;
-          plane(x,y,s,-.14*(1-launch)-.075*clear,t,true);
+          const flight=clamp((t-.57)/.43);
+          const glide=Math.sin(Math.PI*flight);
+          const x=mix(-s*165,w*(tall?.57:.56),launch)+w*(.18*flight+1.15*clear);
+          const y=mix(h*.71,h*(tall?.49:.47),launch)-h*(.079*glide+.23*clear);
+          const pitch=-.16*(1-launch)+.07*Math.sin(flight*Math.PI*1.45)-.10*clear;
+          const roll=-.28+.57*Math.sin(flight*Math.PI*1.5-.22)-.05*clear;
+          plane(x,y,s,pitch,roll,flight,true);
         }
       }else if(['mountains','beach','harbour','trail','midnight'].includes(shotId)){
         const order=['mountains','beach','harbour','trail','midnight'];
@@ -186,10 +197,10 @@
         journeyView(shotId,rise,index?ease(.2,1,t):mix(.13,1,t),index?enter:1);
       }
       for(const name of previous){
-        if(!visible.has(name)){layers[name].style.opacity='0';layers[name].style.visibility='hidden';}
+        if(!visible.has(name))release(name);
       }
       previous=visible;
     }
-    return {draw,refresh(){cache=new Map();}};
+    return {draw,refresh(){cache.clear();},release(){previous.forEach(release);previous.clear();}};
   };
 })();

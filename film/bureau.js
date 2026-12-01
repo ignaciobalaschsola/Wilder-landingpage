@@ -71,9 +71,9 @@
   function landscape(c,w,h,drift,windowView=false,phase=0) {
     const moods=[
       ['#f3e6cc','#f4e5c9','#d7d6b8','#ec6480'],
-      ['#f2e5cf','#eddfc5','#c7d1ba','#e7a178'],
+      ['#c8dcd5','#f6dfb6','#b5cdb6','#eeb470'],
       ['#f4e5cc','#eddbbc','#ded2ae','#db896e'],
-      ['#f2e4cf','#e9d9ca','#ccbcac','#df7588']
+      ['#cec9d3','#e6cecc','#edb992','#de7085']
     ];
     const colours=moods[phase];
     const sky=gradient(c,0,0,w*.14,h,[[0,colours[0]],[.38,colours[1]],[1,colours[2]]]);
@@ -98,7 +98,8 @@
     mountainRange(c,w,h,horizon+.01*h,step*.82,relief*.89,drift*.74+phase*.51,59+phase,['#c1c3a8','#b4b99e','#cad0b6','#e4ddc1']);
     mountainRange(c,w,h,horizon+.005*h,step*1.22,relief*.81,drift*2.1+.32+phase*.62,37+phase,['#a8b69c','#90a68e','#b4bea4','#dddac0']);
     mountainRange(c,w,h,horizon,step*.97,relief*.50,drift*3.4+1.3+phase*.70,28+phase,['#819c86','#71917d','#9bae92','#bfccb0']);
-    rect(c,0,horizon,w,h-horizon,gradient(c,0,horizon,.03*w,h,[[0,'#a2c2ad'],[.6,'#90b6a2'],[1,'#83a997']]));
+    const sea=phase===3?['#c6afab','#93a8a0','#748d88']:['#a3c9b4','#80b29e','#629c8c'];
+    rect(c,0,horizon,w,h-horizon,gradient(c,0,horizon,.03*w,h,[[0,sea[0]],[.6,sea[1]],[1,sea[2]]]));
     line(c,[[0,horizon],[w,horizon]],'#d9ddbf',Math.max(.8,h*.002));
     const nearStride=Math.max(.48*w,.65*h);
     for(let i=-2;i<Math.ceil(w/nearStride)+4;i++){
@@ -758,7 +759,7 @@
   function drawWilderRoom(canvas,{place='office',t=0,drift=0,light=.5,phase=0,wall,pan=0}={}) {
     const w=canvas.clientWidth,h=canvas.clientHeight;
     if(!w||!h)return;
-    const dpr=Math.min(window.devicePixelRatio||1,2,Math.sqrt(2400000/(w*h)));
+    const dpr=window.WilderPaper.density(w, h, canvas.wilderMagnification);
     const pw=Math.max(1,Math.floor(w*dpr)),ph=Math.max(1,Math.floor(h*dpr));
     if(canvas.width!==pw)canvas.width=pw;
     if(canvas.height!==ph)canvas.height=ph;

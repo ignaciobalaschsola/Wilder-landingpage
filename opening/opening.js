@@ -392,6 +392,7 @@ const api = {
   duration: END_MS,
   wordAt: Math.round((TM.word.start + 0.9 * TM.word.response) * 1000),
   mount, play, reset, renderAt, state,
+  suspend() { if (canvas) canvas.width = canvas.height = 1; },
   srgbBlend(on) { gl.uniform1f(U.uSrgbBlend, on ? 1 : 0); renderAt(lastMs); },
   debug(on) { gl.uniform1i(U.uDebug, +on); renderAt(lastMs); },
 };
@@ -475,21 +476,28 @@ function mount(el, opts = {}) {
 }
 
 function resize() {
-  // Landing-page addition: mount(el, {maxDpr}) caps the pixel density, so a full-window W stays smooth.
-  const r = host.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, mountOpts.maxDpr || Infinity);
-  const w = Math.max(1, Math.round(r.width * dpr)), h = Math.max(1, Math.round(r.height * dpr));
+  const r = host.getBoundingClientRect(), view = mountOpts.viewport?.getBoundingClientRect();
+  // Only allocate the visible strip of the enlarged opening. The shader still uses
+  // the coordinates of the entire mark as the camera travels down the paper.
+  const height = view ? Math.min(view.height, r.height) : r.height;
+  const offset = view ? Math.max(0, Math.min(view.top - r.top, r.height - height)) : 0;
+  const density = window.WilderPaper?.density(r.width, height) ?? (window.devicePixelRatio || 1);
+  const dpr = Math.min(density, mountOpts.maxDpr || Infinity);
+  if (view) { canvas.style.top = offset + 'px'; canvas.style.height = height + 'px'; }
+  const w = Math.max(1, Math.round(r.width * dpr)), h = Math.max(1, Math.round(height * dpr));
   if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
   gl.viewport(0, 0, w, h);
   // the design is a 390 x 780 phone; scale it to the element's width
   const css = r.width / A.phone[0];
   gl.uniform2f(U.uCanvas, w, h);
   gl.uniform1f(U.uPx, A.k * css * dpr);
-  gl.uniform2f(U.uOrigin, A.tx * css * dpr, A.ty * css * dpr);
+  gl.uniform2f(U.uOrigin, A.tx * css * dpr, (A.ty * css - offset) * dpr);
   if (word) word.style.fontSize = (34 * css).toFixed(2) + 'px';
 }
 
 function renderAt(ms) {
   if (!gl) return;
+  if (mountOpts.viewport) resize();
   ms = Math.max(0, ms); lastMs = ms;
   const end = api.duration, st = state(Math.min(ms, end + 1));
   if (ms >= end) { const D = TM.done; st.F = Math.max(st.F, D.front); st.G = Math.max(st.G, D.fuse); st.T = Math.max(st.T, D.tail); }

@@ -80,98 +80,118 @@
     });
   }
 
-  // A rorbu has two cut wall planes, a corrugated roof and white frames.
-  function rorbu(c, width, height, face, side) {
-    const run = width * .82, end = width * .43, roof = height * .46;
-    const gable = [[0,0],[end,3],[end,-height+3],[end*.48,-height-roof],[0,-height]];
-    cut(c, [[end,3],[end+run,-5],[end+run,-height-5],[end,-height+3]], side);
-    cut(c, gable, face);
-    for (let x = 3; x < end; x += 4) {
-      crease(c, [[x,-height+3],[x,1]], '#57273550', .7);
+  // Timber rorbuer face the wharf. Their long walls follow the receding quay.
+  function rorbu(c, width, height, face, side, index) {
+    const wide = width * [.47,.43,.49,.5,.46,.39,.45][index];
+    const run = width * [ .64,.76,.62,.72,.69,.79,.71][index];
+    const roof = height * [.47,.67,.5,.53,.58,.52,.45][index];
+    const recess = run * .15, peak = wide * .49;
+    const sidePoint = (u, y) => [wide + u*run, y + 2.4 - u*recess];
+    const warmFrame = index===1||index===4?'#ebddbf':'#f3d9b0';
+    const roofing = ['#566d67','#6e6660','#526763','#424f50','#786758','#56615c','#535c57'][index];
+    const gable = [[0,0],[wide,2.4],[wide,-height+2.4],[peak,-height-roof],[0,-height]];
+    cut(c,[sidePoint(0,0),sidePoint(1,0),sidePoint(1,-height),sidePoint(0,-height)],side);
+    cut(c,gable,face);
+    // Boards on the gable continue into the triangular attic, following its roof cut.
+    for(let x=2.2;x<wide;x+=2.9){
+      const pitch = x<peak ? x/peak : (wide-x)/(wide-peak);
+      crease(c,[[x,-height-roof*pitch+2.1],[x,x/wide*2.35-.8]],'#652e3550',.58);
     }
-    cut(c, [[end*.48-2,-height-roof],[end*.48+run,-height-roof-8],[end+run+3,-height-5],
-      [end+1,-height+5]], '#435e55');
-    for (let x = 4; x < run; x += 7) {
-      crease(c, [[end*.48+x,-height-roof-x/run*8],[end+x,-height+3-x/run*8]], '#b2c6a965', .85);
+    for(let u=.035;u<1;u+=3.8/run)crease(c,[sidePoint(u,-height+2),sidePoint(u,-1)],'#472d3545',.7);
+    function windowFrame(x,y,ww,hh,depth,glow) {
+      const p=(a,b)=>[x+a,y+b-depth*a];
+      cut(c,[p(-1.3,-1.2),p(ww+1.3,-1.2),p(ww+1.3,hh+1.1),p(-1.3,hh+1.1)],warmFrame);
+      cut(c,[p(0,0),p(ww,0),p(ww,hh),p(0,hh)],glow?'#c2986c':'#52686b');
+      cut(c,[p(0,.1),p(ww,.1),p(ww,hh*.29),p(0,hh*.71)],glow?'#e7c393':'#85a296');
+      crease(c,[p(ww*.48,.1),p(ww*.48,hh)],warmFrame,.67);
+      crease(c,[p(0,hh*.51),p(ww,hh*.51)],warmFrame,.62);
+      crease(c,[p(-1.8,hh+1.4),p(ww+1.6,hh+1.4)],'#724e46',1);
     }
-    crease(c, [[-2,-height+1],[end*.48,-height-roof],[end+2,-height+4]], '#f3e0b8', 2.3);
-    crease(c, [[end+1,-height+5],[end+run+2,-height-3]], '#b5b59c', 1.2);
-    const wx=end*.27, wy=-height*.63;
-    ink(c,wx-1.8,wy-1.8,10.4,12.5,'#f1dbb8');
-    ink(c,wx,wy,7,9,'#515e56');
-    crease(c,[[wx+3.4,wy],[wx+3.4,wy+9]],'#e4d1ad',.9);
-    crease(c,[[wx,wy+4.4],[wx+7,wy+4.4]],'#e4d1ad',.8);
-    for(let x=9;x<run-2;x+=14){
-      const px=end+x,py=-height*.68-x/run*8;
-      cut(c,[[px,py],[px+6,py-.6],[px+6,py+5.8],[px,py+6.4]],'#ddccb0');
-      ink(c,px+1.2,py+1,3.7,3.7,'#59645a');
+    const ww=Math.min(wide*.27,8.8), wh=ww*1.14;
+    if(index===3||index===6){
+      for(const wx of [wide*.17,wide*.60])windowFrame(wx,-height*.64,ww*.75,wh*.86,0,index===3);
+      windowFrame(peak-2.2,-height-2.9,4.4,5.3,0,false);
+    }else{
+      windowFrame(peak-ww/2,-height*.65,ww,wh,0,index===1);
+      if(index===4)crease(c,[[peak-2,-height-2],[peak+2,-height-2]],'#7e6352',1.8);
     }
-    cut(c,[[end+run*.65,-height-roof*.76-3],[end+run*.65,-height-roof-8],
-      [end+run*.65+4,-height-roof-8],[end+run*.65+4,-height-roof*.76-3]],'#806f60');
-  }
-
-  function cutter(c, breeze) {
-    // Wheelhouse and rigging stand away from the hull as separate paper leaves.
-    crease(c,[[-84,8],[-35,-4],[42,-2],[104,-14]],'#504b3b',3);
-    cut(c,[[-104,-4],[-71,0],[-31,2],[31,2],[77,-5],[113,-20],[105,-5],[89,12],[65,23],[5,29],[-51,22],[-91,11]],'#aa4b58');
-    cut(c,[[-101,-4],[-67,1],[27,3],[77,-5],[113,-20],[111,-13],[79,0],[28,9],[-63,7],[-95,3]],'#f5dfb9');
-    cut(c,[[-89,12],[-43,18],[15,21],[76,12],[105,-3],[88,13],[61,24],[5,29],[-51,22]],'#426d64');
-    crease(c,[[-78,12],[-29,17],[23,17],[67,12]],'#efb2a1',1.1);
-    cut(c,[[-49,-1],[-45,-30],[-38,-40],[-3,-44],[14,-27],[17,-1]],'#ead7ad');
-    cut(c,[[-3,-44],[20,-43],[34,-27],[36,-3],[16,-1],[13,-28]],'#c8af88');
-    cut(c,[[-45,-30],[-39,-39],[-5,-42],[6,-31],[4,-21],[-45,-21]],'#798e84');
-    for(const x of [-32,-17])crease(c,[[x,-38],[x,-22]],'#ece0bd',2.3);
-    cut(c,[[-48,-41],[-5,-48],[21,-47],[24,-43],[-4,-42],[-45,-35]],'#5d7266');
-    for(const x of [-35,-21])ink(c,x,-15,7,8,'#946e64');
-    cut(c,[[-20,-44],[-20,-57],[-13,-58],[-12,-45]],'#947660');
-    crease(c,[[38,-1],[42,-102]],'#746343',3);
-    crease(c,[[42,-100],[77,-4]],'#786d57',.95);
-    crease(c,[[41,-90],[0,-43]],'#726754',.82);
-    crease(c,[[41,-79],[-71,-1]],'#726754',.82);
-    crease(c,[[41,-62],[80,-40],[86,-42]],'#8b7657',2.2);
-    crease(c,[[79,-40],[82,-4]],'#74654d',.9);
-    crease(c,[[23,-64],[57,-67]],'#746343',1.7);
-    const flutter=2.8*Math.sin(breeze);
-    cut(c,[[42,-99],[51,-98-flutter*.2],[63,-96+flutter],[56,-92+flutter*.7],[61,-88+flutter],[51,-91-flutter*.2],[42,-91]],'#d64d70');
-    cut(c,[[42,-99],[52,-98-flutter*.2],[51,-91-flutter*.2],[42,-92]],'#e77c8a');
-    crease(c,[[-78,-1],[-78,-14],[-49,-13]],'#ece0c7',1.4);
-    crease(c,[[67,-5],[67,-16],[106,-27],[105,-16]],'#e9dab6',1.4);
-    for(const x of [80,93])crease(c,[[x,-10-(x-80)*.35],[x,-20-(x-80)*.35]],'#e9dab6',1.2);
-    for(const x of [-75,-61,48]){
-      disc(c,x,5,4.5,'#46574f');disc(c,x,5,2.1,'#bb7466');
+    // A broad loading door and step distinguish the boathouse from the cabins.
+    const doorAt=index===2||index===5?.21:.73, dw=index===2?.29:.14;
+    const frame=[sidePoint(doorAt,-height*.62),sidePoint(doorAt+dw,-height*.62),sidePoint(doorAt+dw,-1),sidePoint(doorAt,-1)];
+    cut(c,frame,warmFrame);
+    cut(c,[sidePoint(doorAt+.02,-height*.59),sidePoint(doorAt+dw-.02,-height*.59),sidePoint(doorAt+dw-.02,-1),sidePoint(doorAt+.02,-1)],index===2?'#804449':'#675e54');
+    crease(c,[sidePoint(doorAt+.025,-height*.30),sidePoint(doorAt+dw-.025,-height*.54)],'#c6a988',.72);
+    for(const u of (index===2||index===5?[.60,.83]:[.16,.45])){
+      const [x,y]=sidePoint(u,-height*.70); windowFrame(x,y,ww*.65,wh*.83,recess/run,index===0||index===5);
     }
+    cut(c,[[-1,-height],[peak,-height-roof-1],[peak+run,-height-roof-recess],[wide+run+3,-height-recess+1.8],[wide+1,-height+4]],roofing);
+    cut(c,[[peak,-height-roof-1],[peak+run,-height-roof-recess],[peak+run-1,-height-roof-recess+2],[peak+3,-height-roof+1.4]],'#a59b85');
+    for(let u=.04;u<1;u+=4.5/run){
+      crease(c,[[peak+u*run,-height-roof-u*recess+1.2],[wide+u*run+1,-height+2.3-u*recess]],'#b8b9a26c',.76);
+    }
+    crease(c,[[-1.3,-height+.7],[peak,-height-roof+.1],[wide+1.8,-height+3.1]],warmFrame,2.1);
+    crease(c,[sidePoint(.02,-height+4.2),sidePoint(1.02,-height+4.2)],'#614d453f',1.9);
+    crease(c,[sidePoint(0,-height+2.7),sidePoint(1.04,-height+2.7)],'#c5b99d',1.08);
+    if(index!==2&&index!==6){
+      const cx=peak+run*(index%2?.33:.72)+3.3,cy=-height-roof-recess*(index%2?.33:.72)+3;
+      cut(c,[[cx,cy],[cx,cy-7],[cx+3.7,cy-7.5],[cx+3.7,cy]],'#997e68');
+      cut(c,[[cx+3.7,cy-7.5],[cx+5.4,cy-6.7],[cx+5.4,cy-.5],[cx+3.7,cy]],'#675e53');
+      crease(c,[[cx-.6,cy-7.2],[cx+3.8,cy-8],[cx+5.7,cy-7]],'#62594e',1.25);
+    }
+    crease(c,[[0,.5],[wide,2.8],sidePoint(1,.4)],'#6e584e',1.55);
+    const a=sidePoint(doorAt-.04,2.2),b=sidePoint(doorAt+dw+.045,2.2);
+    cut(c,[a,b,[b[0]+1.5,b[1]+1.3],[a[0]+1.6,a[1]+1.5]],'#b99c76');
   }
 
   function harbour(c, w, h, t, pan, count, harbourTime) {
     const s = Math.min(h / 640, w / 470);
     const backdrop = Number.isFinite(harbourTime);
     const drift = pan - .5, horizon = h * (backdrop ? .54 : .61);
-    sky(c,w,h,backdrop ? ['#f5e8d4','#f4dac1','#e9c5ae'] : ['#f2e5cf','#f0e4c9','#e6dcc3']);
-    if(backdrop) disc(c,w*.14,h*.27,Math.min(w,h)*.044,'#f3bc7d');
-    ridge(c,w,h,farCuts,horizon,unfold(t,0,.39),drift*w*.029,['#a9b09a','#cfccb0','#9ca995','#bdc2a9']);
-    ridge(c,w,h,headland,horizon+1,unfold(t,.055,.42),drift*w*.042,['#738f7b','#a1ae93','#657f70','#90a18a']);
+    sky(c,w,h,backdrop ? ['#e5e3d7','#f7d8b8','#efb29e'] : ['#d4dfd9','#f6dfc2','#f1c0ae']);
+    const sunX=w*(backdrop?.14:.24),sunY=h*(backdrop?.27:.31);
+    disc(c,sunX,sunY,Math.min(w,h)*.044,'#f8c486');
+    for(const [x,y,length] of [[.06,.258,.20],[.29,.34,.15],[.77,.27,.12]]){
+      const cx=x*w+drift*w*.006,cy=y*h,span=length*w;
+      cut(c,[[cx,cy],[cx+span*.23,cy-1.6*s],[cx+span*.36,cy-3.1*s],[cx+span*.53,cy-2.6*s],[cx+span*.62,cy-4*s],[cx+span,cy-.5*s],[cx+span*.67,cy+1.6*s],[cx+span*.31,cy+.6*s]],'#fff0d98a');
+    }
+    ridge(c,w,h,farCuts,horizon,unfold(t,0,.39),drift*w*.029,['#a1adb0','#c9c4b8','#919fab','#b8bbb2']);
+    ridge(c,w,h,headland,horizon+1,unfold(t,.055,.42),drift*w*.042,['#608779','#a5b199','#50756b','#91a08e']);
     const seacolor = c.createLinearGradient(0,horizon,0,h);
-    seacolor.addColorStop(0,'#84ad9a');seacolor.addColorStop(1,'#629d8f');
+    seacolor.addColorStop(0,'#83b5a6');seacolor.addColorStop(.4,'#67a79a');seacolor.addColorStop(1,'#418879');
     ink(c,0,horizon,w,h-horizon,seacolor);
-    waterMarks(c,w,horizon,h,128,['#cfe0c5','#a7cbb2','#4d8b7c','#80ae97'],backdrop ? .5*Math.sin(harbourTime) : drift);
+    const waterTime=backdrop?harbourTime:pan*.7;
+    for(let i=0;i<32;i++){
+      const d=(i+.6)/32,amp=(.02+.08*d)*w;
+      const px=sunX+Math.cos(i*2.39+waterTime*.17)*amp, py=horizon+h*.23*d**1.45;
+      const len=(3+8*d+4*Math.sin(i*1.3))*s;
+      cut(c,[[px-len,py],[px-len*.38,py-.62*s],[px+len*.44,py-.9*s],[px+len,py],[px+.1*len,py+.44*s]],i%3?'#f7d9a968':'#ffdfb28c');
+    }
+    waterMarks(c,w,horizon,h,128,['#cedeC2','#a3ccaf','#4d8c80','#87b5a0'],backdrop ? .5*Math.sin(harbourTime) : drift);
     const dockY=backdrop ? h*.64 : h*.667;
     const x=(backdrop ? .18 : w/h<.82?.53:.65)*w+drift*w*.048;
     const farQuay=[[x-320*s,dockY+7*s],[x-244*s,dockY-1*s],[x+283*s,dockY-17*s],[x+316*s,dockY-12*s],[x+250*s,dockY-5*s],[x-235*s,dockY+10*s]];
-    cut(c,farQuay,'#cbb798');
-    crease(c,farQuay.slice(-2),'#5c6451',3*s);
-    for(let n=-9;n<=9;n++){
-      const px=x+n*27*s,py=dockY-n*1.1*s;
-      crease(c,[[px,py],[px+.5*s,py+11*s]],'#6d6955',2.6*s);
-      crease(c,[[px,py+14*s],[px-2.8*s,py+21*s]],'#719b89',2.1*s);
+    // Granite and raked piles carry the sheds. Gaps under the landing show the water behind them.
+    const landing=(u,level)=>[x+u*s,dockY+(level-u*.042)*s];
+    for(let i=0;i<34;i++){
+      const u=-300+i*18.1,width=11+(i*13)%16,top=2.3+2.6*Math.sin(i*1.7), wet=4+(i*5)%4;
+      cut(c,[landing(u,top+4),landing(u+3,top-.9),landing(u+width*.62,top-2.7),landing(u+width,top+.5),landing(u+width*.8,top+wet),landing(u+4,top+wet+.7)],i%3===0?'#687a6b':'#829180');
+      cut(c,[landing(u+3,top-.9),landing(u+width*.62,top-2.7),landing(u+width*.87,top-.5),landing(u+width*.38,top+.9)],'#aeb09a');
     }
-    const buildings=[[-214,41,32,'#b85c6e','#a45a63'],[-157,46,44,'#dfb992','#c19b77'],
-      [-96,49,38,'#e6657d','#b14f62'],[-32,72,50,'#c6556c','#a44b5c'],[59,48,40,'#e9cdab','#b5a47e'],
-      [122,66,47,'#d95474','#a24a61'],[207,49,32,'#af6b6a','#945b5b']];
+    cut(c,farQuay,'#c8af88'); crease(c,farQuay.slice(-2),'#73614c',2*s);
+    for(let n=-9;n<=9;n++){
+      const u=n*27,angle=n%3===0?2.3:-.7;
+      cut(c,[landing(u-1.9,1),landing(u+1.8,1),landing(u+angle+1.5,12),landing(u+angle-1.4,12.7)],'#655d4d');
+      if(n%2===0)crease(c,[landing(u,10),landing(u+18,1)],'#887359',1.45*s);
+      crease(c,[landing(u,14),landing(u-3,18)],'#619181',1.7*s);
+    }
+    const buildings=[[-214,41,32,'#bc6060','#984e54'],[-157,46,44,'#dfb992','#c19b77'],
+      [-96,49,38,'#d96b71','#a44d59'],[-32,72,50,'#bd4e5e','#964754'],[59,48,40,'#e9cdab','#b5a47e'],
+      [122,66,47,'#d95769','#944553'],[207,49,32,'#af6b6a','#945b5b']];
     for(let i=0;i<buildings.length;i++){
       const [u,bw,bh,f,side]=buildings[i];
       const px=x+u*s, py=dockY-u*.042*s;
       const open=unfold(t,.12+i*.014,.49+i*.014);
-      placed(c,px,py,s,s*(.01+.99*open),()=>rorbu(c,bw,bh,f,side));
+      placed(c,px,py,s,s*(.01+.99*open),()=>rorbu(c,bw,bh,f,side,i));
       cut(c,[[px+2*s,py+12*s],[px+bw*s,py+8*s],[px+bw*.73*s,py+12*s],[px+bw*.14*s,py+17*s]],'#b88e795c');
     }
     // Traditional timber drying frames at the end of the wharf.
@@ -196,7 +216,7 @@
         cut(c,[[x,y],[x+length*.46,y-1.7],[x+length,y-2.7],[x+length*.81,y-.4],[x+8,y+1.5]],
           i<3?'#3e756a8a':i%2?'#a783745c':'#608e7e8c');
       }
-      c.rotate(roll);cutter(c,swell*2.35);
+      c.rotate(roll);WilderIslandSubjects.cutter(c,swell*2.35);
     });
     // A nearby jetty frames the hull, separated from it by a sagging mooring line.
     const jettyX=w*.16+drift*w*.072, jettyY=h*.865;
@@ -233,42 +253,22 @@
     gull(c,w*(gullX+.04)+drift*19*s+flight*24*s,h*(backdrop?.275:.396)-flight*5*s,s*.48,.13+flight*.1);
   }
 
-  function ribbon(c, points, widths, color) {
-    const left=[],right=[];
-    for(let i=0;i<points.length;i++){
-      const from=points[Math.max(0,i-1)], to=points[Math.min(points.length-1,i+1)];
-      const dx=to[0]-from[0],dy=to[1]-from[1],norm=Math.hypot(dx,dy)||1;
-      const wx=-dy/norm*widths[i],wy=dx/norm*widths[i];
-      left.push([points[i][0]+wx,points[i][1]+wy]);
-      right.push([points[i][0]-wx,points[i][1]-wy]);
+  function mountainPath(c,road,widths,scale,rise) {
+    // Round each switchback inside the bend. The foreshortened tread lies on the hillside.
+    const between=(a,b,t)=>[mix(a[0],b[0],t),mix(a[1],b[1],t)];
+    const perspective=.56;
+    c.save();c.scale(1,perspective);c.lineCap='round';c.lineJoin='round';
+    for(const [colour,factor,drop] of [['#8f856e',1.14,1.3],['#cebb94',1,0]]){
+      let from=road[0];
+      for(let i=1;i<road.length;i++){
+        const last=i===road.length-1,corner=road[i],entry=last?corner:between(corner,road[i-1],.21);
+        const exit=last?corner:between(corner,road[i+1],.21);
+        const dy=drop*scale*rise;
+        c.beginPath();c.moveTo(from[0],(from[1]+dy)/perspective);c.lineTo(entry[0],(entry[1]+dy)/perspective);
+        if(!last)c.quadraticCurveTo(corner[0],(corner[1]+dy)/perspective,exit[0],(exit[1]+dy)/perspective);
+        c.lineWidth=2*factor*(widths[i-1]+widths[i])*.5;c.strokeStyle=colour;c.stroke();from=exit;
+      }
     }
-    cut(c,[...left,...right.reverse()],color);
-  }
-  function hiker(c, color, phase, stride, tx, ty) {
-    // During stance the boot travels back exactly as far as the hips travel uphill.
-    // The other foot clears the ground and swings ahead for its next step.
-    function foot(cycle) {
-      const swing=Math.max(0,cycle*2-1);
-      const along=stride*(cycle<.5?.25-cycle:-.25+.5*ease(0,1,swing));
-      return [along*tx,along*ty-2.9*Math.sin(Math.PI*swing)];
-    }
-    const far=foot(phase),near=foot((phase+.5)%1);
-    const hips=-11.8+.65*Math.cos(phase*tau*2);
-    for(const [side,boot,pants] of [[-.7,far,'#586658'],[.7,near,'#43554a']]){
-      const [x,y]=boot;
-      crease(c,[[side,hips],[side+2.6+x*.43,hips*.5+y*.3],[x,y-1]],pants,2.7);
-      crease(c,[[x-.7,y-.25],[x+2.3,y-.1]],'#493f37',1.8);
-    }
-    const poleTip=[far[0]+7,far[1]+ty*7];
-    const handX=8+far[0]*.37;
-    crease(c,[[handX,-19.8],[poleTip[0],poleTip[1]]],'#6d5949',1.05);
-    c.save();c.translate(0,hips+12);
-    cut(c,[[-3,-24],[2,-25],[5,-18],[3,-12],[-2,-11],[-4,-15]],color);
-    cut(c,[[-3,-24],[-6,-23],[-8,-15],[-5,-13],[-2,-14]],'#a78962');
-    crease(c,[[3,-22],[5,-16],[handX,-18.6]],color,2.3);
-    disc(c,handX,-18.6,1.2,'#b78061');
-    disc(c,1,-27.5,3.5,'#b78061');
-    cut(c,[[-2.6,-27.7],[-2,-30.5],[0,-31.7],[3.3,-30.7],[4.4,-28.7],[1.8,-28.5]],'#594d43');
     c.restore();
   }
   function cairn(c, size) {
@@ -291,11 +291,16 @@
 
   function trail(c,w,h,t,pan,count){
     const s=Math.min(h/620,w/510),drift=pan-.5;
-    sky(c,w,h,['#f2e5cf','#ece5cf','#d8dfc7']);
+    sky(c,w,h,['#b1cece','#e2e4cd','#f2d9a8']);
+    // The lee side stays blue in the morning. Low ribbons of mist lie across the sound.
+    for(const [u,v,width] of [[.06,.47,.22],[.36,.52,.18],[.79,.44,.17]]){
+      const x=u*w+drift*4*s, y=v*h, dx=w*width;
+      cut(c,[[x,y],[x+dx*.17,y-2*s],[x+dx*.36,y-2.3*s],[x+dx*.54,y-5.2*s],[x+dx*.76,y-3*s],[x+dx,y],[x+dx*.64,y+1.5*s]],'#f6eed5a6');
+    }
     ridge(c,w,h,farCuts,h*.625,unfold(t,0,.40)*.73,drift*w*.010,
-      ['#c5c6ab','#ddd5b6','#b7bda4','#c8ceb0']);
+      ['#acb8b2','#d5d2b6','#9eadad','#bfc9b7']);
     const high=.638*h;
-    ink(c,0,high,w,h-high,'#9fbfa8');
+    ink(c,0,high,w,h-high,'#89b9ad');
     // Island chains appear below the hikers' high viewpoint.
     cut(c,[[-.08*w,h*.613],[.12*w,h*.626],[.182*w,h*.641],[.29*w,h*.651],[.343*w,h*.65],[.39*w,h*.671],
       [.259*w,h*.667],[.214*w,h*.656],[.117*w,h*.648],[-.04*w,h*.646]],'#819984');
@@ -313,7 +318,7 @@
     const at=([x,y])=>[x*ridgeWidth+shift,(.993-(.993-y)*rise)*h];
     const crest=greenSpine.map(at);
     const ground=[...crest,[w*1.23,h*1.035],[-w*.16,h*1.035]];
-    const paints=['#b5b88c','#a6ae82','#969f77','#829473','#929c73','#b7b990','#8c9c77'];
+    const paints=['#b8bd86','#98a978','#8d9d6f','#6c8c70','#879867','#b8ba86','#859e76'];
     cut(c,ground,'#9aa77e');
     c.save();path(c,ground);c.closePath();c.clip();
     const knees=greenSpine.map(([x,y],i)=>at([x-.04+.033*Math.sin(i*1.47),y+(1.04-y)*(.37+.095*Math.cos(i*1.31))]));
@@ -338,6 +343,14 @@
       const [x,y]=at([u,v]),size=(.52+v)*s*(1+i%3);
       crease(c,[[x,y],[x+size*1.2,y-size*.54],[x+size*2.5,y-size*.64]],i%3?'#687e6554':'#e3d5a875',.72*s);
     }
+    // Broken seams of exposed schist follow the dip of the hillside and tuck under the turf.
+    for(const [u,v,span] of [[.026,.918,.13],[.168,.936,.12],[.352,.803,.062],[.47,.755,.048],[.525,.733,.041],[.61,.617,.032],[.785,.55,.047],[.819,.64,.082],[.858,.726,.094],[.934,.853,.10]]){
+      const slope=u>.75?.85:-.27;
+      const stone=(dx,dy)=>at([u+dx*span,v+(dy+slope*dx)*span]);
+      cut(c,[[0,.03],[.15,-.07],[.48,-.10],[.6,-.19],[.77,-.15],[1,-.28],[.92,-.13],[.62,-.03],[.48,.08],[.23,.1]].map(([x,y])=>stone(x,y)),'#788978');
+      cut(c,[[.03,.02],[.16,-.075],[.45,-.11],[.6,-.19],[.76,-.15],[.62,-.09],[.43,-.045],[.22,-.025]].map(([x,y])=>stone(x,y)),'#c8c5a1');
+      for(const [a,b] of [[.19,.31],[.50,.58],[.72,.87]])crease(c,[stone(a,.031-a*.11),stone(b,.025-b*.14)],'#526f68aa',.7*s);
+    }
     // Fragments of higher ground break the fold into slabs of mica and moss.
     for(const [u,v,span] of [[.03,.938,20],[.14,.958,33],[.166,.949,9],[.381,.872,17],
       [.403,.874,8],[.552,.817,19],[.572,.82,7],[.688,.735,12],[.522,.717,7],
@@ -353,15 +366,41 @@
       const p=at([u,v]);
       return [mix(p[0],u*w+drift*w*.036,portraitCrop*ease(.64,.90,v)),p[1]];
     });
-    const roadWidths=road.map((_,i)=>s*(.69+6.8*(1-i/(road.length-1))**1.5));
-    ribbon(c,road.map(([x,y])=>[x,y+1.9*s*rise]),roadWidths.map(n=>n*1.1),'#998c69');
-    ribbon(c,road,roadWidths,'#dcca99');
+    const roadWidths=road.map((_,i)=>s*(.85+5.25*(1-i/(road.length-1))**1.5));
+    mountainPath(c,road,roadWidths,s,rise);
     for(let i=1;i<road.length;i++){
       const a=road[i-1],b=road[i];
       for(const f of [.22,.61]){
         const x=mix(a[0],b[0],f),y=mix(a[1],b[1],f);
         const d=roadWidths[i]*.36;
         crease(c,[[x-d,y+d*.3],[x+d*.8,y-d*.25]],'#ac9b78',.6*s);
+        if(i<14){
+          const e=roadWidths[i]*(f>.5?-.68:.72),r=roadWidths[i]*.32;
+          cut(c,[[x+e-r,y],[x+e-r*.42,y-r*.6],[x+e+r*.48,y-r*.66],[x+e+r,y-r*.1],[x+e,y+r*.24]],'#a59f80');
+          crease(c,[[x+e-r*.7,y-r*.24],[x+e-r*.3,y-r*.48],[x+e+r*.42,y-r*.55]],'#eee0b1',.55*s);
+        }
+      }
+    }
+    // Flagstone risers on the steep approaches; their edges recede across the path.
+    for(const i of [1,4,7,10,13,16]){
+      const a=road[i],b=road[i+1],dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy)||1;
+      const nx=-dy/len,ny=dx/len*.56;
+      for(let j=0;j<4;j++){
+        const f=.28+j*.102, x=mix(a[0],b[0],f),y=mix(a[1],b[1],f);
+        const span=roadWidths[i]*(.66+.12*Math.sin(i+j));
+        const left=[x-nx*span,y-ny*span],right=[x+nx*span*.8,y+ny*span*.8];
+        crease(c,[left,[x+dx/len*.48*s,y-.12*s],right],'#908a71',.88*s);
+        crease(c,[[left[0],left[1]-.52*s],[x,y-.62*s]],'#e4d7b3',.57*s);
+      }
+    }
+    // Low cushions of sea thrift cling to small shelves below the trail.
+    for(const [u,v,size] of [[.023,.967,1.5],[.045,.975,1.3],[.113,.978,.9],[.333,.905,.91],[.514,.852,.63],[.905,.966,1.16],[.944,.981,1.32]]){
+      const [x,y]=at([u,v]),unit=size*s;
+      cut(c,[[x-5*unit,y],[x-3.1*unit,y-2.2*unit],[x-.4*unit,y-1.6*unit],[x+2.6*unit,y-2.8*unit],[x+5*unit,y-.12*unit],[x+.6*unit,y+.5*unit]],'#657c61');
+      for(let n=0;n<3;n++){
+        const dx=(n-1)*2.1*unit,ty=y-(3.5+1.2*Math.sin(n+u*50))*unit;
+        crease(c,[[x+dx*.5,y-.4*unit],[x+dx,ty]],'#65765a',.58*unit);
+        disc(c,x+dx,ty,unit*.85,n===1?'#bd7f83':'#cf9899');
       }
     }
     c.restore();crease(c,crest,'#e2dab68a',1.2*s);
@@ -376,7 +415,7 @@
       const dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy),unit=s*size;
       const stride=11.4,along=start+advance*travel,phase=(advance*travel*len/(unit*stride)+segment*.23)%1;
       placed(c,mix(a[0],b[0],along),mix(a[1],b[1],along),Math.sign(dx)*unit,unit,
-        ()=>hiker(c,color,phase,stride,Math.abs(dx)/len,dy/len));
+        ()=>WilderIslandSubjects.hiker(c,color,phase,stride,Math.abs(dx)/len,dy/len));
     }
     const peak=at([.728,.408]);
     placed(c,...peak,s,s,()=>cairn(c,.64));
@@ -421,7 +460,7 @@
     const push=ease(.72,1,Math.min(t,pan)),portrait=clamp((1.45-w/h)/.8);
     const nearZoom=1+mix(1.30,.69,portrait)*push;
     const horizon=h*(.615-.021*push);
-    sky(c,w,h,['#ede3d4','#f3e1c8','#f0cba9','#e9ad98']);
+    sky(c,w,h,['#ede3d4','#f3e1c8','#f0cba9','#eaa18c']);
     const light=unfold(t,0,.48);
     const sunX=w*((w/h<.81?.608:.65)-mix(.075,.087,portrait)*push)+drift*8*s;
     const radius=Math.min(h*.103,w*.126)*(1+.095*push);
@@ -439,7 +478,7 @@
     c.save();c.translate(sunX,centerY);c.scale(1,.33+.67*light);
     c.beginPath();c.arc(0,0,radius,0,tau);c.fillStyle='#eb8f80';c.fill();c.clip();
     const glow=c.createLinearGradient(0,-radius,0,radius);
-    glow.addColorStop(0,'#f3ad8c');glow.addColorStop(.53,'#ed8d81');glow.addColorStop(1,'#dc6580');
+    glow.addColorStop(0,'#f3ad8c');glow.addColorStop(.53,'#f18677');glow.addColorStop(1,'#df5276');
     ink(c,-radius,-radius,2*radius,2*radius,glow);
     const strips=[.11,.21,.31,.43,.57,.72,.90];
     for(const a of strips){
@@ -450,7 +489,7 @@
     ridge(c,w,Math.min(h,w*1.08),sunsetIslets,horizon,unfold(t,.055,.478),drift*w*.015,
       ['#998e8b','#c4a69c','#9d9190','#aa9991']);
     const sea=c.createLinearGradient(0,horizon,0,h);
-    sea.addColorStop(0,'#c9aea0');sea.addColorStop(.29,'#afaaa0');sea.addColorStop(.67,'#8c9a91');sea.addColorStop(1,'#758980');
+    sea.addColorStop(0,'#c9aea0');sea.addColorStop(.29,'#b0a799');sea.addColorStop(.67,'#859b92');sea.addColorStop(1,'#62877d');
     ink(c,0,horizon,w,h-horizon,sea);
     crease(c,[[0,horizon],[w,horizon]],'#efc9a7',1.25*s);
     waterMarks(c,w,horizon,h,130,['#d0c1a8','#a6afa1','#91998d','#ddc3ab'],drift);
@@ -515,7 +554,7 @@
     if(!canvas || typeof draw!=='function')return;
     const w=canvas.clientWidth,h=canvas.clientHeight;
     if(!w || !h)return;
-    const density=Math.min(window.devicePixelRatio||1,2.5,Math.sqrt(2_400_000/(w*h)));
+    const density=window.WilderPaper.density(w, h, canvas.wilderMagnification);
     const pw=Math.max(1,Math.floor(w*density)),ph=Math.max(1,Math.floor(h*density));
     if(canvas.width!==pw)canvas.width=pw;
     if(canvas.height!==ph)canvas.height=ph;

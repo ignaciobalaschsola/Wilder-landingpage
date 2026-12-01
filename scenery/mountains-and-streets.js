@@ -497,5 +497,5 @@ export const scenes = {
   'reels/scenes/medina': postcard(480, 560, medina),
 };
 export const plates = Object.fromEntries(
-  Object.keys(scenes).map((key) => [key, `img/preview-scenes/${key.split('/').pop()}-paper.webp`]),
+  Object.keys(scenes).map((key) => [key, `img/preview-scenes/${key.split('/').pop()}-paper.svg`]),
 );

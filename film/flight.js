@@ -5,7 +5,6 @@
   const ink = '#2b1219';
   const pink = '#ec4274';
   const stock = '#f2e5cf';
-  const biscuit = '#d6bc94';
   const tau = Math.PI * 2;
 
   function polygon(ctx, points, fill) {
@@ -32,12 +31,13 @@
   const ribbonLeft = -314;
   const ribbonRight = -119;
   function ribbonShape(x, time) {
-    const u = Math.max(0, Math.min(1, (x - ribbonLeft) / (ribbonRight - ribbonLeft)));
-    const phase = u * 5.2 - time * 6.7;
-    const height = 17.3 + 3.4 * Math.sin(Math.PI * u);
+    const free = Math.max(0, Math.min(1, (ribbonRight - x) / (ribbonRight - ribbonLeft)));
+    // A gust reaches the bridle first. The free tail follows later and moves further.
+    const wave = time * tau * 1.65 - free * 5.2;
+    const flutter = Math.sin(wave) + .30 * Math.sin(1.9 * wave - .7);
     return {
-      y: 27 + 12 * (1-u) + Math.sin(phase) * (6.8 - 3.9 * u),
-      height
+      y: 29 + 10 * free + Math.sin(time * 4.7) * 2 + (1.3 + 9 * free) * flutter,
+      height: 15.8 + 4.7 * Math.sin(Math.PI * free) - free * (1.2 + 2.4 * Math.cos(wave))
     };
   }
   function ribbon(ctx, time, dateText) {
@@ -58,7 +58,10 @@
       top.push([x,s.y-s.height]);bottom.push([x,s.y+s.height]);
     }
     polygon(ctx, [...top,...bottom.slice().reverse()].map(([x,y])=>[x,y+1.5]), '#a83255');
-    polygon(ctx, [...top,...bottom.slice().reverse()], pink);
+    const wash=ctx.createLinearGradient(ribbonLeft,0,ribbonRight,0);
+    wash.addColorStop(0,'#c3335d');wash.addColorStop(.24,'#ed537e');
+    wash.addColorStop(.60,pink);wash.addColorStop(.87,'#f35c87');wash.addColorStop(1,'#c83866');
+    polygon(ctx, [...top,...bottom.slice().reverse()], wash);
     crease(ctx,top,'#fa86a2',1.15);
     crease(ctx,bottom,'#d13363',.85);
     // Narrow shading at the ends shows the thin paper twisting in the air.
@@ -94,55 +97,74 @@
     return end;
   }
 
-  function towline(ctx, end) {
-    const x = ribbonRight - 5;
-    const bridleX = -98, bridleY = end.y - 2;
-    for (const y of [end.y-10,end.y+10]) {
-      disc(ctx,x,y,2.45,'#862d49');
-      disc(ctx,x,y,1.4,stock);
-      crease(ctx,[[x,y],[bridleX,bridleY]],'#705a46',1.2);
+  function towline(ctx, end, time) {
+    const x = ribbonRight - 5, junction = [-97, end.y - 1];
+    for (const y of [end.y - end.height * .64, end.y + end.height * .64]) {
+      crease(ctx, [[x,y],junction], '#674e49', 1.2);
+      disc(ctx, x, y, 2.5, '#994a4f');
+      disc(ctx, x, y, 1.25, stock);
     }
-    ctx.beginPath();
-    ctx.moveTo(bridleX,bridleY);
-    ctx.quadraticCurveTo(-74,29,-49,12);
-    ctx.lineWidth=1.6;ctx.strokeStyle='#63503f';ctx.stroke();
+    const sag = 3.8 + 2.8 * (1 + Math.sin(time * tau * 1.2));
+    ctx.beginPath();ctx.moveTo(...junction);
+    ctx.bezierCurveTo(-82,end.y+sag,-59,28+sag*.5,-45,27);
+    ctx.lineWidth=1.6;ctx.strokeStyle='#665042';ctx.stroke();
+    disc(ctx,...junction,1.55,'#ac805e');
   }
 
-  function paperPlane(ctx) {
-    const tip=[160,-36], ridge=[-50,7], keel=[-45,31];
-    const far=[-108,-60], near=[-100,69];
-    // Far wing in the fjord greens, its rolled trailing edge catching light.
-    polygon(ctx,[far,tip,ridge], '#91ac91');
-    polygon(ctx,[far,[-70,-48],tip], '#b9c6aa');
-    polygon(ctx,[[-70,-48],[-51,-35],tip], '#a3b99c');
-    polygon(ctx,[[-51,-35],tip,ridge], '#799981');
-    crease(ctx,[far,tip],'#d4d8b9',1.45);
-    crease(ctx,[far,ridge],'#617e68',1.15);
-    // The tuck below the spine explains the triangular cross-section.
-    polygon(ctx,[[-60,1],tip,keel,[-59,13]], '#626f5c');
-    polygon(ctx,[ridge,tip,keel], '#ab997c');
-    polygon(ctx,[[-56,13],tip,[-46,21]],biscuit);
-    crease(ctx,[[-56,13],tip],'#e1cfb3',1.15);
-    // The broad, warm near wing sits in front of the folded keel.
-    polygon(ctx,[near,ridge,tip], '#816e59');
-    polygon(ctx,[[near[0],near[1]-2],ridge,tip], '#f8ecd3');
-    polygon(ctx,[[near[0],near[1]-2],[-82,48],tip], '#e4ceaa');
-    polygon(ctx,[[-82,48],[-71,33],tip], '#efddbe');
-    polygon(ctx,[[-71,33],ridge,tip], '#fff1d7');
-    crease(ctx,[near,tip],'#b29977',1.15);
-    crease(ctx,[ridge,tip],'#fff6df',1.8);
-    crease(ctx,[near,ridge],'#cebc9a',1.15);
-    // A coloured fold on the wingtip is visible when the plane banks.
-    polygon(ctx,[[near[0]+8,near[1]-9],[-91,57],[-64,55]],'#dd4870');
-    crease(ctx,[[-89,56],[-69,54]],'#f68aa0',.8);
-    disc(ctx,-51,12,2.15,'#907954');
-    disc(ctx,-51,12,1.05,stock);
+  // A single folded sheet, projected from above and a little behind its left tip.
+  // The wings share the nose and centre crease, so their widths and lighting change
+  // together in a bank. The bridle eye stays fixed to the bottom of the fold.
+  function paperPlane(ctx, roll, time) {
+    const cos=Math.cos(roll), sin=Math.sin(roll);
+    function project([length, span, height]){
+      const aboveEye=height+22;
+      const across=span*cos-aboveEye*sin, up=span*sin+aboveEye*cos;
+      return [length-.17*across, 27-.10*(length+45)+.49*across-.86*up];
+    }
+    const nose=[159,0,9], creaseTail=[-51,0,1], keel=[-45,0,-22];
+    const far=[-96,-103,10], near=[-97,107,9];
+    const flex=Math.sin(time*8.6)*1.8;
+    far[2]+=flex;near[2]-=flex*.7;
+    const face=(points,color)=>polygon(ctx,points.map(project),color);
+    const line=(points,color,width)=>crease(ctx,points.map(project),color,width);
+    const light=ctx.createLinearGradient(-98,44,124,-27);
+    light.addColorStop(0,'#e1c49b');light.addColorStop(.35,'#f4e3bf');light.addColorStop(1,'#fff5dc');
+    // Far wing, folded edge and the tucked triangular pocket beneath the spine.
+    face([far,nose,creaseTail], '#6f9c86');
+    face([far,[-90,-76,7],nose], '#acd4ae');
+    face([[-90,-76,7],[-75,-40,4],nose], '#87b89a');
+    line([far,nose], '#d9e8bc', 1.5);
+    line([far,creaseTail], '#4c7865', 1);
+    face([creaseTail,[-64,0,-5],keel,nose], '#826d59');
+    face([[-53,0,-11],keel,nose], '#b69872');
+    line([keel,nose], '#d7b986', 1);
+    // The nearer leaf shows the original cream stock and the printed edge of the sheet.
+    face([near,creaseTail,nose],light);
+    face([[near[0],near[1]-1,near[2]],[-83,79,6],nose], '#e5cda6');
+    face([[near[0],near[1]-1,near[2]],[-94,96,7],nose], '#c9ae85');
+    face([[-67,27,3],creaseTail,nose], '#fff0d3');
+    line([near,nose], '#a58a69', 1.1);
+    line([near,creaseTail], '#c3a47f', 1.1);
+    line([creaseTail,nose], '#fff8e4', 1.6);
+    line([[100,6,8],nose], '#fdf9e7', 1.25);
+    // Small blocks of Wilder ink align with the back edge and foreshorten with the wing.
+    face([[-93,96,8],[-90,90,7],[-66,82,7],[-70,89,7]], '#e84772');
+    face([[-89,87,7],[-87,83,7],[-62,75,6],[-65,79,6]], '#518e76');
+    line([[-65,27,3],[-45,27,3],[-30,36,4],[-14,36,4],[-7,31,4]],
+      'rgba(77,119,107,.42)', .85);
+    for(const stop of [[-65,27,3],[-30,36,4],[-7,31,4]]){
+      const [x,y]=project(stop);
+      disc(ctx,x,y,1.25,'#739b85');disc(ctx,x,y,.55,'#faeacc');
+    }
+    // The brass eye hangs below the spine, visible in profile where the line is tied.
+    disc(ctx,-45,27,2.7,'#705a42');disc(ctx,-45.3,26.8,1.6,'#edcb90');
+    disc(ctx,-45,27,.75,'#63523e');
   }
 
   window.drawWilderFlight = function drawWilderFlight(canvas, progress=0, dateText='', framing) {
     if(!canvas || !canvas.clientWidth || !canvas.clientHeight)return;
     const w=canvas.clientWidth,h=canvas.clientHeight;
-    const ratio=Math.min(window.devicePixelRatio||1,2.5,Math.sqrt(2_400_000/(w*h)));
+    const ratio=window.WilderPaper.density(w, h, canvas.wilderMagnification);
     const pw=Math.max(1,Math.floor(w*ratio)),ph=Math.max(1,Math.floor(h*ratio));
     if(canvas.width!==pw)canvas.width=pw;
     if(canvas.height!==ph)canvas.height=ph;
@@ -182,12 +204,17 @@
     }
     ctx.setTransform(pixelX*scale,0,0,pixelY*scale,x*scale*pixelX,y*pixelY);
     if(framing?.direction===-1)ctx.scale(-1,1);
-    ctx.rotate(framing?.bank??((-.05+.078*Math.sin((t-.29)*Math.PI))*Math.cos(t*.8)));
+    const pitch=framing?.bank??(-.06+.075*Math.sin((t-.29)*Math.PI));
+    const roll=framing?.roll??(-.12+.32*Math.sin((t-.15)*tau));
+    ctx.rotate(pitch);
     ctx.lineJoin='round';ctx.lineCap='round';
     if(framing?.banner!==false){
+      // The trailing strip responds to the turn with some lag about the actual tow eye.
+      ctx.save();ctx.translate(-45,27);ctx.rotate(-pitch*.7 + .034*Math.sin(t*tau-.8));
+      ctx.translate(45,-27);
       const end=ribbon(ctx,t,dateText);
-      towline(ctx,end);
+      towline(ctx,end,t);ctx.restore();
     }
-    paperPlane(ctx);
+    paperPlane(ctx,roll,t);
   };
 })();
