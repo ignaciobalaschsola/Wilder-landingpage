@@ -18,7 +18,7 @@
   <link rel="stylesheet" href="film/landing.css?v=eb0560e53">
   <link rel="stylesheet" href="app-preview.css?v=d32a7f8f3">
   <link rel="stylesheet" href="preview-trips.css?v=8789cbda6">
-  <link rel="stylesheet" href="preview-feed.css?v=c76b38982">
+  <link rel="stylesheet" href="preview-feed.css?v=30a5c6b50">
   <link rel="stylesheet" href="preview-prefs.css?v=dff4c2ce4">
   <link rel="stylesheet" href="preview-profile.css?v=d3ba8c302">
   <link rel="stylesheet" href="survey.css?v=bb71e14fa">
@@ -133,32 +133,41 @@
                 </div>
                 <div class="reel-stage">
                   <div class="reel-deck" tabindex="0" role="region" aria-label="Travel reels">
-                    <article class="reel-card">
+                    <article class="reel-card" aria-label="Hot man’ouché, cold Bonjus">
                       <img src="img/reels/culture/beirut-breakfast.webp" alt="" width="480" height="600" loading="lazy" style="object-position: center bottom">
-                      <div class="reel-copy">
-                        <p>Beirut, Lebanon · <a href="https://ich.unesco.org/en/RL/al-man-ouche-an-emblematic-culinary-practice-in-lebanon-02000" target="_blank" rel="noopener noreferrer">Local guide ↗</a></p>
-                        <h4>Hot man’ouché, cold Bonjus</h4>
-                        <p class="reel-tip">Stop at a neighbourhood bakery for za’atar flatbread and a cold orange Bonjus.</p>
-                        <p class="reel-joke">I squeezed the carton to get the straw in. My shirt got the first sip.</p>
-                      </div>
+                      <details class="reel-copy">
+                        <summary><span class="reel-caption-text">Squeezed my Bonjus. My shirt got the first sip.</span><span class="reel-more" aria-hidden="true"></span></summary>
+                        <div class="reel-details">
+                          <strong>Hot man’ouché, cold Bonjus</strong>
+                          <p>Beirut, Lebanon</p>
+                          <p>Stop at a neighbourhood bakery for za’atar flatbread and a cold orange Bonjus.</p>
+                          <a href="https://ich.unesco.org/en/RL/al-man-ouche-an-emblematic-culinary-practice-in-lebanon-02000" target="_blank" rel="noopener noreferrer">Local guide ↗</a>
+                        </div>
+                      </details>
                     </article>
-                    <article class="reel-card">
+                    <article class="reel-card" aria-label="The long way down a wave">
                       <img src="img/reels/sports/byron-surf.webp" alt="" width="480" height="600" loading="lazy">
-                      <div class="reel-copy">
-                        <p>The Pass, Byron Bay, Australia · <a href="https://www.visitnsw.com/uk/articles/best-surf-spots-in-nsw" target="_blank" rel="noopener noreferrer">Local guide ↗</a></p>
-                        <h4>The long way down a wave</h4>
-                        <p class="reel-tip">Watch from The Pass as experienced surfers ride Byron’s long, peeling right-hand wave.</p>
-                        <p class="reel-joke">We both rode it to shore. Lea stood up. I hugged the board.</p>
-                      </div>
+                      <details class="reel-copy">
+                        <summary><span class="reel-caption-text">Lea rode the wave. I hugged the board.</span><span class="reel-more" aria-hidden="true"></span></summary>
+                        <div class="reel-details">
+                          <strong>The long way down a wave</strong>
+                          <p>The Pass, Byron Bay, Australia</p>
+                          <p>Watch from The Pass as experienced surfers ride Byron’s long, peeling right-hand wave.</p>
+                          <a href="https://www.visitnsw.com/uk/articles/best-surf-spots-in-nsw" target="_blank" rel="noopener noreferrer">Local guide ↗</a>
+                        </div>
+                      </details>
                     </article>
-                    <article class="reel-card">
+                    <article class="reel-card" aria-label="Pass the tomato">
                       <img src="img/reels/culture/catalan-tomato.webp" alt="" width="480" height="600" loading="lazy" style="object-position: center bottom">
-                      <div class="reel-copy">
-                        <p>Costa Brava, Spain · <a href="https://www.meet.barcelona/en/visit-and-love-it/food-and-drink/catalan-cooking" target="_blank" rel="noopener noreferrer">Local guide ↗</a></p>
-                        <h4>Pass the tomato</h4>
-                        <p class="reel-tip">For pa amb tomàquet, rub ripe tomato onto toasted bread, then drizzle it with olive oil.</p>
-                        <p class="reel-joke">One slice to demonstrate. Three more for quality control.</p>
-                      </div>
+                      <details class="reel-copy">
+                        <summary><span class="reel-caption-text">One slice to demonstrate. Three for quality control.</span><span class="reel-more" aria-hidden="true"></span></summary>
+                        <div class="reel-details">
+                          <strong>Pass the tomato</strong>
+                          <p>Costa Brava, Spain</p>
+                          <p>For pa amb tomàquet, rub ripe tomato onto toasted bread, then drizzle it with olive oil.</p>
+                          <a href="https://www.meet.barcelona/en/visit-and-love-it/food-and-drink/catalan-cooking" target="_blank" rel="noopener noreferrer">Local guide ↗</a>
+                        </div>
+                      </details>
                     </article>
                   </div>
                   <div class="reel-actions" aria-label="Current reel" role="group" hidden>
@@ -182,7 +191,7 @@
                 <span class="reel-announcement" role="status" aria-atomic="true"></span>
               </div>
             </div>
-            <h3>Feed</h3><p>Swipe through agency trip ideas. Like a reel or save it to your wishlist.</p>
+            <h3>Feed</h3><p>Swipe for reels. Tap a caption for more.</p>
           </li>
           <li style="--i:3">
             <div class="tb-phone" data-demo-prefs>
@@ -429,8 +438,8 @@
 <script src="tabs.js?v=7d94c43ba"></script>
 <script src="preview-trip-catalog.js?v=8b15d7b78"></script>
 <script src="preview-trips.js?v=c71700024"></script>
-<script src="data/reel-catalog.js?v=74194a0bc"></script>
-<script src="preview-feed.js?v=5acae120e"></script>
+<script src="data/reel-catalog.js?v=8604bfb16"></script>
+<script src="preview-feed.js?v=437021734"></script>
 <script src="preview-prefs.js?v=da0181219"></script>
 <script src="preview-profile.js?v=8d6e4bc89"></script>
 <script src="survey.js?v=5402d59fd"></script>

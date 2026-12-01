@@ -17,7 +17,6 @@
   const wishlist = phone.querySelector(".reel-wishlist");
   const announcement = phone.querySelector(".reel-announcement");
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const prices = new Intl.NumberFormat("sv-SE");
   const liked = new Set();
   const saved = new Set();
   const mounted = new Set();
@@ -45,36 +44,36 @@
     const reel = reels[i];
     const card = cards[i];
     const image = picture(reel.poster);
-    const copy = document.createElement("div");
+    const copy = document.createElement("details");
     copy.className = "reel-copy";
-    const place = document.createElement("p");
-    place.textContent = reel.place + ", " + reel.country;
-    const title = document.createElement("h4");
-    title.textContent = reel.title;
-    copy.append(place, title);
-    const joke = document.createElement("p");
-    joke.className = "reel-joke";
-    joke.textContent = reel.joke;
+    const summary = document.createElement("summary");
+    const caption = document.createElement("span");
+    caption.className = "reel-caption-text";
+    caption.textContent = reel.joke;
+    const more = document.createElement("span");
+    more.className = "reel-more";
+    more.setAttribute("aria-hidden", "true");
+    summary.append(caption, more);
+    const detail = document.createElement("div");
+    detail.className = "reel-details";
+    const activity = document.createElement("strong");
+    activity.textContent = reel.title;
+    const location = document.createElement("p");
+    location.textContent = reel.place + ", " + reel.country;
+    detail.append(activity, location);
     if (reel.guide) {
+      const tip = document.createElement("p");
+      tip.textContent = reel.guide.tip;
       const link = document.createElement("a");
       link.href = reel.guide.source;
-      link.textContent = "Local guide ↗";
       link.target = "_blank";
       link.rel = "noopener noreferrer";
-      place.append(" · ", link);
-      const tip = document.createElement("p");
-      tip.className = "reel-tip";
-      tip.textContent = reel.guide.tip;
-      copy.append(tip, joke);
-    } else {
-      const offer = document.createElement("p");
-      offer.className = "reel-fare";
-      const amount = document.createElement("strong");
-      amount.textContent = prices.format(reel.price) + " SEK";
-      offer.append(reel.days + "-day trip from ", amount, " each");
-      copy.append(joke, offer);
+      link.textContent = "Local guide ↗";
+      detail.append(tip, link);
     }
+    copy.append(summary, detail);
     card.append(image, copy);
+    card.setAttribute("aria-label", reel.title);
     card.removeAttribute("aria-hidden");
     // Different framings let the camera travel across the wide illustrated scenes.
     const framing = reel.guide?.framing ?? ((30 + (i * 13) % 40) + "% center");
@@ -153,6 +152,7 @@
     if (!pageHeight) return;
     const visible = Math.max(0, Math.min(cards.length - 1, Math.round(deck.scrollTop / pageHeight)));
     if (visible === index) return;
+    cards[index].querySelector(".reel-copy").open = false;
     cards[index].classList.remove("reel-camera", "reel-camera-playing");
     video.pause();
     video.remove();
