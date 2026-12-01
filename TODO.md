@@ -17,7 +17,7 @@ Take one item, do it, tick it here in the same commit. Since 1 Dec 2026 the site
   well planned (as opposed to self-done)." The trip scenes should show the contrast: done yourself it
   is twenty tabs, a spreadsheet and one friend doing everything; through Wilder a travel agency plans
   every detail (transfers, rooms, timings) and the friends just turn up. Keep it visual, little text.
-- [x] **2. A "Team" page (team.html, fourth link in the header).** Built 1 Dec 2026 with initials in each person's thread colour, name, "Co-founder" and one line each. Still to do: real photos or drawn portraits, and the three lines checked by Ignacio, Akiki and Pep.
+- [x] **2. A "Team" page (team.html, fourth link in the header).** Built 1 Dec 2026 with initials in each person's thread colour, name, "Co-founder" and a LinkedIn link each (Ignacio: no descriptions of what we do). Still to do: real photos or drawn portraits.
   Original note: Who is building Wilder (Ignacio, Akiki, Pep): photo or drawing,
   name, role, one line each. Ask Ignacio which photos and lines to use; nothing about the team is
   published without his yes.
