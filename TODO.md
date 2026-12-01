@@ -17,7 +17,8 @@ Take one item, do it, tick it here in the same commit. Since 1 Dec 2026 the site
   well planned (as opposed to self-done)." The trip scenes should show the contrast: done yourself it
   is twenty tabs, a spreadsheet and one friend doing everything; through Wilder a travel agency plans
   every detail (transfers, rooms, timings) and the friends just turn up. Keep it visual, little text.
-- [ ] **2. A "Team" page (team.html, fourth link in the header).** Who is building Wilder (Ignacio, Akiki, Pep): photo or drawing,
+- [x] **2. A "Team" page (team.html, fourth link in the header).** Built 1 Dec 2026 with initials in each person's thread colour, name, "Co-founder" and one line each. Still to do: real photos or drawn portraits, and the three lines checked by Ignacio, Akiki and Pep.
+  Original note: Who is building Wilder (Ignacio, Akiki, Pep): photo or drawing,
   name, role, one line each. Ask Ignacio which photos and lines to use; nothing about the team is
   published without his yes.
 - [ ] **3. Every bit of the story animated to a much higher standard.** "Improve the story so every
@@ -33,6 +34,18 @@ Take one item, do it, tick it here in the same commit. Since 1 Dec 2026 the site
 - [ ] **6. Four friends, three calendars.** The rooms show four friends (blue, orange, teal, gold threads) but the
   board and the film have three (You, Ana, Lea); the gold thread runs past the board. Either add a fourth calendar
   and person to the film, or show three rooms.
+
+- [ ] **7. Work on the story's animation and polish it.** Ignacio, 1 Dec 2026: the story (story.html) should be
+  worked on and polished as animation. Go scene by scene: the W, the threads to the four rooms, the calendars
+  coming down on the threads, every film scene, the photos and the doors. Each part should build itself with
+  springs and easing, nothing popping in or cut by an edge. Check with screenshots at many scroll points, at
+  laptop and phone size (Playwright; a contact sheet of 12-14 frames shows the flow at a glance).
+- [ ] **8. Decide whether the story's calendar scene stays clickable.** Ignacio, 1 Dec 2026: "review the
+  clicking on the calendar view in the story (perhaps we need to remove it and just have the story)". Today the
+  board has "Try a week in July 2027" buttons (5–11, 12–18, 19–25), and later scenes have more buttons (who to
+  invite, I'm interested / Pass, vote for an offer), all in story.html and film/landing.js. Home already has a
+  working calendar in the sample app, so the likely answer is: remove the buttons and let the story play by
+  scrolling alone. Check first which later scenes depend on those choices (film/story-scenes.js, getStops).
 
 ## Waiting on someone else
 
