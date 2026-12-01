@@ -24,8 +24,46 @@
   #app-preview .app-frame { width: min(100%, 330px); --phone-height: min(172cqi, 600px); }
 }
 
-/* Says plainly that the phone is a mock-up: not the finished app, not the current design. It sits on a paper
-   label under the heading so it reads clearly over the harbour drawing. */
-#app-preview .mockup-note { display: block; width: fit-content; max-width: min(100%, 25rem); margin: -4px auto 14px; padding: 7px 14px;
-  border-radius: 12px; background: rgb(251 245 234 / .92); color: #3f2f29; font-size: 14.5px; line-height: 1.4; text-wrap: balance;
-  box-shadow: 0 1px 0 #d9c6a6; }
+/* The landscape and its reflection share one print so the moving water stays registered to the shore. */
+#app-preview { container: harbour / inline-size; }
+#app-preview .preview-harbour { container-type: size; overflow: hidden; max-height: max(1100px, 100svh); }
+.harbour-print {
+  --print-ratio: calc(1122 / 1402);
+  position: absolute;
+  top: 32%; left: 50%; translate: -50% -32%;
+  width: max(100cqw, calc(100cqh * var(--print-ratio))); aspect-ratio: var(--print-ratio);
+  background: url("img/lofoten-evening.webp") center / cover no-repeat;
+}
+.harbour-water {
+  position: absolute; inset: 0; opacity: 0;
+  background: inherit;
+  mask-image: radial-gradient(ellipse 34% 9% at 17% 69%, black 45%, transparent),
+              radial-gradient(ellipse 45% 21% at 79% 85%, black 55%, transparent);
+}
+#app-preview #how { background: none; }
+#app-preview #tabs-heading { font-size: clamp(1.35rem, 3.8cqi, 1.65rem); margin: 0 0 5px; }
+#app-preview .preview-intro { margin: 0 auto 18px; }
+#app-preview .mockup-note {
+  max-width: 23rem; margin: 0 auto; color: #38252d;
+  font-size: .9375rem; line-height: 1.4; text-wrap: balance;
+}
+
+/* A narrow panel shows the whole harbour above the phone, even when it sits beside the headline on a tablet. */
+@container harbour (max-width: 500px) {
+  .harbour-print {
+    top: 0; translate: -50% 0;
+    --print-ratio: calc(780 / 1820);
+    background-image: url("img/lofoten-evening-narrow.webp");
+  }
+  .harbour-water {
+    mask-image: radial-gradient(ellipse 67% 12% at 50% 46%, black 65%, transparent),
+                radial-gradient(ellipse 37% 21% at 57% 70%, black 55%, transparent);
+  }
+  #app-preview #how { align-self: stretch; padding-block: 18px 26px; }
+  #app-preview .preview-intro { min-height: clamp(170px, 76cqi, 355px); margin-bottom: 0; }
+  #app-preview .mockup-note { max-width: 22rem; }
+}
+@media (max-width: 500px) {
+  #app-preview { margin-inline: -8px; }
+  #app-preview #how { padding-inline: 16px; }
+}

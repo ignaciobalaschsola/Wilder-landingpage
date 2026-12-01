@@ -13,7 +13,7 @@
   <meta property="og:title" content="Wilder: trips, friends, no hassle">
   <meta property="og:description" content="Help shape Wilder. Tell our KTH student team how you plan trips with friends in a seven-minute survey.">
   <meta property="og:image" content="https://landingpage.wildertrips.app/img/steps/6.jpg">
-  <link rel="stylesheet" href="style.css?v=a21f03be2">
+  <link rel="stylesheet" href="style.css?v=95c8ffe73">
 <link rel="stylesheet" href="site-header.css?v=c7ccd80c4">
 <link rel="icon" href="film/wilder.svg" type="image/svg+xml">
   <link rel="stylesheet" href="app-preview.css?v=d32a7f8f3">
@@ -23,7 +23,7 @@
   <link rel="stylesheet" href="preview-profile.css?v=d3ba8c302">
   <link rel="stylesheet" href="preview-calendar.css?v=c8dc8f4ac">
   <link rel="stylesheet" href="survey.css?v=bb71e14fa">
-  <link rel="stylesheet" href="home.css?v=74f0b4618">
+  <link rel="stylesheet" href="home.css?v=c34c1d20a">
 <script>
 // Old links: send a visitor who opens an old address (like /#research) to the page where that part lives now.
 (function(){var to={"#research":"research.html","#idea":"story.html#idea","#friends-at-home":"story.html#friends-at-home","#four-doors":"story.html#four-doors"}[location.hash];if(to)location.replace(to);})();
@@ -46,10 +46,14 @@
     </div>
   </section>
   <div id="app-preview">
-    <canvas class="preview-harbour" aria-hidden="true"></canvas>
+    <div class="preview-harbour" aria-hidden="true">
+      <div class="harbour-print"><span class="harbour-water"></span></div>
+    </div>
     <section id="how" class="tabs5" aria-labelledby="tabs-heading" aria-describedby="mockup-note">
-        <h2 id="tabs-heading">Try the app</h2>
-        <p class="mockup-note" id="mockup-note">A simplified mock-up, not the finished app. It’s here to help convey the idea of how Wilder works.</p>
+        <div class="preview-intro">
+          <h2 id="tabs-heading">Try the app</h2>
+          <p class="mockup-note" id="mockup-note">A simplified mock-up, not the finished app. It’s here to help convey the idea of how Wilder works.</p>
+        </div>
         <div class="app-frame">
         <ol class="tabs-row">
           <li style="--i:0"><div class="tb-phone demo-phone" data-demo-offer hidden>
@@ -322,7 +326,6 @@
 <script src="preview-prefs.js?v=da0181219"></script>
 <script src="preview-profile.js?v=8d6e4bc89"></script>
 <script src="survey.js?v=a6c7a703a"></script>
-<script src="film/islands.js?v=afc91ff54"></script>
-<script src="preview-harbour.js?v=1946479a3"></script>
+<script src="preview-harbour.js?v=5030bd67d"></script>
 </body>
 </html>

@@ -1,51 +1,36 @@
-// The harbour shares the film's paper scenery. A swell plays as the visitor explores the phone.
+// A brief swell moves the painted reflections while the shore and the phone stay still.
 (() => {
   const panel = document.getElementById("app-preview");
-  const canvas = panel?.querySelector(".preview-harbour");
-  if (!canvas || !window.drawWilderIsland) return;
+  const water = panel?.querySelector(".harbour-water");
+  if (!water?.animate) return;
+
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
-  const cycle = 4800;
   let visible = false;
-  let elapsed = 0;
-  let stopAt = 0;
-  let previous = 0;
-  let frame = 0;
+  let swell;
 
-  function paint() {
-    window.drawWilderIsland(canvas, {place: "harbour", t: 1, pan: .5, harbourTime: elapsed * 2 * Math.PI / cycle});
+  function settle() {
+    swell?.cancel();
   }
-  function stop() {
-    cancelAnimationFrame(frame);
-    frame = previous = 0;
-  }
-  function tick(now) {
-    if (now - previous >= 50) {
-      elapsed += Math.min(now - previous, 75);
-      previous = now;
-      paint();
-    }
-    if (now < stopAt) frame = requestAnimationFrame(tick);
-    else stop();
-  }
-  function wake() {
-    if (!visible || motion.matches || document.hidden) { stop(); return; }
-    stopAt = performance.now() + cycle;
-    if (!frame) {
-      previous = performance.now();
-      frame = requestAnimationFrame(tick);
-    }
+  function ripple() {
+    if (!visible || motion.matches || document.hidden) { settle(); return; }
+    if (swell?.playState === "running") return;
+    swell = water.animate([
+      { opacity: 0, transform: "translate(0, 0)" },
+      { opacity: .8, transform: "translate(2px, .7px)", offset: .36 },
+      { opacity: .6, transform: "translate(-1px, .4px)", offset: .72 },
+      { opacity: 0, transform: "translate(0, 0)" }
+    ], { duration: 4600, easing: "ease-in-out" });
   }
 
-  new ResizeObserver(paint).observe(canvas);
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
-    wake();
+    ripple();
   }).observe(panel);
-  panel.addEventListener("scroll", wake, {capture: true, passive: true});
+  panel.addEventListener("scroll", ripple, { capture: true, passive: true });
   panel.addEventListener("click", event => {
-    if (event.target.closest("[data-reel-play]")) stop();
-    else wake();
+    if (event.target.closest("[data-reel-play]")) settle();
+    else ripple();
   });
-  document.addEventListener("visibilitychange", wake);
-  motion.addEventListener("change", wake);
+  document.addEventListener("visibilitychange", ripple);
+  motion.addEventListener("change", ripple);
 })();
