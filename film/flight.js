@@ -170,7 +170,14 @@
         ctx.beginPath();ctx.moveTo(hookX,hookY);
         ctx.quadraticCurveTo((hookX+pinX)/2,(hookY+pinY)/2+scale*(2+12*framing.mail.slack),pinX,pinY);
         ctx.stroke();
-        disc(ctx,pinX,pinY,Math.max(1.2,scale*1.45),'#806246');
+        // A brass spring clip straddles the top edge of the envelope. The empty
+        // jaws ride with the sling on approach and open again at delivery.
+        ctx.save();ctx.translate(pinX,pinY);ctx.rotate(framing.mail.angle);ctx.scale(scale,scale);
+        const spread=(1-framing.mail.grip)*2.5;
+        polygon(ctx,[[-3.4,-3.3],[2.5,-4],[3.6+spread,3.8],[.8+spread,4.7],[-.1,-.8]],'#826641');
+        polygon(ctx,[[-3.8,-2.8],[-1.1,-3.7],[.7,3.4],[-1.8,4.5]],'#d6b46d');
+        crease(ctx,[[-3.4,-2.5],[-1.4,3.3]],'#f6d79a',.8);
+        disc(ctx,-.7,-2.4,1.3,'#755c3f');ctx.restore();
       }
     }
     ctx.setTransform(pixelX*scale,0,0,pixelY*scale,x*scale*pixelX,y*pixelY);

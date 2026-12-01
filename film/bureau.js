@@ -374,6 +374,40 @@
       }
     });
   }
+  // Bits of correspondence that belong to the sets. Each hangs in wall space
+  // and moves with it when the camera travels past the dining table.
+  const wallNotes = {
+    ferry: {heading:'YOLO.', lines:['We took the early ferry.', 'The coffee was terrible, but', 'we had the whole deck', 'to ourselves.'], paper:'#e8d9ba', ink:'#665847', tape:true},
+    harbour: {heading:'A note from the harbour', lines:['Leave an afternoon free.', 'The woman at the harbour', 'drew us a map on a napkin.', 'I still have it.'], paper:'#e9dcba', ink:'#525c50', tape:false},
+    café: {heading:'For next time', lines:['Take the train after lunch.', 'The little café by the station', 'is worth missing the first one for.'], paper:'#d7dcc8', ink:'#53655c', tape:true}
+  };
+  function pinnedNote(c,x,y,scale,tilt,note){
+    at(c,x,y,scale,()=>{
+      const w=170,h=note.lines.length===4?107:93;
+      c.rotate(tilt);c.translate(-w/2,-h/2);
+      shape(c,[[1,2],[w+1,3],[w+3,h-6],[w-5,h+2],[3,h+3]],'#614d382f');
+      shape(c,[[0,0],[w,-.6],[w,h-8],[w-7,h],[1,h-1]],note.paper);
+      line(c,[[1,h-1],[w-7,h],[w,h-8]],'#aa9a7c',.75);
+      shape(c,[[w-8,h-8],[w,h-8],[w-7,h]],'#c5b694');
+      c.textBaseline='alphabetic';c.textAlign='left';c.fillStyle=note.ink;
+      c.font=note===wallNotes.ferry?'bold italic 20px Georgia, serif':'italic 15px Georgia, serif';
+      c.fillText(note.heading,12,24,w-23);
+      if(note===wallNotes.ferry)line(c,[[14,28],[44,27],[60,26]],'#af7753',1.25);
+      if(!note.tape){
+        for(let i=0;i<note.lines.length;i++)line(c,[[9,46+i*15],[w-9,46+i*15]],'#9aa89969',.8);
+        line(c,[[9,8],[9,h-7]],'#bc8c776e',.9);
+      }
+      c.font='italic 13.5px Georgia, serif';
+      note.lines.forEach((text,i)=>c.fillText(text,13+(i%2)*1.8,43+i*15,w-24));
+      if(note.tape){
+        shape(c,[[w*.37,-5],[w*.67,-3],[w*.65,7],[w*.37,5]],'#d6c498cf');
+        line(c,[[w*.40,-2],[w*.63,0]],'#f1e2bd9c',.7);
+      }else{
+        ellipse(c,w*.52+1,4,3.8,3.1,'#65563f77');ellipse(c,w*.52,2.4,3.1,3.0,'#a98048');
+        ellipse(c,w*.52-.7,1.4,.95,.8,'#efd39c');
+      }
+    });
+  }
   function office(c,w,h,t,drift,light) {
     const p=w/h<.92,u=Math.min(w/(p?503:1140),h/(p?720:720));
     const wallY=h*(p?.615:.62);
@@ -391,6 +425,7 @@
       line(c,[[ax,by],[ax,ay],[bx,ay]],'#a6a48a',2*u);
       line(c,[[bx,ay],[bx,by],[ax,by]],'#ded1ad',2*u);
     }
+    pinnedNote(c,w*(p?.15:.34),h*(p?.44:.37),u*(p?.72:.98),-.046,wallNotes.harbour);
     windowSet(c,wx,wy,ww,wh,drift,u);
     const rodY=wy+wh*.07,len=wh*.91;
     line(c,[[wx-10*u,rodY],[wx+ww+10*u,rodY]],'#a48c68',Math.max(1.3,2.2*u));
@@ -426,6 +461,7 @@
     const size=p?Math.min(w*.0019,h*.00080):Math.min(w*.0012,h*.00139);
     const ax=w*(p?.67:.70),ay=h*(p?.418:.321);
     atlas(c,ax,ay,size,drift);
+    pinnedNote(c,ax-size*108,ay+size*66,u*(p?.68:.96),-.057,wallNotes.ferry);
     const ropeY=h*(p?.468:.49);
     const left=w*(p?.22:.465),right=w*(p?1.05:.965);
     c.beginPath();c.moveTo(left,ropeY);c.quadraticCurveTo(mix(left,right,.55),ropeY+h*.048,right,ropeY-h*.024);
@@ -598,8 +634,9 @@
     apartmentWindow(c,w*(p?.626:.70),yWin,w*(p?.34:.24),heightWin,u);
     // A small cluster of framed people and personal travel prints recurs in the calendar close-up.
     familyPrint(c,w*(p?.19:.482),p?wallTop+70*u:h*.31,u*(p?.63:1.08),-.035);
-    familyPrint(c,w*(p?.35:.58),p?wallTop+82*u:h*.27,u*(p?.46:.72),.045);
+    pinnedNote(c,w*(p?.405:.593),p?wallTop+82*u:h*.293,u*(p?.58:1),.048,wallNotes.ferry);
     atlas(c,w*1.28,h*(p?.46:.34),u*(p?.57:.84),0);
+    pinnedNote(c,w*(p?1.12:1.115),h*(p?.415:.303),u*(p?.69:.96),-.055,wallNotes.café);
     c.restore();
     shape(c,[[0,h*.708],[w,h*.708],[w,h],[0,h]],'#bc9f80');
     rect(c,0,h*.701,w,5*u,'#d2b593');
@@ -688,6 +725,7 @@
     agencyFascia(c,w*(p?.515:.718),signY,w*(p?.70:.382),signH,u);
     const mapScale=p?Math.min(w*.0011,(counter-wy)*.0034):Math.min(w*.00055,h*.00101);
     atlas(c,w*(p?.22:.529),p?wy+(counter-wy)*.34:h*.354,mapScale,drift);
+    pinnedNote(c,w*(p?.238:.532),p?wy+(counter-wy)*.76:h*.519,u*(p?.76:.99),-.046,wallNotes.harbour);
     catalogue(c,w*(p?.202:.236),counter+2*u,u*(p?.64:.90));
     // Deep walnut and brass distinguish the service counter from the friends' oak dining table.
     rect(c,0,counter,w,h-counter,gradient(c,0,counter,w*.7,h,[[0,'#aa8d69'],[.32,'#a18766'],[1,'#876d53']]));

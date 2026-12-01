@@ -83,7 +83,7 @@
     rounded(c,-24,151,48,2.8,1.4,'#afa990');
     c.restore();
   }
-  window.drawWilderChat=function drawWilderChat(canvas,{t=1,x,y,scale,date='9–11 July',names=[]}={}) {
+  window.drawWilderChat=function drawWilderChat(canvas,{t=1,x,y,scale,tilt=-.024,date='9–11 July',names=[]}={}) {
     const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
     const d=Math.min(window.devicePixelRatio||1,2,Math.sqrt(2400000/(w*h)));
     const pw=Math.max(1,Math.floor(w*d)),ph=Math.max(1,Math.floor(h*d));
@@ -93,8 +93,13 @@
     const size=Number.isFinite(scale)?scale:Math.min(w*.86/266,h*.55/370);
     const px=Number.isFinite(x)?x:w/2,py=Number.isFinite(y)?y:h*.7;
     c.setTransform(pw/w*size,0,0,ph/h*size,pw/w*px,ph/h*py);
-    c.save();c.rotate(-.024);
+    c.save();c.rotate(tilt);
+    // The hand supports the lower corner while the device is lifted off the desk.
+    // Place the palm behind the case and wrap the fingertip pads over its edge.
+    c.scale(.81,1);
+    c.save();c.scale(1.86,1.44);window.paintWilderPhoneGrip(c,false);c.restore();
     handset(c,names,date,t);
+    c.save();c.scale(1.86,1.44);window.paintWilderPhoneGrip(c,true);c.restore();
     c.restore();
   };
 })();

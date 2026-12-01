@@ -53,6 +53,8 @@
       box(c,-.2,-4.8,4.6,7.5,2.1,light);c.restore();
     }
   }
+  // Both scenes show this traveller holding the same device from behind the bezel.
+  window.paintWilderPhoneGrip=(c,front)=>front?grippingFingers(c):holdingHand(c);
 
   function chassis(c){
     box(c,-69,-122,141,248,17,'#594e41');

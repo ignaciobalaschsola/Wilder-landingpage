@@ -32,26 +32,38 @@
       c.fillRect(x+w*u,y+h*v,i%7===0?1.3:.65,.6);
     }
   }
-  function stamp(c,x,y,w,h,coast=false){
-    c.save();c.translate(x,y);c.rotate(.025);
-    const rim=[];
-    const teeth=(ax,ay,bx,by,count,nx,ny)=>{
-      for(let i=0;i<count;i++){
-        rim.push([mix(ax,bx,i/count),mix(ay,by,i/count)],
-          [mix(ax,bx,(i+.3)/count),mix(ay,by,(i+.3)/count)],
-          [mix(ax,bx,(i+.5)/count)+nx,mix(ay,by,(i+.5)/count)+ny],
-          [mix(ax,bx,(i+.7)/count),mix(ay,by,(i+.7)/count)]);
-      }
-    };
-    teeth(0,0,w,0,8,0,1.8);teeth(w,0,w,h,7,-1.8,0);teeth(w,h,0,h,8,0,-1.8);teeth(0,h,0,0,7,1.8,0);
-    polygon(c,rim,'#fff7db','#ad976e');
-    c.translate(4,4);const sw=w-8,sh=h-8;
-    c.fillStyle=coast?'#b6caba':'#e7d0a7';c.fillRect(0,0,sw,sh);
-    circle(c,sw*.72,sh*.27,sh*.115,blush);
-    polygon(c,[[0,sh*.72],[sw*.20,sh*.32],[sw*.34,sh*.54],[sw*.51,sh*.16],[sw*.8,sh*.78],[sw,sh*.51],[sw,sh],[0,sh]],'#6e8b76');
-    polygon(c,[[sw*.51,sh*.16],[sw*.47,sh*.85],[sw*.8,sh*.78]],forest);
-    polygon(c,[[0,sh*.76],[sw*.4,sh*.67],[sw,sh*.76],[sw,sh],[0,sh]],coast?'#89bba6':'#b7be9d');
-    line(c,4,sh*.88,sw*.54,sh*.85,'#f8e5b7',1.3);
+  // A perforated, two-colour print of the cabins, ridgeline and reflections in Reine.
+  function stamp(c,x,y,w,h){
+    c.save();c.translate(x,y);c.rotate(-.045);c.scale(w/80,h/58);
+    const rim=new Path2D();
+    rim.moveTo(2,0);
+    for(let i=2;i<78;i+=5){rim.lineTo(i,0);rim.quadraticCurveTo(i+1.6,3.8,i+3.3,0);}
+    rim.lineTo(80,0);
+    for(let i=2;i<56;i+=5){rim.lineTo(80,i);rim.quadraticCurveTo(76.2,i+1.6,80,i+3.3);}
+    rim.lineTo(80,58);
+    for(let i=77;i>1;i-=5){rim.lineTo(i,58);rim.quadraticCurveTo(i-1.6,54.2,i-3.3,58);}
+    rim.lineTo(0,58);
+    for(let i=55;i>1;i-=5){rim.lineTo(0,i);rim.quadraticCurveTo(3.8,i-1.6,0,i-3.3);}
+    rim.closePath();c.save();c.translate(.8,1.3);c.fillStyle='#70583d66';c.fill(rim);c.restore();
+    c.fillStyle='#faf0d5';c.fill(rim);c.strokeStyle='#ad9674';c.lineWidth=.55;c.stroke(rim);
+    c.fillStyle='#37685f';c.fillRect(4,4,72,50);
+    c.fillStyle='#eedcb2';c.fillRect(5.4,5.3,69.2,47.3);
+    c.fillStyle='#9dc4bc';c.fillRect(7,7,66,34);
+    for(let y=9;y<25;y+=2)line(c,7,y,73,y,'#b4d2c4',.45);
+    circle(c,58,14,4.7,'#f1bc72');
+    polygon(c,[[7,34],[17,25],[21,26],[31,12],[39,24],[44,20],[51,26],[59,18],[73,27],[73,40],[7,40]],'#4d8476');
+    polygon(c,[[18,30],[31,12],[29,24],[25,24]],'#e3dcb6');
+    polygon(c,[[31,12],[39,24],[35,22]],'#c0d0b1');
+    polygon(c,[[7,34],[17,30],[24,32],[32,24],[39,31],[46,27],[58,30],[65,24],[73,30],[73,41],[7,41]],'#345e56');
+    c.fillStyle='#93b8a7';c.fillRect(7,35,66,6);
+    for(const [a,b,yy] of [[11,23,36],[28,42,37],[50,66,36],[14,18,39],[35,54,39]])line(c,a,yy,b,yy,'#d9debc',.7);
+    for(const [cx,cy] of [[15,33],[21,32],[28,34]]){
+      c.fillStyle='#a6573e';c.fillRect(cx,cy,5,3);
+      polygon(c,[[cx-.6,cy],[cx+2,cy-2],[cx+5.7,cy]],'#6b493d');
+      c.fillStyle='#f9dfab';c.fillRect(cx+1,cy+1,.8,1);
+    }
+    label(c,'LOFOTEN',7.4,47.2,10.6,'#204b43',740,53);
+    label(c,'01',61,47.2,9.3,'#90563e',680,12);
     c.restore();
   }
   function postmark(c,x,y,s=1){
@@ -76,10 +88,13 @@
     polygon(c,[[x-r*.50,y],[x+r*.49,y-r*.32],[x+r*.01,y+r*.45],[x-r*.055,y+r*.05]],'#ffd2be');
   }
   const body=[[-180,-80],[177,-80],[180,-76],[179,82],[-177,82],[-180,78]];
+  const envelopeWidth=1.16, envelopeHeight=1.18;
   // The flap pivots on the long top seam. Its wax stays on the outer face as the
   // paper rolls through edge-on and exposes the printed lining on the other side.
   function flap(c,open,inside){
-    const hinge=-79, angle=open*2.88, depth=Math.cos(angle), lift=Math.sin(angle);
+    // At its stop the flap leans away across the tabletop. Its projected peak
+    // stays behind the mouth, leaving a visible gap under a withdrawn letter.
+    const hinge=-79, angle=open*1.94, depth=Math.cos(angle), lift=Math.sin(angle);
     const tip=hinge+108*depth, curl=lift*6, cx=-3*lift;
     if((depth<0)!==inside)return;
     const profile=(xOffset,yOffset)=>{
@@ -108,38 +123,43 @@
     line(c,-176,hinge,176,hinge,inside?'#9b8768':'#d7c09d',1.25);
   }
   function back(c,open){
+    c.save();c.scale(envelopeWidth,envelopeHeight);
     polygon(c,body.map(([x,y])=>[x+1.5,y+3]),'#a58b69');
     polygon(c,body,kraft,'#aa916d');
     const lining=c.createLinearGradient(0,-80,0,20);
     lining.addColorStop(0,'#c7af86');lining.addColorStop(.22,'#ac906b');lining.addColorStop(1,'#917554');
     polygon(c,[[-177,-78],[177,-78],[160,-41],[0,32],[-137,-28]],lining);
     flap(c,open,true);
+    c.restore();
   }
-  // The sewn seam is at -79 and the bottom fold at +82. A 132-unit sheet has
-  // room to spare at both ends when its upper edge rests at -65.
-  const seatedTop=-65, liftedTop=-240;
+  const seatedTop=-54, liftedTop=-290;
   function paintSheet(c,x,y,angle,paint){
     c.save();
-    // Only aligned paper travels in the pocket. A sheet fully outside can pass
-    // either side of the envelope. Hands are drawn separately in front of it.
-    if(y>liftedTop){
-      c.beginPath();c.rect(-168,liftedTop-12,336,70-(liftedTop-12));c.clip();
-    }
     c.translate(x,y);c.rotate(angle);paint();c.restore();
   }
-  function pocket(c,open){
-    // Separate folds in front of the sheet occlude it as it moves through the opening.
+  function pocket(c,open,pressure=0){
+    // A real front panel hides a seated sheet from the sides all the way to
+    // the centre thumb notch. The lower triangular folds are seams on its face.
+    c.save();c.scale(envelopeWidth,envelopeHeight);
     const paper=c.createLinearGradient(-165,-63,155,100);
     paper.addColorStop(0,'#f1daba');paper.addColorStop(.55,'#e7cda6');paper.addColorStop(1,'#d7b992');
-    polygon(c,[[-180,-78],[0,17],[178,-78],[179,81],[-178,81]],paper,'#ad9270');
-    polygon(c,[[-179,-78],[0,15],[-177,80]],'#e7cda6');
-    polygon(c,[[178,-77],[179,81],[0,15]],'#dcc09a');
+    const lip=new Path2D();
+    const give=pressure*3.4;
+    lip.moveTo(-180,-78);lip.bezierCurveTo(-122,-77,-62,-65+give*.5,-29,-48+give);
+    lip.bezierCurveTo(-9,-38+give,9,-38+give,29,-48+give);lip.bezierCurveTo(62,-65+give*.5,122,-77,178,-78);
+    lip.lineTo(179,81);lip.lineTo(-178,81);lip.closePath();
+    c.save();c.translate(0,-2.4);c.fillStyle='#755b4166';c.fill(lip);c.restore();
+    c.fillStyle=paper;c.fill(lip);c.strokeStyle='#ad9270';c.lineWidth=1;c.stroke(lip);
+    polygon(c,[[-179,-76],[-12,8],[-177,80]],'#e7cda6');
+    polygon(c,[[178,-76],[179,81],[13,7]],'#dcc09a');
     polygon(c,[[-177,81],[-19,-8],[-8,-13],[5,-14],[17,-9],[178,81]],paper,'#bca17e');
     line(c,-174,79,-19,-7,'#fceaca',1.45);line(c,16,-7,176,79,'#f9e4c0',1.1);
     grain(c,-166,25,330,48);
     flap(c,open,false);
+    c.restore();
   }
   function address(c,recipients,date){
+    c.save();c.scale(envelopeWidth,envelopeHeight);
     polygon(c,body.map(([x,y])=>[x+1.5,y+3]),'#ab906f');
     polygon(c,body,'#f3e2be','#b7a17d');
     c.save();c.beginPath();c.rect(-175,-77,349,154);c.clip();
@@ -150,11 +170,12 @@
     }
     c.restore();grain(c,-165,-60,330,125);
     label(c,'Wilder',-154,-49,15,forest,730);
-    stamp(c,109,-61,47,49);postmark(c,99,-31,.85);
+    stamp(c,63,-64,91,67);postmark(c,61,-15,1.10);
     label(c,'TO',-150,-9,10,'#75614a',700);
     label(c,recipients,-150,15,32,ink,620,280);
     line(c,-151,36,106,36,'#b7a68a',1);
     label(c,date,-150,53,15,forest,580);
+    c.restore();
   }
   // A travelling sheet bows across its free top edge. The ink and the crease stay
   // registered on the same stock while the lower portion is held by the envelope.
@@ -227,6 +248,8 @@
     for(let i=0,x=75;i<15;i++,x+=3)line(c,x,65,x,77,forest,i%3===0?1.7:.8);
   }
   window.paintWilderTicket=(c,name,date,offer,price)=>printedTicket(c,name,date,offer,fareText(price));
+  // The actual Wilder outline from film/wilder.svg, in its original logo coordinates.
+  const wilderNoteMark=new Path2D('M180.2,193.2 L173.9,196.0 L168.9,199.3 L163.9,203.9 L159.4,209.7 L156.4,215.6 L154.3,222.3 L153.6,229.4 L154.2,235.9 L168.7,289.3 L183.5,350.0 L196.7,409.4 L232.0,575.4 L242.5,621.6 L253.1,665.0 L260.3,692.0 L264.1,702.7 L270.0,714.3 L277.2,724.1 L283.5,730.3 L288.0,733.9 L292.7,736.9 L300.0,740.4 L305.4,742.5 L311.0,743.9 L316.6,744.7 L325.3,745.1 L333.6,744.5 L339.3,743.4 L347.9,740.8 L353.5,738.6 L359.2,735.7 L367.0,730.7 L371.7,727.1 L376.3,723.0 L383.6,715.4 L390.6,706.3 L397.2,696.0 L409.7,673.1 L424.3,644.4 L439.5,613.1 L487.7,510.0 L489.8,507.0 L492.3,504.3 L497.8,500.5 L504.0,498.3 L507.5,497.9 L511.0,498.1 L516.3,499.5 L520.9,502.4 L524.5,506.3 L527.0,511.9 L550.6,636.8 L561.7,689.5 L569.6,722.1 L574.2,738.5 L578.2,749.4 L584.2,760.9 L589.6,768.6 L593.6,773.0 L598.0,776.9 L604.6,781.8 L612.3,785.8 L617.9,787.9 L623.7,789.4 L631.7,790.6 L637.9,790.9 L646.6,790.3 L653.0,789.0 L659.2,787.2 L665.0,784.8 L672.8,781.0 L680.4,775.9 L685.2,772.0 L694.1,762.7 L699.5,755.2 L706.0,743.3 L710.3,732.6 L713.8,720.8 L725.9,669.1 L734.8,633.4 L748.5,582.7 L759.1,547.7 L767.1,523.7 L776.3,498.0 L785.7,473.9 L795.9,450.0 L803.8,432.7 L815.3,409.3 L823.6,393.6 L841.6,362.5 L852.1,346.1 L865.5,326.4 L868.6,320.1 L870.3,312.8 L870.1,305.5 L868.1,298.9 L866.3,295.5 L864.0,292.5 L859.8,288.7 L854.8,285.9 L848.6,284.2 L842.5,283.9 L836.0,285.0 L830.2,287.3 L825.1,290.5 L819.8,295.5 L771.2,364.4 L733.0,420.6 L712.6,452.2 L692.0,485.9 L677.9,510.1 L661.2,540.2 L656.9,545.3 L652.0,548.6 L648.6,550.1 L645.1,551.0 L640.9,551.3 L637.4,551.0 L633.4,549.8 L630.4,548.2 L627.8,546.1 L625.6,543.6 L623.8,540.7 L610.5,513.2 L591.8,473.7 L576.5,438.9 L560.2,398.9 L556.5,391.9 L551.1,384.3 L547.0,380.3 L543.6,377.8 L538.8,375.1 L535.1,373.6 L528.8,372.3 L524.6,372.0 L514.9,373.2 L505.8,376.7 L497.5,382.3 L490.4,388.9 L484.1,396.5 L461.9,428.0 L438.9,459.3 L373.0,544.1 L368.1,548.6 L363.0,551.3 L357.4,552.8 L351.9,552.7 L347.2,551.5 L342.6,548.9 L338.9,545.1 L336.6,541.0 L280.3,387.7 L259.5,329.4 L240.2,272.3 L222.0,212.9 L220.2,208.3 L217.4,203.7 L213.2,199.1 L208.2,195.5 L203.5,193.3 L198.6,191.9 L192.2,191.2 L186.7,191.6Z');
   function bankNote(c,name,price,index){
     const variants=[['#d6dfb8','#628475'],['#bed5c0','#558678'],['#e2d4ac','#877b55']];
     const [face,print]=variants[index%variants.length];
@@ -235,9 +258,10 @@
     c.strokeStyle=print;c.strokeRect(-85,4,170,57);c.strokeRect(-82,7,164,51);
     // Engraved rosette on each illustrative contribution slip.
     c.save();c.translate(54,32);c.strokeStyle=print;c.lineWidth=.7;
+    c.save();
     for(let k=0;k<10;k++){c.rotate(Math.PI/10);c.beginPath();c.ellipse(0,0,20,8,0,0,tau);c.stroke();}
-    circle(c,0,0,9,face);
-    polygon(c,[[-6,1],[6,-4],[-1,5],[-1,1]],print);c.restore();
+    c.restore();circle(c,0,0,9,face);
+    c.scale(.0205,.0205);c.translate(-512,-487);c.fillStyle=print;c.fill(wilderNoteMark);c.restore();
     label(c,price,-73,24,22,forest,680,98);label(c,name==='You'?'Your share':name+'’s share',-73,45,12,forest,580,103);
   }
   function fareText(input){
@@ -248,50 +272,56 @@
     return ['You',...guests.filter((v,i)=>v.toLowerCase()!=='you'&&guests.indexOf(v)===i)];
   }
   function deskShadow(c,height){
-    c.save();c.translate(2+height*4,78+height*4);c.scale(184+height*13,12+height*7);
+    c.save();c.translate(2+height*4,82*envelopeHeight+height*4);c.scale(182*envelopeWidth+height*13,12+height*7);
     const shade=c.createRadialGradient(0,0,0,0,0,1);
     shade.addColorStop(0,'rgba(75,53,35,'+(.21-height*.07)+')');
     shade.addColorStop(.65,'rgba(75,53,35,.11)');shade.addColorStop(1,'rgba(75,53,35,0)');
     c.fillStyle=shade;c.fillRect(-1,-1,2,2);c.restore();
   }
-  function paperGrip(c,x,y,angle,edge,reach,travel,pose,layer){
+  function paperGrip(c,x,y,angle,edge,reach,travel,pose,layer='both'){
     if(reach<=0)return;
     const side=Math.sign(edge);
     c.save();c.translate(x,y);c.rotate(angle);c.scale(side,1);
-    window.paintWilderHand(c,pose,Math.abs(edge)+travel*(1-reach),8+(1-reach)*34,.53,reach,layer);
+    c.translate(Math.abs(edge)+travel*(1-reach),8+(1-reach)*34);
+    c.rotate(side<0?.72:.29);
+    window.paintWilderHand(c,pose,0,0,.64,reach,layer);
     c.restore();
   }
   function invitation(c,t,kind,data){
     const agency=kind==='brief', invite=kind==='invite';
-    const turn=invite?ease(0,.22,t):1;
+    const turn=invite?ease(.07,.22,t):1;
     const airborne=Math.sin(Math.PI*turn);
+    const transform=c.getTransform(), unit=Math.hypot(transform.a,transform.b);
+    const rightOfDesk=(c.canvas.width-transform.e)/unit+200;
+    const turnGrip=invite?Math.max(data.deliveryGrip||0,ease(0,.065,t))*(1-ease(.22,.285,t)):0;
+    const turnX=207+airborne*5,turnY=-17*airborne-4;
     deskShadow(c,airborne);
     if(turn<1){
       // Turn the envelope over its long edge. Its full fore-edge and desk shadow
       // remain visible at the instant the address rolls away from the viewer.
       const depth=Math.cos(Math.PI*turn);
+      paperGrip(c,0,turnY,0,turnX,turnGrip,rightOfDesk,'ticket','back');
       c.save();c.translate(5*airborne,-18*airborne);
       c.transform(1,-.027*airborne,-.13*airborne,Math.max(.012,Math.abs(depth)),0,0);
       if(depth>0)address(c,data.to,data.date);else{back(c,0);pocket(c,0);}
       c.restore();
+      paperGrip(c,0,turnY,0,turnX,turnGrip,rightOfDesk,'ticket','front');
       return;
     }
     const open=ease(invite?.22:.01,invite?.38:.16,t)*(1-ease(.91,.995,t));
     const outStart=invite?.38:.16, outEnd=agency?.38:invite?.58:.43;
     const out=ease(outStart,outEnd,t), returning=ease(.73,.90,t);
     const pass=invite&&data.decision==='pass';
-    const leave=agency?ease(.46,.69,t):pass?returning:0;
+    const leave=agency?ease(.43,.58,t):pass?returning:0;
     const lift=out*(agency||pass?1:1-returning);
     const move=Math.sin(Math.PI*lift), slipping=Math.sin(Math.PI*leave);
-    const transform=c.getTransform(), unit=Math.hypot(transform.a,transform.b);
-    const leftOfDesk=-transform.e/unit-200, rightOfDesk=(c.canvas.width-transform.e)/unit+200;
 
     // Draw the letter straight out. Its lower edge clears the top seam before
     // a recipient turns it, carries it away, or aligns it again to put it back.
     const tip=ease(outEnd,outEnd+.06,t)*(agency||pass?1:1-ease(.66,.728,t));
-    const sheetX=(agency?leftOfDesk:rightOfDesk)*leave;
+    const sheetX=rightOfDesk*leave;
     const sheetY=mix(seatedTop,liftedTop,lift)-5*move-8*slipping;
-    const sheetAngle=-.026*tip-(agency?1:-1)*.075*slipping;
+    const sheetAngle=-.026*tip+.075*slipping;
     const reach=ease(outStart-.10,outStart,t)*(agency||pass?1:1-ease(.80,.92,t));
     let quoteGrip;
     c.save();c.translate(0,10*open);back(c,open);
@@ -300,22 +330,24 @@
         letter(c,kind,data.date,data.names.length,5*move-4*slipping);
       });
     }
-    if(agency && t>.47){
+    if(agency && t>.58){
       // The agency brings both quotes across ABOVE the open flap. Once stacked
       // square to its opening, the pair descends together.
-      const align=ease(.69,.755,t), insert=ease(.755,.90,t);
+      const arrive=ease(.58,.745,t),insert=ease(.76,.90,t);
       for(const i of [1,0]){
-        const side=i?1:-1, arrive=ease(.47+i*.023,.66+i*.022,t);
-        const x=mix(mix(rightOfDesk,side*27,arrive),side*3,align);
+        const side=i?1:-1;
+        const x=mix(rightOfDesk,0,arrive)+side*3;
         const y=mix(liftedTop-i*6,seatedTop-i*1.5,insert)-5*Math.sin(Math.PI*arrive);
-        const angle=(side*.048+.065*(1-arrive))*(1-align);
+        const angle=.065*(1-arrive);
         const bend=4*(Math.sin(Math.PI*arrive)+Math.sin(Math.PI*insert));
         paintSheet(c,x,y,angle,()=>offerCard(c,i?'Cabins & trails':'Fjord & coast',!i,0,bend));
         if(i===0)quoteGrip=[x,y,angle];
       }
     }
-    pocket(c,open);
-    paperGrip(c,sheetX,sheetY,sheetAngle,agency?-146:146,reach,agency?-leftOfDesk:rightOfDesk,agency?'share':'ticket');
+    const pushing=agency?ease(.76,.90,t):returning;
+    pocket(c,open,Math.sin(Math.PI*pushing));
+    paperGrip(c,0,turnY,0,turnX,turnGrip,rightOfDesk,'ticket');
+    paperGrip(c,sheetX,sheetY,sheetAngle,146,reach,rightOfDesk,agency?'share':'ticket');
     if(quoteGrip)paperGrip(c,...quoteGrip,90,1-ease(.81,.914,t),rightOfDesk,'ticket');
     c.restore();
   }
@@ -331,20 +363,23 @@
     const transform=c.getTransform(), travel=c.canvas.width/Math.hypot(transform.a,transform.b);
     deskShadow(c,0);
     c.save();c.translate(0,10*open);back(c,open);
+    const grips=[];
     for(const i of [1-winner,winner]){
       const chosen=i===winner,side=i?1:-1;
       const x=side*mix(3,102,fan);
       const y=mix(seatedTop-i*1.5,liftedTop-i*4,lift)-(chosen?5*marked*fan:0);
       const angle=side*.055*fan;
       const bend=side*4*(Math.sin(Math.PI*lift)+.6*Math.sin(Math.PI*fan));
-      // Each friend pinches an outer edge. The palm sits behind the stock and the
-      // thumb stays on top until the pocket supports the stack on its way down.
+      // Each friend holds an outer edge until the pocket supports the stack.
       const edge=side*91, hand=i?'ticket':'share';
-      paperGrip(c,x,y,angle,edge,reach,travel,hand,'back');
       paintSheet(c,x,y,angle,()=>offerCard(c,i?'Cabins & trails':'Fjord & coast',!i,chosen?marked:0,bend));
-      paperGrip(c,x,y,angle,edge,reach,travel,hand,'front');
+      grips.push([x,y,angle,edge,reach,travel,hand]);
     }
-    pocket(c,open);c.restore();
+    pocket(c,open,Math.sin(Math.PI*returnToPocket));
+    // Both wrists stay in front of the envelope even as the bottom of the stock
+    // slips behind the pocket. The pinch reaches just over each outer edge.
+    for(const grip of grips)paperGrip(c,...grip);
+    c.restore();
   }
   function payments(c,t,data){
     const open=ease(0,.2,t)*(1-ease(.83,.99,t));
@@ -405,18 +440,25 @@
     const names=guestNames(state.names);
     const offer=String(typeof state.offer==='string'?state.offer:state.offer?.title||'Fjord & coast');
     const data={names,to:names.slice(1).join(' + ')||'Your friends',date:String(state.date||''),offer,
-      price:fareText(state.price??state.offer?.price),trails:/trail|cabin/i.test(offer),decision:state.decision};
+      price:fareText(state.price??state.offer?.price),trails:/trail|cabin/i.test(offer),decision:state.decision,
+      deliveryGrip:state.deliveryGrip};
     c.save();c.rotate(state.angle??(kind==='carry'?.025:-.035));
     if(kind==='address'){
       const arrives=ease(0,.48,t);c.translate(0,mix(24,0,arrives));c.rotate(-.055*(1-arrives));
       const size=mix(.81,1,arrives);c.scale(size,size);address(c,data.to,data.date);
     }else if(kind==='carry'||kind==='handoff'){
       if(kind==='carry')c.scale(.346,.346);
-      back(c,0);pocket(c,0);
-      if(state.grip>0){
-        const away=1-state.grip;
-        window.paintWilderHand(c,'ticket',177+away*460,22+away*96,.83,state.grip);
-      }
+      if(state.deskContact){c.save();c.globalAlpha*=state.deskContact;deskShadow(c,0);c.restore();}
+      const reach=state.grip||0;
+      const distance=(pw-c.getTransform().e)/(scale*pw/width)+220;
+      paperGrip(c,0,8,0,206,reach,distance,'ticket','back');
+      const rotation=state.toAddress||0;
+      const depth=Math.cos(Math.PI*rotation), edge=Math.sin(Math.PI*rotation);
+      c.save();c.transform(1,0,-.045*edge,Math.max(.011,Math.abs(depth)),0,-8*edge);
+      if(depth<0)address(c,state.deliverTo||data.to,data.date);
+      else{back(c,0);pocket(c,0);}
+      c.restore();
+      paperGrip(c,0,8,0,206,reach,distance,'ticket','front');
     }else if(kind==='invite'||kind==='brief'||kind==='write')invitation(c,t,kind,data);
     else if(kind==='ballot')ballot(c,t,data);
     else if(kind==='shares')payments(c,t,data);

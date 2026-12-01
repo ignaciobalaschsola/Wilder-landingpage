@@ -178,6 +178,12 @@
   // Four homes, one per friend: they live apart and only meet on the trip. Laid out like the rooms of
   // the scene before (beds.js): one row on a wide screen, two by two on a tall one.
   const WALLS = [["#f3e3c8", "#e6cfa9"], ["#f4dccb", "#e8c6ad"], ["#e3ece0", "#cfdcc9"], ["#f3e6c0", "#e4d29f"]];
+  const travellers = [
+    {height:1.02, shoulders:1.02, shirt:"#7a9cd6", seam:"#526fa4", bag:"#354f70", pocket:"#486381", pants:"#4e6173"},
+    {height:.99, shoulders:1.09, shirt:"#e99762", seam:"#ae6540", bag:"#87553c", pocket:"#a26747", pants:"#485667"},
+    {height:.96, shoulders:.94, shirt:"#7bbcb4", seam:"#548d84", bag:"#40645c", pocket:"#547a6c", pants:"#6a6757"},
+    {height:1.05, shoulders:.98, shirt:"#d1ae52", seam:"#a2833d", bag:"#706040", pocket:"#88724a", pants:"#49495a"}
+  ];
   function ground(k, p) {
     // Put the feet in the middle of the opening before turning onto the path outside.
     const sill = ease(span(0, .56, p)), outside = ease(span(.55, 1, p));
@@ -191,13 +197,14 @@
     const feet = [-1, 1].map((side, i) => {
       const moves = i === step % 2;
       const progress = moves ? mix(clamp((step - 1) / 7), clamp((step + 1) / 7), ease(swing)) : step / 7;
-      const point = ground(k, progress), scale = mix(1.86, .98, progress);
+      const point = ground(k, progress), scale = mix(1.94, 1.16, progress) * travellers[k].height;
       return {x: point.x + side * scale * 1.1, y: point.y, lift: moves ? Math.abs(stride) * 1.28 : 0, progress};
     });
-    const walk = (feet[0].progress + feet[1].progress) / 2, size = mix(1.86, .98, walk);
+    const walk = (feet[0].progress + feet[1].progress) / 2, size = mix(1.94, 1.16, walk) * travellers[k].height;
     const x = (feet[0].x + feet[1].x) / 2, y = (feet[0].y + feet[1].y) / 2 - Math.abs(stride) * .45;
     const side = k % 2 ? 1 : -1;
-    return {k, walk, stride, feet, size, x, y, side, ringX: x + side * size * 1.65, ringY: y - 8.15 * size,
+    const sway = .26 * stride, ringX = x + (sway + side * 1.84) * size;
+    return {k, walk, stride, feet, size, x, y, side, sway, ringX, ringY: y - 16.65 * size,
       inside: feet.every(foot => foot.y <= 63.6), takeUp: ease(span(.097, .155, t)),
       open: ease(span(.006, .054, t)) * (1 - ease(span(.119, doorShut, t))), shut: t >= doorShut};
   }
@@ -260,29 +267,67 @@
     box(35, 14, 30, 2, "#8f7056"); box(35, 16, 2, 48, "#8f7056"); box(63, 16, 2, 48, "#8f7056");
   }
 
+  // Back views use the doorway as a scale reference. The foot targets are in the
+  // room's coordinates, while the hips and shoulders shift over the supporting leg.
+  const jacket = new Path2D("M-.94 -21.7 Q-2.7 -21.6 -3.1 -20.6 Q-2.9 -18.5 -2.35 -16.8 L-2.16 -13.1 Q-.55 -12.56 2.24 -13.08 L2.32 -16.5 3.08 -20.48 Q2.55 -21.44 .91 -21.7Z");
+  const pack = new Path2D("M-1.74 -18.9 Q-1.75 -20.12 -.35 -20.23 L.64 -20.19 Q1.81 -20.12 1.83 -18.95 L1.99 -15.68 Q1.88 -14.91 .93 -14.79 L-1.12 -14.76 Q-1.9 -14.89 -1.92 -15.8Z");
+  const hairstyles = [
+    "M-1.27 -23.64 Q-1.67 -24.07 -1.31 -24.86 Q-1.5 -25.62 -.58 -25.65 Q.06 -26.31 .79 -25.80 Q1.51 -25.76 1.47 -24.94 L1.19 -24.49 1.06 -23.63 .47 -23.86 -.43 -23.54 -1.03 -23.31Z",
+    "M-1.23 -23.73 Q-1.64 -24.43 -1.15 -25.22 Q-.89 -25.9 -.18 -25.8 Q.60 -26.12 1.12 -25.51 Q1.53 -25.12 1.3 -24.33 L.86 -23.59Z",
+    "M-1.23 -23.79 Q-1.65 -24.95 -.84 -25.56 Q-.26 -26.15 .67 -25.83 Q1.43 -25.59 1.42 -24.7 Q1.33 -23.65 .55 -23.30 L-.54 -23.27Z",
+    "M-1.40 -23.99 Q-1.79 -24.33 -1.46 -24.83 Q-1.67 -25.36 -.98 -25.59 Q-.89 -26.07 -.30 -25.95 Q.28 -26.26 .65 -25.9 Q1.19 -26.04 1.38 -25.51 Q1.9 -25.1 1.44 -24.50 L.91 -23.66 -.83 -23.55Z"
+  ].map(d => new Path2D(d));
+
   function walker(h) {
-    const {k, x, y, size, stride, side} = h;
-    c.save(); c.translate(x, y); c.scale(size, size);
-    oval(0, .35, 2.8, .66, "rgba(92,64,42,.16)");
-    h.feet.forEach((foot, i) => {
-      const s = i ? 1 : -1, fx = (foot.x - x) / size, fy = (foot.y - y) / size - foot.lift;
-      stroke([[s * .85, -5.35], [mix(s * .85, fx, .52) + s * .23, -2.7 + fy * .46], [fx, fy - .38]], 1.55, i ? "#647184" : "#516073");
-      stroke([[fx, fy - .44], [fx + .48, fy - .22]], 1.45, "#564b48");
+    const {k,x,y,size,stride,side,sway} = h, person = travellers[k];
+    c.save(); c.translate(x,y); c.scale(size,size);
+    const shadow = c.createRadialGradient(0,0,0,0,0,1);
+    shadow.addColorStop(0,"rgba(77,59,46,.23)"); shadow.addColorStop(1,"rgba(77,59,46,0)");
+    c.save(); c.translate(.7,.02); c.scale(4.5,1.05); c.fillStyle=shadow;c.fillRect(-1,-1,2,2);c.restore();
+    // Taper from hip to ankle; draw the soles at the planted positions.
+    h.feet.forEach((foot,i) => {
+      const sign=i?1:-1, hip=sign*1.07+sway*.4;
+      const fx=(foot.x-x)/size, fy=(foot.y-y)/size-foot.lift;
+      const knee=mix(hip,fx,.46)+sign*.20-stride*.26, kneeY=-6.64+fy*.42;
+      shape([[hip-1.12,-13.6],[hip+1.12,-13.6],[knee+.83,kneeY],[fx+.61,fy-.73],
+        [fx-.55,fy-.73],[knee-.84,kneeY+.3]],person.pants);
+      stroke([[hip+sign*.77,-11.7],[knee+sign*.62,kneeY],[fx+sign*.39,fy-1.18]],.14,"rgba(226,223,202,.29)");
+      c.save(); c.translate(fx,fy);c.scale(sign,1);
+      shape([[-.58,-1.23],[.59,-1.25],[.72,-.72],[1.14,-.34],[1.09,-.03],[.1,.15],[-.65,-.04]],"#4c4640");
+      stroke([[-.56,-.02],[.13,.08],[1.05,-.10]],.18,"#c0ab8a"); c.restore();
     });
-    for (const s of [-1, 1]) {
-      const swing = s * stride;
-      stroke([[s * 1.55, -9.25], [s * 2.3 + swing * .5, -7.65], [s * 2.55 + swing * .77, -6.35 - swing * .34]], 1.1, SKIN[k]);
-      stroke([[s * 1.4, -9.55], [s * 2.2 + swing * .4, -8]], 1.67, FRIENDS[k]);
+    c.translate(sway,0);
+    for(const sign of [-1,1]){
+      const swing=sign*stride, shoulder=sign*2.56*person.shoulders;
+      const elbow=shoulder+sign*(.54+.19*swing), wrist=shoulder+sign*(.59+.24*swing);
+      const handY=-11.75-.69*swing;
+      stroke([[shoulder,-20.47],[elbow,-16.55-.42*swing],[wrist,handY-.61]],1.07,SKIN[k]);
+      stroke([[shoulder,-20.44],[elbow,-16.6-.42*swing],[wrist,handY-1.36]],1.42,person.shirt);
+      stroke([[wrist-.48,handY-1.46],[wrist+.48,handY-1.43]],.21,person.seam);
+      oval(wrist,handY-.2,.55,.88,SKIN[k]);
     }
-    box(-1.9, -10.2, 3.8, 5.42, FRIENDS[k], 1.3);
-    oval(0, -11.9, 1.79, 2.05, SKIN[k]); oval(-.12, -12.56, 1.88, 1.55, HAIR[k]);
-    if (k === 2) oval(-1.38, -13.27, 1, .95, HAIR[k]);
-    const bag = ["#354f76", "#9a5837", "#416f67", "#897141"][k];
-    stroke([[-.74, -9.76], [-.63, -8.73]], .58, bag); stroke([[.82, -9.77], [1.01, -8.68]], .58, bag);
-    box(-1.47, -9, 3.05, 3.26, bag, .72);
-    stroke([[-.96, -7.55], [.93, -7.55]], .24, "#e4d3b3");
-    oval(side * 1.65, -8.15, .41, .47, "#d8bd8b");
+    box(-.73,-23.32,1.46,2.52,SKIN[k],.26);
+    c.save();c.scale(person.shoulders,1);c.fillStyle=person.shirt;c.fill(jacket);c.restore();
+    stroke([[-2.12,-13.18],[-.5,-12.97],[2.12,-13.13]],.22,person.seam);
+    stroke([[-1.1,-21.54],[-.55,-21.13],[.54,-21.11],[1.08,-21.51]],.42,person.seam);
+    // Hair, nape and ear make the direction of their gaze legible from behind.
+    c.save();c.translate(-side*.16,0);
+    oval(0,-24.12,1.30,1.63,SKIN[k]);oval(side*1.19,-24.0,.29,.45,SKIN[k]);
+    c.fillStyle=HAIR[k];c.fill(hairstyles[k]);
+    if(k===2){
+      oval(-.34,-23.63,.69,.65,HAIR[k]);
+      shape([[-.8,-23.6],[.14,-23.64],[.30,-22.34],[-.19,-21.06],[-.83,-20.73],[-.68,-22.12]],HAIR[k]);
+    }
+    if(k===3)stroke([[side*1.36,-24.29],[side*.87,-24.35]],.18,"#493c32");
     c.restore();
+    // Shoulder straps and waist belt are visible outside the daypack.
+    for(const sign of [-1,1])stroke([[sign*1.42,-21.23],[sign*2.02,-20.18],[sign*1.86,-17.1]],.46,person.bag);
+    stroke([[-2.21,-15.08],[0,-14.92],[2.19,-15.08]],.36,person.bag);
+    c.fillStyle=person.bag;c.fill(pack);
+    box(-1.43,-17.58,2.97,2.03,person.pocket,.48);
+    stroke([[-1.26,-17.2],[-.31,-17.31],[1.41,-17.25]],.17,"#d4c8ad");
+    stroke([[.87,-19.75],[1.45,-19.41],[1.57,-18.54]],.20,"rgba(244,232,202,.48)");
+    oval(side*1.84,-16.65,.32,.4,"#d7b87d");c.restore();
   }
 
   function residentCord(h, topRowY) {

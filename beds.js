@@ -1,9 +1,6 @@
 // Before the calendar board: four friends, each at home killing time on the phone, each their own way.
-// The section stays pinned while scrolling through it (style.css .beds), and scrolling builds it:
-//   1. the four rooms are cut into the paper one after another;
-//   2. in each room the phone's screen lights up and scrolls on and on;
-//   3. each cord slips behind the entire opaque room;
-//   4. the same cord lifts off the glass and drops back out of the room.
+// The rooms are already on the page as they enter the viewport. Each cord slips behind its
+// room, lifts off the phone glass and drops out again as the visitor scrolls.
 // threads.js draws the connecting lengths on the page. wilderBedCords() supplies
 // their endpoints from the same layout and scroll progress used to draw the rooms.
 // Each room is drawn in its own 100 x 80 units, in the film's paper-cut style: flat shapes, no outlines.
@@ -181,19 +178,18 @@
   ];
 
   // The entire room is an opaque print; the first visible cord inside it leaves the glass.
-  function room(f, k, t, on, drawing, handoff) {
+  function room(f, k, t, drawing, handoff) {
     c.drawImage(backdrop(k, 100 * drawing.u * dpr), 0, 0, 100, 80);
     // Each friend killing time their own way, every one of them on the phone.
     SCENES[k](f, t);
-    handset(f, k, t, on, handoff);
+    handset(f, k, t, handoff);
     // The outgoing length sits in front, with its first bend lifting off the glass.
     strokeCord(drawing.departure, handoff.emerging, f.cord, drawing.u);
   }
 
-  // Every visible screen has its own moving feed, even when scrolling stops. The room's
-  // reveal controls the light; scrolling only controls the length of the physical cord.
+  // Every visible screen has its own moving feed, even when scrolling stops.
   const GLASS_ORIGIN = 1.65; // inside the upper half of the glass, below the bezel
-  function handset(f, k, t, light, handoff) {
+  function handset(f, k, t, handoff) {
     const [x, y, angle] = PHONES[k];
     const beat = t * (.66 + k * .055) + k * .31;
     const phase = beat - Math.floor(beat);
@@ -206,15 +202,14 @@
     // Warm light on the hand and face makes a six-pixel screen readable in the two-row picture.
     const radius = 8.5 + 2.5 * touch + 2 * seam;
     const glow = c.createRadialGradient(0, -.5, .5, 0, -.5, radius);
-    glow.addColorStop(0, hex("#fff5d8", light * (.72 + .15 * touch)));
-    glow.addColorStop(.46, hex(f.cord, light * (.19 + .18 * seam)));
+    glow.addColorStop(0, hex("#fff5d8", .72 + .15 * touch));
+    glow.addColorStop(.46, hex(f.cord, .19 + .18 * seam));
     glow.addColorStop(1, hex(f.cord, 0));
     c.fillStyle = glow; c.fillRect(-radius, -radius - 1, radius * 2, radius * 2 + 1);
     box(-2.44, -4.10, 4.88, 8.20, "#30252b", .91);
     c.save();
     c.beginPath(); c.roundRect(-1.96, -3.50, 3.92, 6.85, .55); c.clip();
     box(-1.96, -3.50, 3.92, 6.85, "#524750");
-    c.globalAlpha = light;
     for (let j = 0; j < 3; j++) {
       const row = -3.44 + (j - swipe) * 4.15;
       const isPhoto = (Math.floor(beat) + j) % 2 === 0;
@@ -479,7 +474,6 @@
   function layout() {
     dpr = Math.min(devicePixelRatio || 1, 2);
     W = stage.clientWidth; H = stage.clientHeight;
-    cv.width = W * dpr; cv.height = H * dpr;
     const wide = W / H > 1.05;
     // Rooms in one row on a wide screen, two by two on a tall one, in the middle of the screen. No
     // words: the reader makes of the scene what they will.
@@ -506,8 +500,9 @@
   }
   function roomProgress(time, room, k) {
     const delay = k * .045;
+    // Measure the incoming cord's progress behind the print. It reaches the low phone by the
+    // bed later than the phone on the sofa, while both rooms are visible from the outset.
     const reveal = ease(span(-.67 + k * .065, -.22 + k * .065, time.entrance));
-    // Start the first loop when the print uncovers the actual phone, including the low one by the bed.
     const contact = ease(span(room.phone[1] - 1, room.phone[1] + 8, 80 * reveal));
     const drawn = ease(span(.045 + delay, .59 + delay, time.travel));
     return {
@@ -517,7 +512,7 @@
     };
   }
   function ensureLayout() {
-    if (stage.clientWidth !== W || stage.clientHeight !== H) layout();
+    if (stage.clientWidth !== W || stage.clientHeight !== H || dpr !== Math.min(devicePixelRatio || 1, 2)) layout();
   }
   window.wilderBedCords = () => {
     ensureLayout();
@@ -538,36 +533,39 @@
   };
   let visible = false, raf = 0;
   function schedule() {
-    if (visible && !raf) raf = requestAnimationFrame(frame);
+    if (!raf) raf = requestAnimationFrame(frame);
   }
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     if (visible) schedule();
-  }).observe(sec);
+  }).observe(stage);
+  new ResizeObserver(schedule).observe(stage);
   addEventListener("resize", schedule);
   still.addEventListener("change", schedule);
 
   function frame(now) {
     raf = 0;
-    if (!visible) return;
     ensureLayout();
+    if (!W || !H) return;
+    const pw = Math.round(W * dpr), ph = Math.round(H * dpr);
+    if (cv.width !== pw) cv.width = pw;
+    if (cv.height !== ph) cv.height = ph;
     const time = timeline();
     const t = still.matches ? 0 : now / 1000;
     c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
     rooms.forEach((rm, k) => {
-      const handoff = roomProgress(time, rm, k), a = handoff.reveal;
-      const on = ease(span(.25, .53, a));
-      if (a <= 0) return;
+      const handoff = roomProgress(time, rm, k);
       c.save();
       c.translate(rm.x, rm.y); c.scale(rm.u, rm.u);
-      // The room opens top-down, like a blind going up; the paper it is cut out of throws a soft
-      // shadow onto the night inside.
-      c.beginPath(); c.roundRect(0, 0, 100, Math.max(0.5, 80 * a), 2.4); c.save(); c.clip();
-      room(FRIENDS[k], k, t, on, rm, handoff);
+      c.beginPath(); c.roundRect(0, 0, 100, 80, 2.4); c.clip();
+      room(FRIENDS[k], k, t, rm, handoff);
       c.shadowColor = "rgba(110,76,40,.4)"; c.shadowBlur = 5 * rm.u * dpr; c.shadowOffsetY = 1.2 * rm.u * dpr;
-      c.lineWidth = 6; c.strokeStyle = "#f2e5cf"; c.beginPath(); c.roundRect(-3, -3, 106, 80 * a + 6, 4); c.stroke();
-      c.restore(); c.restore();
+      c.lineWidth = 6; c.strokeStyle = "#f2e5cf"; c.beginPath(); c.roundRect(-3, -3, 106, 86, 4); c.stroke();
+      c.restore();
     });
-    if (!still.matches) schedule();
+    if (visible && !still.matches) schedule();
   }
+  // A fast scroll or direct link can expose this stage before the intersection observer fires.
+  // Paint it once on load. The observer only starts and stops the live phone feeds.
+  frame(performance.now());
 })();

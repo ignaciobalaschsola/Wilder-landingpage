@@ -170,8 +170,8 @@
     draw(start, curves, visibleTip, colors[k], pen);
   }
 
-  function fromFilm(k, lane, entry, tools, progress, build) {
-    if (!entry || !entry.opacity || build <= .8) return;
+  function fromFilm(k, lane, entry, tools, tip) {
+    if (!entry || !entry.opacity) return;
     const y = lane.top + lane.height / 2, x = lane.right;
     if (entry.y <= y || y >= H) return;
     const besidePicker = tools && tools.width && tools.left > x;
@@ -183,12 +183,12 @@
     // beyond the viewport until the four doorways themselves scroll into view.
     const straight = Math.min(entry.y, Math.max(y + turn, besidePicker ? tools.bottom + 3 : y + turn, entry.y - H * .14));
     const span = entry.y - straight;
-    ctx.globalAlpha = entry.opacity * clamp((build - .8) / .2) * (.42 + .58 * clamp((progress - .98) / .02));
+    ctx.globalAlpha = entry.opacity;
     draw([x, y], [
       [x + radius * .55, y, edge, y + turn * .45, edge, y + turn],
       [edge, y + turn, edge, straight, edge, straight],
       [edge, straight + span * .48, entry.x, entry.y - span * .45, entry.x, entry.y],
-    ], entry.y + 2, colors[k], 2);
+    ], tip, colors[k], 2);
     ctx.globalAlpha = 1;
   }
 
@@ -221,7 +221,8 @@
     const textLeft = arrival ? Math.min(...Array.from(tagline.querySelectorAll(".intro-head span"), el => el.getBoundingClientRect().left)) : 0;
     const outgoing = rooms[0].onward > 0 && stage.top < H * 3 && stage.bottom > 0;
     const build = window.wilderBuild || 0;
-    const leaving = build > .8 && stage.top < H && stage.bottom > 0;
+    const turnAt = window.WilderFilm?.railTurnAt ?? 1;
+    const leaving = progress > turnAt && stage.top < H && stage.bottom > 0;
     if (!arrival && !outgoing && !leaving) return;
     const lanes = outgoing || leaving ? Array.from(film.querySelectorAll(".wp-cord-lane"), el => el.getBoundingClientRect()) : [];
     const entries = leaving ? window.wilderMissionCordEntry?.() : null;
@@ -236,7 +237,11 @@
       const lane = lanes[k];
       if (!lane?.width) return;
       if (outgoing) toFilm(k, room, rooms, lane, section, stage, build, pen);
-      if (entries) fromFilm(k, lane, entries[k], tools, progress, build);
+      if (entries) {
+        const exit = clamp((progress - turnAt) / (1 - turnAt));
+        const tip = exit === 1 ? entries[k].y + 2 : mix(lane.top + lane.height / 2, stage.bottom + 2, exit);
+        fromFilm(k, lane, entries[k], tools, tip);
+      }
     });
     ctx.restore();
     painted = true;

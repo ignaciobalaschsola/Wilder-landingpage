@@ -15,10 +15,12 @@
     c.strokeStyle=colour;c.lineWidth=width;c.stroke(path(d));
   }
   function sleeve(c,k){
-    // Long, asymmetric folds in a jacket sleeve converge at the wrist.
-    cut(c,'M125 25 Q144 28 170 42 L4000 1209 4000 2417 170 102 Q150 87 119 80 Z',k.coat);
-    cut(c,'M137 30 L167 41 640 185 412 133 182 72 Z',k.fold);
-    cut(c,'M153 81 L181 82 276 124 435 196 179 108 151 93 Z',k.fold);
+    // The forearm broadens to the elbow, then the upper sleeve bends towards
+    // the shoulder with parallel sides, even in a very wide camera framing.
+    cut(c,'M125 25 Q150 26 180 38 Q270 55 353 90 Q374 98 392 111 Q407 120 424 134 L3633 2295 3582 2375 377 225 Q349 206 329 194 Q234 146 169 105 Q141 88 119 80Z',k.coat);
+    cut(c,'M140 31 Q234 43 325 84 L379 110 Q302 87 223 73Z',k.fold);
+    cut(c,'M164 95 Q233 124 293 147 Q322 159 358 187 L389 221 Q360 205 330 189 Q241 148 164 95Z',k.fold);
+    score(c,'M350 112 Q375 126 391 149 M369 127 Q387 140 399 155',k.fold,2.1);
     cut(c,'M124 24 L147 32 132 86 111 76 Z',k.rim);
     cut(c,'M139 30 L147 32 132 86 125 83 Z',k.fold);
     score(c,'M142 34 L130 80',k.seam,.9);

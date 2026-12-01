@@ -61,7 +61,7 @@
   const railState=window.wilderFilmRail={progress:0,complete:false};
   function setRail(progress,complete){
     if(progress===railState.progress&&complete===railState.complete)return;
-    rail.style.setProperty('--cord-fill',(progress*100)+'%');
+    rail.style.setProperty('--cord-fill', Math.min(1, progress / shotBook.railTurnAt));
     railState.progress=progress;
     railState.complete=complete;
     window.dispatchEvent(new Event('wilder:railchange'));

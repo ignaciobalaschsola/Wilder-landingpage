@@ -25,24 +25,30 @@
     c.strokeStyle=color;c.setLineDash(dash);c.stroke();c.setLineDash([]);
   }
   function strip(c,index,record,firstShared,lastShared,progress,leave){
-    const pose=ease(0,.68,progress), common=ease(.65,.86,progress);
+    const delay=index*.035, pose=ease(delay,.61+delay,progress), common=ease(.65,.86,progress);
     const fold=(1-pose)*[1,.81,.64][index];
-    const y=[107,226,349][index], endY=[127,225,323][index];
-    const x=380+mix([-37,41,-20][index],0,pose);
-    const angle=mix([-.137,.084,-.06][index],-.028,pose);
+    const endY=[127,225,323][index], restAngle=-.028;
+    const initialAngle=[-.087,.018,-.054][index];
+    const settle=Math.sin(Math.PI*ease(.48+delay,.79+delay,progress));
+    const angle=mix(initialAngle,restAngle,pose)+(restAngle-initialAngle)*.10*settle;
     const tint=papers[index], range=record.windows[index];
     // Each column is a fold of the same sheet. Its label and availability
     // mark travel together, so unfolding never changes which day is marked.
     const xs=[0,stub], ys=[7*fold,0];
     for(let day=0;day<7;day++){
-      xs.push(xs.at(-1)+cell*(1-fold*(day%2===0?.27:.075)));
-      ys.push(day%2===0?-19*fold:0);
+      const crease=(1-ease(delay+day*.023,.48+delay+day*.027,progress))*[1,.81,.64][index];
+      xs.push(xs.at(-1)+cell*(1-crease*(day%2===0?.27:.075)));
+      ys.push(day%2===0?-19*crease:0);
     }
     xs.push(xs.at(-1)+margin);ys.push(ys.at(-1)+2*fold);
     const w=xs.at(-1);
     c.save();
-    c.translate(x,mix(y,endY,pose));c.rotate(angle);
-    c.translate(-w/2,-height/2);
+    // The brass pin stays in its hole. Work backwards from the flat sheet so
+    // the paper swings and unfolds around that one point on the calendar board.
+    const pinX=9-(stub+7*cell+margin)/2, pinY=10-height/2;
+    c.translate(380+pinX*Math.cos(restAngle)-pinY*Math.sin(restAngle),
+      endY+pinX*Math.sin(restAngle)+pinY*Math.cos(restAngle));
+    c.rotate(angle);c.translate(-9,-(ys[0]+10));
     // Outline the whole sheet once, including thumb notches at the edges.
     const outline=new Path2D();
     outline.moveTo(6,ys[0]);
@@ -58,7 +64,7 @@
     outline.lineTo(0,ys[0]+6);outline.closePath();
     const fade=1-ease(.03,1,leave);
     c.save();c.globalAlpha=fade;
-    c.shadowColor='rgba(67,46,25,.25)';c.shadowBlur=8;c.shadowOffsetX=1;c.shadowOffsetY=6;
+    c.shadowColor='rgba(67,46,25,.25)';c.shadowBlur=3+fold*5;c.shadowOffsetX=1;c.shadowOffsetY=2+fold*4;
     c.fillStyle='#D1BE9B';c.fill(outline);
     c.shadowColor='transparent';
     c.translate(0,-1.5);c.fillStyle=tint.face;c.fill(outline);c.clip(outline);

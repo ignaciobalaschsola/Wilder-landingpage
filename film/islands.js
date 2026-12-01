@@ -110,7 +110,7 @@
       [end+run*.65+4,-height-roof-8],[end+run*.65+4,-height-roof*.76-3]],'#806f60');
   }
 
-  function cutter(c) {
+  function cutter(c, breeze) {
     // Wheelhouse and rigging stand away from the hull as separate paper leaves.
     crease(c,[[-84,8],[-35,-4],[42,-2],[104,-14]],'#504b3b',3);
     cut(c,[[-104,-4],[-71,0],[-31,2],[31,2],[77,-5],[113,-20],[105,-5],[89,12],[65,23],[5,29],[-51,22],[-91,11]],'#aa4b58');
@@ -131,15 +131,15 @@
     crease(c,[[41,-62],[80,-40],[86,-42]],'#8b7657',2.2);
     crease(c,[[79,-40],[82,-4]],'#74654d',.9);
     crease(c,[[23,-64],[57,-67]],'#746343',1.7);
-    cut(c,[[42,-99],[63,-96],[56,-92],[61,-88],[42,-91]],'#d64d70');
-    cut(c,[[42,-99],[52,-97],[51,-92],[42,-92]],'#e77c8a');
+    const flutter=2.8*Math.sin(breeze);
+    cut(c,[[42,-99],[51,-98-flutter*.2],[63,-96+flutter],[56,-92+flutter*.7],[61,-88+flutter],[51,-91-flutter*.2],[42,-91]],'#d64d70');
+    cut(c,[[42,-99],[52,-98-flutter*.2],[51,-91-flutter*.2],[42,-92]],'#e77c8a');
     crease(c,[[-78,-1],[-78,-14],[-49,-13]],'#ece0c7',1.4);
     crease(c,[[67,-5],[67,-16],[106,-27],[105,-16]],'#e9dab6',1.4);
     for(const x of [80,93])crease(c,[[x,-10-(x-80)*.35],[x,-20-(x-80)*.35]],'#e9dab6',1.2);
     for(const x of [-75,-61,48]){
       disc(c,x,5,4.5,'#46574f');disc(c,x,5,2.1,'#bb7466');
     }
-    crease(c,[[-72,29],[-37,30],[12,35],[63,28]],'#bad7c0',1.65);
   }
 
   function harbour(c, w, h, t, pan) {
@@ -180,14 +180,21 @@
       crease(c,[[11,-23],[50,-25]],'#9e8761',2.4);
       crease(c,[[4,-10],[58,-13]],'#9e8761',1.6);
     });
-    const boatX=w*(w/h<.82?.58:.63)+drift*37*s;
-    const boatY=h*.81-1.9*s*Math.sin(t*5.1);
+    const swell=(t*.24+pan*.76)*tau;
+    const boatX=w*(w/h<.82?.58:.63)+drift*37*s+2.6*s*Math.sin(swell-.4);
+    const boatY=h*.81+2.4*s*Math.sin(swell+.3);
     const boatScale=s*1.40;
-    const lift=unfold(t,.205,.60);
-    cut(c,[[boatX-98*boatScale,boatY+9*boatScale],[boatX+68*boatScale,boatY+18*boatScale],
-      [boatX+93*boatScale,boatY+13*boatScale],[boatX+63*boatScale,boatY+27*boatScale],
-      [boatX-17*boatScale,boatY+34*boatScale],[boatX-85*boatScale,boatY+22*boatScale]],'#457e7266');
-    placed(c,boatX,boatY,boatScale,boatScale*(.02+.98*lift),()=>cutter(c));
+    const roll=.032*Math.sin(swell+.68)+.01*Math.sin(2*swell);
+    placed(c,boatX,boatY,boatScale,boatScale,()=>{
+      // The hull displaces the surface. Its reflection breaks where ripples cross it.
+      for(let i=0;i<7;i++){
+        const x=-76+i*11+3.4*Math.sin(swell+i), y=25+i*1.9;
+        const length=107-i*11;
+        cut(c,[[x,y],[x+length*.46,y-1.7],[x+length,y-2.7],[x+length*.81,y-.4],[x+8,y+1.5]],
+          i<3?'#3e756a8a':i%2?'#a783745c':'#608e7e8c');
+      }
+      c.rotate(roll);cutter(c,swell*2.35);
+    });
     // A nearby jetty frames the hull, separated from it by a sagging mooring line.
     const jettyX=w*.16+drift*w*.072, jettyY=h*.865;
     cut(c,[[-w*.15,h*1.02],[jettyX,jettyY],[jettyX+91*s,jettyY+6*s],[w*.13,h*1.03]],'#a78c6a');
@@ -210,9 +217,13 @@
     const bollardX=jettyX+51*s;
     ink(c,bollardX,jettyY-10*s,7*s,13*s,'#655b49');
     ink(c,bollardX-2*s,jettyY-11*s,11*s,3*s,'#a18f6d');
-    c.beginPath();c.moveTo(bollardX+4*s,jettyY-6*s);
-    c.quadraticCurveTo(mix(bollardX,boatX,.5),jettyY+8*s,boatX-94*boatScale,boatY-2*boatScale*lift);
-    c.strokeStyle='#7e765d';c.lineWidth=1.05*s;c.stroke();
+    // The line meets the stern rail after the hull has rolled; its slack responds to the swell.
+    const sternX=boatX+boatScale*(-78*Math.cos(roll)+13*Math.sin(roll));
+    const sternY=boatY+boatScale*(-78*Math.sin(roll)-13*Math.cos(roll));
+    const tieX=bollardX+4*s,tieY=jettyY-6*s;
+    c.beginPath();c.moveTo(tieX,tieY);
+    c.quadraticCurveTo(mix(tieX,sternX,.53),mix(tieY,sternY,.50)+(12+2*Math.cos(swell))*s,sternX,sternY);
+    c.strokeStyle='#746849';c.lineWidth=1.35*s;c.stroke();
     gull(c,w*.63+drift*21*s,h*.41,s*.80,-.14);
     gull(c,w*.67+drift*19*s,h*.396,s*.48,.13);
   }
@@ -228,19 +239,32 @@
     }
     cut(c,[...left,...right.reverse()],color);
   }
-  function hiker(c, color, gait) {
-    const pants='#4a5b50',boots='#483d39';
-    const step=Math.sin(gait)*2.2;
-    crease(c,[[0,-12],[-2,-6],[-5-step,0]],pants,2.9);
-    crease(c,[[1,-12],[4+step,-7],[6+step,-1]],pants,3);
-    crease(c,[[-5-step,0],[-2-step,.3]],boots,1.7);
-    crease(c,[[6+step,-.6],[8.5+step,-1.2]],boots,1.7);
+  function hiker(c, color, phase, stride, tx, ty) {
+    // During stance the boot travels back exactly as far as the hips travel uphill.
+    // The other foot clears the ground and swings ahead for its next step.
+    function foot(cycle) {
+      const swing=Math.max(0,cycle*2-1);
+      const along=stride*(cycle<.5?.25-cycle:-.25+.5*ease(0,1,swing));
+      return [along*tx,along*ty-2.9*Math.sin(Math.PI*swing)];
+    }
+    const far=foot(phase),near=foot((phase+.5)%1);
+    const hips=-11.8+.65*Math.cos(phase*tau*2);
+    for(const [side,boot,pants] of [[-.7,far,'#586658'],[.7,near,'#43554a']]){
+      const [x,y]=boot;
+      crease(c,[[side,hips],[side+2.6+x*.43,hips*.5+y*.3],[x,y-1]],pants,2.7);
+      crease(c,[[x-.7,y-.25],[x+2.3,y-.1]],'#493f37',1.8);
+    }
+    const poleTip=[far[0]+7,far[1]+ty*7];
+    const handX=8+far[0]*.37;
+    crease(c,[[handX,-19.8],[poleTip[0],poleTip[1]]],'#6d5949',1.05);
+    c.save();c.translate(0,hips+12);
     cut(c,[[-3,-24],[2,-25],[5,-18],[3,-12],[-2,-11],[-4,-15]],color);
     cut(c,[[-3,-24],[-6,-23],[-8,-15],[-5,-13],[-2,-14]],'#a78962');
-    crease(c,[[3,-22],[6,-17],[10,-19]],color,2.3);
-    crease(c,[[10,-21],[7,1]],'#6d5949',1.05);
+    crease(c,[[3,-22],[5,-16],[handX,-18.6]],color,2.3);
+    disc(c,handX,-18.6,1.2,'#b78061');
     disc(c,1,-27.5,3.5,'#b78061');
     cut(c,[[-2.6,-27.7],[-2,-30.5],[0,-31.7],[3.3,-30.7],[4.4,-28.7],[1.8,-28.5]],'#594d43');
+    c.restore();
   }
   function cairn(c, size) {
     placed(c,0,0,size,size,()=>{
@@ -336,32 +360,47 @@
       }
     }
     c.restore();crease(c,crest,'#e2dab68a',1.2*s);
-    const characterRise=.016+.984*unfold(t,.265,.612);
-    const advance=ease(.59,1,t);
+    const advance=ease(.07,.96,pan);
     const party=[
-      {segment:14,along:.28+advance*.42,size:.75,color:'#bf4f68'},
-      {segment:15,along:.31+advance*.45,size:.69,color:'#e5d5a7'},
-      {segment:18,along:.19+advance*.51,size:.59,color:'#526f64'}
+      {segment:14,start:.18,travel:.65,size:.75,color:'#bf4f68'},
+      {segment:15,start:.24,travel:.66,size:.69,color:'#e5d5a7'},
+      {segment:18,start:.17,travel:.65,size:.59,color:'#526f64'}
     ];
-    for(const {segment,along,size,color} of (count===2?[party[0],party[2]]:party)){
+    for(const {segment,start,travel,size,color} of (count===2?[party[0],party[2]]:party)){
       const a=road[segment],b=road[segment+1];
-      placed(c,mix(a[0],b[0],along),mix(a[1],b[1],along),s*size,s*size*characterRise,
-        ()=>hiker(c,color,advance*5.2+segment));
+      const dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy),unit=s*size;
+      const stride=11.4,along=start+advance*travel,phase=(advance*travel*len/(unit*stride)+segment*.23)%1;
+      placed(c,mix(a[0],b[0],along),mix(a[1],b[1],along),Math.sign(dx)*unit,unit,
+        ()=>hiker(c,color,phase,stride,Math.abs(dx)/len,dy/len));
     }
     const peak=at([.728,.408]);
-    placed(c,...peak,s,s*characterRise,()=>cairn(c,.64));
+    placed(c,...peak,s,s,()=>cairn(c,.64));
     gull(c,w*.60+drift*w*.024,h*.345,s*.6,-.13);
   }
 
-  function seatedFriend(c,jacket,hair,lean){
-    // Folded knees and the nearer arm sit in front of a backlit coat.
-    c.rotate(lean);
+  function seatedFriend(c,jacket,hair,lean,pose,gesture){
+    // Keep the seat planted as one friend points towards the low sun and another leans in.
+    c.rotate(lean+(pose===2?-.07:pose===1?-.038:.025)*gesture);
     cut(c,[[-5,-19],[1,-22],[7,-20],[9,-12],[8,-4],[3,-1],[-6,-2],[-8,-6]],jacket);
     cut(c,[[4,-20],[7,-18],[9,-9],[7,-4],[4,-3],[3,-7]],'#3d514b');
-    disc(c,.6,-24.6,4.5,'#987561');
+    const skin=['#b38b71','#886b57','#a67f66'][pose];
+    disc(c,.6,-24.6,4.5,skin);
     cut(c,[[-4,-24],[-4.6,-27],[-2,-30],[1.5,-30.1],[4,-28],[5.3,-25.3],[3.4,-23.7],[1.8,-25]],hair);
     cut(c,[[-7,-7],[-3,-6],[0,-1],[-2,1],[-10,1],[-16,-5],[-19,-5],[-17,-9],[-14,-10]],'#374944');
-    crease(c,[[-5,-15],[-8,-10],[-13,-10]],jacket,3.1);
+    if(pose===1){
+      const raise=ease(0,.55,gesture), point=ease(.45,1,gesture);
+      const elbow=[-7-raise-3*point,-10-8*raise-2*point];
+      const wrist=[-11+5*raise-14*point,-11-16*raise-4*point];
+      crease(c,[[-4,-17],elbow,wrist],jacket,3.5);
+      crease(c,[wrist,[wrist[0]-1.4-2*gesture,wrist[1]-.8-1.6*gesture]],skin,1.8);
+    }else if(pose===2){
+      crease(c,[[6,-17],[10,-10],[12,-2]],jacket,3.1);
+      crease(c,[[12,-2],[14,-1]],skin,1.7);
+      disc(c,4.9,-25.1,2.1,hair);
+    }else{
+      crease(c,[[-5,-15],[-8,-10],[-13,-10]],jacket,3.1);
+      crease(c,[[-4,-27],[-1,-28],[3,-27]],'#677264',2.1);
+    }
     cut(c,[[-18,-7],[-20,-6],[-22,0],[-26,1],[-25,3],[-19,2],[-16,-3]],'#344540');
   }
 
@@ -451,15 +490,15 @@
       const [px,py]=rockAt([x,y]), k=s*(.9+(i%4)*.7);
       crease(c,[[px-k,py],[px,py-k*1.1],[px+k*.7,py-k*.6]],'#81958190',.9*s);
     }
-    const figures=unfold(t,.23,.615);
     const group=rockAt([.807,.837]);
     const groupScale=Math.min(w*.00335,h*.00213)*nearZoom;
     const seats=[[-27,6,.80,'#7c7770','#535b50',.05],[-3,1,.93,'#955c66','#484c46',-.05],
       [19,-3,.86,'#677e70','#544c48',.07]];
-    const occupied=count===2?[seats[1],seats[2]]:seats;
-    for(const [x,y,k,jacket,hair,lean] of occupied){
-      placed(c,group[0]+x*groupScale,group[1]+y*groupScale,groupScale*k,groupScale*k*(.015+.985*figures),
-        ()=>seatedFriend(c,jacket,hair,lean));
+    const gesture=ease(.19,.62,pan)*(1-.66*ease(.73,1,pan));
+    for(let i=count===2?1:0;i<seats.length;i++){
+      const [x,y,k,jacket,hair,lean]=seats[i];
+      placed(c,group[0]+x*groupScale,group[1]+y*groupScale,groupScale*k,groupScale*k,
+        ()=>seatedFriend(c,jacket,hair,lean,i,gesture));
     }
     gull(c,w*.779+drift*15*s,h*.452,s*.59,-.2);
     gull(c,w*.813+drift*14*s,h*.438,s*.41,.13);

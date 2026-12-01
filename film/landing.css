@@ -65,8 +65,8 @@ body{margin:0}
 #wilder-press .wp-chapters{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
 #wilder-press .wp-chapters button{position:relative;background:none;border:0;text-align:left;padding:16px 1px 2px;min-height:40px;color:#503b34;font:510 clamp(12px,1.1vw,16px)/1.2 WilderOutfit,sans-serif}
 #wilder-press .wp-cord-rail{position:absolute;inset:1px 0 auto;display:grid;gap:1px;pointer-events:none}
-#wilder-press .wp-cord-lane{position:relative;display:block;height:2px;background:color-mix(in srgb,var(--cord-color) 42%,transparent)}
-#wilder-press .wp-cord-lane::after{content:"";position:absolute;inset:0;background:var(--cord-color);mask-image:linear-gradient(to right,#000 var(--cord-fill,0%),transparent calc(var(--cord-fill,0%) + 2%))}
+#wilder-press .wp-cord-lane{position:relative;display:block;height:2px}
+#wilder-press .wp-cord-lane::after{content:"";position:absolute;inset:0;background:var(--cord-color);border-radius:1px;transform-origin:left center;transform:scaleX(var(--cord-fill,0))}
 #wilder-press .wp-chapters button[aria-current]{font-weight:680;color:var(--ink)}
 #wilder-press .wp-chapters button:disabled{opacity:.45;cursor:default}
 #wilder-press .wp-scene-tools{display:flex;align-items:center;gap:1px;border:1px solid #ad977c;border-radius:30px;background:#f9efddd9}
