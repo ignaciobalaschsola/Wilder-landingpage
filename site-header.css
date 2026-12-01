@@ -1,3 +1,5 @@
+/* Wilder's typeface for the menu on every page (Home loads no other copy of it). */
+@font-face { font-family: WilderOutfit; src: url("film/outfit.ttf") format("truetype"); font-weight: 100 900; font-display: swap; }
 /* Pages start flush with the window edge (the browser adds an 8px margin by default). */
 body { margin: 0; }
 /* The one header every page shares: the Wilder mark on the left, three page links on the right.
