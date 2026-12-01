@@ -131,12 +131,13 @@
     } else {
       curves.push([stem, fan + H * .13, ex, ey - H * .15, ex, ey]);
     }
-    const lead = H * .70 + bedProgress * H * .65 - k * 2;
+    const readingLine = H * .70 + bedProgress * H * .65 - k * 2;
+    const lead = mix(readingLine, Math.max(readingLine, ey + pen), room.reveal);
     const tip = mix(turned, Math.max(turned + H * .22, lead), (unspool - .45) / .55);
     draw([right, turned], curves, tip, colors[k], pen);
   }
 
-  function toFilm(k, room, all, lane, section, stage, build, progress, pen) {
+  function toFilm(k, room, all, lane, section, stage, build, pen) {
     if (!room.onward) return;
     const start = room.exit, [sx, sy] = start;
     // The friends have to clear the bottom row before their paths can gather around the calendar.
@@ -165,31 +166,29 @@
     // While the room is pinned, its outgoing tip stays on this screen. The next section is still
     // far below it in document space; measuring that section must not pull the tip offscreen.
     const visibleTip = stage.top > H ? mix(sy, Math.max(sy, H * .86), room.onward) : tip;
-    // The last length feeds into the bar as Availability plays.
-    const takeUp = smooth(progress / .13);
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(0, mix(-pen * 2, railY + pen * 2, takeUp), W, H + pen * 4);
-    ctx.clip();
+    // The supply stays connected to the left side while progress moves across the rail.
     draw(start, curves, visibleTip, colors[k], pen);
-    ctx.restore();
   }
 
-  function fromFilm(k, lane, entry, stage, tools) {
-    if (!entry || !entry.opacity || stage.top >= 0) return;
+  function fromFilm(k, lane, entry, tools, progress, build) {
+    if (!entry || !entry.opacity || build <= .8) return;
     const y = lane.top + lane.height / 2, x = lane.right;
-    const besidePicker = tools && tools.left > x;
-    const outside = besidePicker ? tools.left - 4 : W - 2;
-    const edge = Math.min(outside, x + Math.min(W * .028, 26) - k * 2.4);
-    const depth = entry.y - y;
-    if (depth <= 0) return;
-    const turnY = Math.min(entry.y - 2, Math.max(y + depth * .32, besidePicker ? tools.bottom + 3 : y));
-    const curves = [
-      [edge, y, edge, mix(y, turnY, .5), edge, turnY],
-      [edge, mix(turnY, entry.y, .58), entry.x, mix(turnY, entry.y, .72), entry.x, entry.y],
-    ];
-    ctx.globalAlpha = entry.opacity;
-    draw([x, y], curves, mix(y, entry.y, entry.arrival), colors[k], 2);
+    if (entry.y <= y || y >= H) return;
+    const besidePicker = tools && tools.width && tools.left > x;
+    const gutter = Math.min(28, (besidePicker ? tools.left : W) - x - 2);
+    const radius = Math.max(2, gutter * (1 - .21 * k));
+    const edge = x + radius;
+    const turn = Math.min(radius, (entry.y - y) * .28);
+    // Keep the outside bend in the gutter beside the controls. The rest falls
+    // beyond the viewport until the four doorways themselves scroll into view.
+    const straight = Math.min(entry.y, Math.max(y + turn, besidePicker ? tools.bottom + 3 : y + turn, entry.y - H * .14));
+    const span = entry.y - straight;
+    ctx.globalAlpha = entry.opacity * clamp((build - .8) / .2) * (.42 + .58 * clamp((progress - .98) / .02));
+    draw([x, y], [
+      [x + radius * .55, y, edge, y + turn * .45, edge, y + turn],
+      [edge, y + turn, edge, straight, edge, straight],
+      [edge, straight + span * .48, entry.x, entry.y - span * .45, entry.x, entry.y],
+    ], entry.y + 2, colors[k], 2);
     ctx.globalAlpha = 1;
   }
 
@@ -220,14 +219,15 @@
     const rooms = bed.rooms;
     const arrival = Math.max(...rooms.map(r => r.entry[1])) > -pen;
     const textLeft = arrival ? Math.min(...Array.from(tagline.querySelectorAll(".intro-head span"), el => el.getBoundingClientRect().left)) : 0;
-    const outgoing = rooms[0].onward > 0 && stage.top < H * 3 && stage.bottom > 0 && progress < .13;
-    const leaving = rail?.complete && stage.top < 0 && stage.bottom > 0;
+    const outgoing = rooms[0].onward > 0 && stage.top < H * 3 && stage.bottom > 0;
+    const build = window.wilderBuild || 0;
+    const leaving = build > .8 && stage.top < H && stage.bottom > 0;
     if (!arrival && !outgoing && !leaving) return;
     const lanes = outgoing || leaving ? Array.from(film.querySelectorAll(".wp-cord-lane"), el => el.getBoundingClientRect()) : [];
     const entries = leaving ? window.wilderMissionCordEntry?.() : null;
     const tools = leaving ? film.querySelector(".wp-scene-tools")?.getBoundingClientRect() : null;
     ctx.save();
-    // The scene canvas draws the cords behind the frames, pillows and hands. Stop exactly at its edges.
+    // The whole room blocks the incoming run. Its canvas owns the cord leaving the handset.
     ctx.beginPath(); ctx.rect(0, 0, W, H);
     for (const {rect: r} of rooms) ctx.rect(r.left, r.top, r.right - r.left, r.bottom - r.top);
     ctx.clip("evenodd");
@@ -235,8 +235,8 @@
       if (arrival) fromMark(k, room, rooms, b, tag, textLeft, unspool, bed.progress, pen);
       const lane = lanes[k];
       if (!lane?.width) return;
-      if (outgoing) toFilm(k, room, rooms, lane, section, stage, window.wilderBuild || 0, progress, pen);
-      if (entries) fromFilm(k, lane, entries[k], stage, tools);
+      if (outgoing) toFilm(k, room, rooms, lane, section, stage, build, pen);
+      if (entries) fromFilm(k, lane, entries[k], tools, progress, build);
     });
     ctx.restore();
     painted = true;

@@ -186,10 +186,13 @@
       c.restore();
     });
   }
-  function openLid(c,angle,inside){
-    // Both hinge pins sit on z=0, h=0. Opening rotates the original rigid lid around that line.
+  function lidPoint(x,z,h,angle){
     const cos=Math.cos(angle),sin=Math.sin(angle);
-    const lid=(x,z,h=0)=>project(x,z*cos-h*sin,z*sin+h*cos);
+    return project(x,z*cos-h*sin,z*sin+h*cos);
+  }
+  function openLid(c,angle,inside){
+    // Both hinge pins sit on z=0, h=0. The left hand follows this same projection.
+    const lid=(x,z,h=0)=>lidPoint(x,z,h,angle);
     sidePanel(c,lid);
     if(inside){
       face(c,(x,z)=>lid(x,z),()=>{
@@ -238,44 +241,39 @@
     }
   }
 
-  // The ticket's dimensions never change. The same right-hand edge stays pinched until release,
-  // then the paper pitches from an upright display angle onto the floor of the case.
-  function pack(c,t,itinerary,date,handPass){
-    const names=itinerary.names;
-    const enter=ease(.19,.42,t);
-    const heldX=mix(1400,498,enter),heldZ=105,heldH=143;
-    if(handPass){
-      if(t<.19||t>.76)return;
-      const leave=ease(.55,.76,t);
-      const [x,y]=project(heldX+930*leave,heldZ,heldH+24*leave);
-      window.paintWilderHand(c,'ticket',x,y,1.10,1-leave);
-      return;
-    }
-    const size=1.48;
-    names.forEach((name,i)=>{
-      const order=names.length===1?.5:i/(names.length-1);
-      const release=.46+order*.075;
-      const drop=clamp((t-release)/.17), settled=clamp((t-release-.17)/.09);
-      const contact=ease(0,1,drop),fan=order-.5;
-      const h=mix(heldH,-46+i*.85,drop*drop)+6*Math.sin(settled*Math.PI)*(1-settled);
-      const px=mix(heldX,518+fan*40,contact)+4*(1-settled)*contact;
-      const pz=mix(heldZ,103+fan*65,contact);
-      const pitch=(.83+fan*.26)*(1-contact)+.15*Math.sin(2*Math.PI*drop)*(1-drop);
-      const yaw=mix(-fan*.51,fan*.105-.035,contact);
+  function clasp(side,release){
+    const x=side<0?72:629, angle=side*release*1.78;
+    return project(x+18*Math.sin(angle),D,-21+18*Math.cos(angle));
+  }
+  function moveHand(a,b,t,arc=0){
+    return [mix(a[0],b[0],t),mix(a[1],b[1],t)-arc*Math.sin(Math.PI*t)];
+  }
+  function grip(c,point,facing,angle,flex,layer){
+    c.save();c.translate(...point);c.rotate(angle);c.scale(facing,1);
+    window.paintWilderHand(c,'ticket',0,0,.91,flex,layer);
+    c.restore();
+  }
+
+  // The pinch travels with the right edge of every ticket until the stack is on the lining.
+  // Lowering the wrist pitches the paper onto the tray. Its printed dimensions are fixed.
+  function packedStack(c,itinerary,date,stack){
+    const {x,z,height,lower}=stack;
+    itinerary.names.forEach((name,i)=>{
+      const fan=itinerary.names.length===1?0:i/(itinerary.names.length-1)-.5;
+      const pitch=(.91+fan*.13)*(1-lower);
+      const yaw=-fan*mix(.49,.37,lower)-.025;
       const cos=Math.cos(yaw),sin=Math.sin(yaw);
       function cardPoint(u,v,shadow=false){
-        const dx=(u-121)*size,dy=(v-43)*size;
+        const dx=(u-122)*1.48,dy=(v-43)*1.48;
         const dz=dy*Math.cos(pitch);
-        const lift=h-dy*Math.sin(pitch);
-        const offset=shadow?Math.max(0,lift+49):0;
-        return project(px+dx*cos-dz*sin+offset*.13,pz+dx*sin+dz*cos+offset*.10,shadow?-49:lift);
+        const h=height-dy*Math.sin(pitch)+i*.83*lower;
+        const offset=shadow?Math.max(0,h+49):0;
+        return project(x+dx*cos-dz*sin+offset*.13,z+dx*sin+dz*cos+offset*.1,shadow?-49:h);
       }
       c.save();clipToRim(c);
       face(c,(u,v)=>cardPoint(u,v,true),()=>{
-        const spread=4*(1-contact);
-        c.globalAlpha=.035+.09*contact;
-        rect(c,-127-spread,-spread,254+2*spread,85+2*spread,spread,'#403a2e');
-        rect(c,-127,0,254,85,1,'#403a2e');
+        c.globalAlpha=.05+.13*lower;
+        rect(c,-128,-1,257,88,1.3,'#493f35');
       });
       c.restore();
       face(c,(u,v)=>cardPoint(u,v),()=>{
@@ -302,18 +300,62 @@
     c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,w,h);
     c.setTransform(scale*dpr,0,0,scale*dpr,x*dpr,y*dpr);
     c.lineCap='round';c.lineJoin='round';
-    const release=ease(.015,.095,t)*(1-ease(.94,.997,t));
-    const open=ease(.095,.33,t)*(1-ease(.755,.94,t));
+    const release=ease(.222,.27,t)*(1-ease(.925,.978,t));
+    const open=ease(.303,.438,t)*(1-ease(.735,.898,t));
     const angle=open*Math.PI*.565;
     const inside=angle>Math.atan2(.62+.26*.063,.88+.026*.063);
+    // Keep both sleeves attached to their own edge, including while the camera pans to this table.
+    const offLeft=-x/scale-140, offRight=(width-x)/scale+60;
+    const leftClasp=clasp(-1,release), rightClasp=clasp(1,release);
+    const lidGrip=lidPoint(35,D-5,16,angle);
+    const holdingLid=ease(.27,.303,t)*(1-ease(.898,.925,t));
+    const approach=ease(.125,.22,t);
+    const left=moveHand([offLeft,leftClasp[1]+50],moveHand(leftClasp,lidGrip,holdingLid,7),approach,26);
+    const leftFlex=.88*approach-.29*Math.sin(holdingLid*Math.PI);
+    const leftAngle=-.12-.48*open-.08*holdingLid;
+
+    const lower=ease(.507,.673,t);
+    const incoming=ease(.351,.478,t);
+    const stack={
+      x:mix(offRight+410,489,incoming)+42*lower,
+      z:mix(86,110,lower),
+      height:mix(157,-48,lower)+9*Math.sin(lower*Math.PI),
+      lower
+    };
+    const contact=project(stack.x,stack.z,stack.height);
+    const brace=project(666,D,-16);
+    let right, rightAngle, rightFlex;
+    if(t<.351){
+      // The payment handset leaves first. Both packing hands reach for their clasps
+      // from outside the frame before the fastening turns.
+      const reach=ease(.158,.222,t), fetch=ease(.27,.35,t);
+      const atClasp=moveHand([offRight,rightClasp[1]+32],rightClasp,reach,14);
+      right=moveHand(atClasp,[offRight+430,rightClasp[1]-38],fetch,36);
+      rightAngle=mix(mix(.17,.055,reach),-.15,fetch);
+      rightFlex=(.12+.88*reach)*(1-fetch*.90);
+    }else{
+      const clear=ease(.695,.784,t);
+      const secure=ease(.817,.926,t);
+      const target=moveHand(brace,rightClasp,secure,6);
+      right=moveHand(contact,target,clear,43);
+      rightAngle=mix(-.11+.17*lower,.04,clear);
+      rightFlex=1-ease(.677,.724,t)+.94*ease(.765,.814,t);
+    }
+    const packVisible=itinerary&&t>=.351&&open>0;
+    const holdingPapers=packVisible&&t<.70;
+    const fingersBehindLid=holdingLid>.92;
     groundedShadow(c);
-    // Above the edge-on angle the lid is behind the falling papers. Below it the shell covers them.
+    // Forefingers tuck behind the edge they are holding, with thumbs resting on its face.
+    // Once a hand is on a clasp or moving over the front rim, the whole wrist is in front.
+    if(fingersBehindLid)grip(c,left,-1,leftAngle,leftFlex,'back');
     if(inside)openLid(c,angle,true);
     if(open>0)tray(c,angle);
-    if(open>0&&itinerary&&t>=.19)pack(c,t,itinerary,date,false);
+    if(holdingPapers)grip(c,right,1,rightAngle,rightFlex,'back');
+    if(packVisible)packedStack(c,itinerary,date,stack);
     if(!inside)openLid(c,angle,false);
     bodyFront(c,release);
-    if(inside&&itinerary)pack(c,t,itinerary,date,true);
+    if(t>.125)grip(c,left,-1,leftAngle,leftFlex,fingersBehindLid?'front':'both');
+    if(t>.158)grip(c,right,1,rightAngle,rightFlex,holdingPapers?'front':'both');
     previousFrames.set(canvas,frame);
   }
   window.drawWilderValise=drawWilderValise;

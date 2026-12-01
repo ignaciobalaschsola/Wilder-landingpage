@@ -61,7 +61,7 @@
   const railState=window.wilderFilmRail={progress:0,complete:false};
   function setRail(progress,complete){
     if(progress===railState.progress&&complete===railState.complete)return;
-    rail.style.setProperty('--cord-progress',progress);
+    rail.style.setProperty('--cord-fill',(progress*100)+'%');
     railState.progress=progress;
     railState.complete=complete;
     window.dispatchEvent(new Event('wilder:railchange'));
@@ -133,7 +133,8 @@
   function cueFor(id,t){
     if(id==='idea')return t<.40?0:t<.72?1:2;
     if(id==='invitation')return t<.30?0:t<.76?1:2;
-    if(id==='bureau'||id==='offers')return t<.47?0:t<.85?1:2;
+    if(id==='bureau')return t<.47?0:t<.85?1:2;
+    if(id==='offers')return t<.47?0:t<.79?1:2;
     if(id==='shares')return t<.80?0:1;
     if(id==='midnight')return t>.76?1:0;
     return 0;
@@ -171,7 +172,7 @@
         body=beat===2?'The group picks '+c.offer+' for '+c.price+' each.':'Two trips to Lofoten. Everyone gets a vote.';
       }
     }else if(s.id==='shares'){
-      if(beat===1)body='Nothing is charged until the last share lands. All '+c.count+' are in, so the trip is booked.';
+      if(beat===1)body='All '+c.count+' shares are authorised. The payments go through and the trip is booked.';
     }else if(s.id==='tickets'){
       heading=c.week==='midweek'?'See you <em>Wednesday.</em>':'See you <em>Friday.</em>';
     }else if(s.id==='midnight'&&beat){
@@ -185,7 +186,7 @@
     const n=({idea:[1,2,2],invitation:[3,4,5],'group-chat':[6],bureau:[7,8,8],offers:[8,9,9],shares:[10,11],tickets:[12]}[s.id]||[])[beat]
       ??({idea:2,invitation:5,bureau:8,offers:9,shares:11}[s.id]);
     place=n?STEPS[n-1]:'The trip';   // what happens, without counting steps
-    const screen=c.shared&&n&&!(s.id==='invitation'&&c.decision==='pass')?window.wilderPhone(n,c):'';
+    const screen=c.shared&&n&&s.id!=='shares'&&!(s.id==='invitation'&&c.decision==='pass')?window.wilderPhone(n,c):'';
     phone.hidden=!screen;if(screen){phone.querySelector('.wp-phone-screen').innerHTML=screen;phone.dataset.step=n;}
     // After the trip is bought there is no step line and no phone. Up to "Hello, Lofoten" the pictures
     // speak (title only); the scenes after it each name one thing Wilder does for the group (from the
@@ -241,14 +242,23 @@
       if(finalStill)filmT=1;
       else if(s.id==='idea')filmT=[0,.49,.85][beat];
       else if(s.id==='invitation')filmT=[.22,.65,.87][beat];
-      else if(s.id==='bureau'||s.id==='offers')filmT=[.23,.67,.91][beat];
+      else if(s.id==='bureau')filmT=[.23,.67,.91][beat];
+      else if(s.id==='offers')filmT=[.23,.70,.80][beat];
       else if(s.id==='shares')filmT=beat?.95:.46;
+      else if(s.id==='tickets')filmT=.74;
       else filmT=midpoint(s);
     }
     currentT=t;
     const uiKey=[s.id,revision,playing,cueFor(s.id,t)].join('/');
     if(uiKey!==lastKey){updateUI(s,t);lastKey=uiKey;}
-    stage.style.setProperty('--shot-ink',still?1:Math.min(.80+.2*smooth(0,.11,t),1-.2*smooth(.92,1,t)));
+    let ink=Math.min(.80+.2*smooth(0,.11,t),1-.2*smooth(.92,1,t));
+    if(s.id==='shares')ink*=1-smooth(.90,1,t);
+    if(s.id==='tickets')ink*=smooth(.015,.16,t);
+    stage.style.setProperty('--shot-ink',still?1:ink);
+    if(s.id==='shares'||s.id==='tickets'){
+      const shade=s.id==='tickets'?1:smooth(.10,.42,filmT);
+      stage.style.setProperty('--desk-caption-shade',shade);
+    }
     const range=chapterRanges[s.group];
     const atEnd=s===route.at(-1)&&(1-position)*distance<=1;
     const withinChapter=atEnd?1:clamp((position*total-range.start)/(range.end-range.start));
@@ -307,7 +317,7 @@
   function jump(id,t){human();go(id,t);}
   all('[data-week]').forEach(b=>b.onclick=()=>change(()=>{state.week=b.dataset.week;state.decision='interested';},'dates',.83));
   all('[data-friend]').forEach(b=>b.onclick=()=>change(()=>{const n=b.dataset.friend;state.names=state.names.includes(n)?state.names.filter(v=>v!==n):['Ana','Lea'].filter(v=>v===n||state.names.includes(v));},'address',.77));
-  all('[data-vote]').forEach(b=>b.onclick=()=>change(()=>{state.selection=b.dataset.vote;},'offers',.94));
+  all('[data-vote]').forEach(b=>b.onclick=()=>change(()=>{state.selection=b.dataset.vote;},'offers',.80));
   one('.wp-pass').onclick=()=>change(()=>{state.decision='pass';},'invitation',.985,reduced.matches?'instant':'smooth');
   one('.wp-interested').onclick=()=>{
     if(state.decision==='pass')change(()=>{state.decision='interested';},'invitation',.65);

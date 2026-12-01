@@ -584,9 +584,12 @@
     rect(c,0,edge+4*u,w,h-edge,'#bc9874');
     line(c,[[0,edge-4*u],[w,edge-4*u]],'#e0bc94',2*u);
   }
-  function flat(c,w,h,t,drift) {
+  function flat(c,w,h,t,pan) {
     const p=w/h<.92,u=Math.min(w/(p?450:1150),h/(p?760:730));
-    flatWall(c,w,h);
+    // This is one long room. Track past the window to the packing end of the oak table.
+    // The distant wall travels less than the tabletop in the foreground.
+    c.save();c.translate(-pan*.42,0);
+    flatWall(c,w*1.56,h);
     // In portrait the top of the set is bare plaster, including on shorter phones
     // where the title and two lines of choices take up more of the frame.
     const wallTop=Math.max(h*.31,Math.min(h*.445,254));
@@ -596,14 +599,19 @@
     // A small cluster of framed people and personal travel prints recurs in the calendar close-up.
     familyPrint(c,w*(p?.19:.482),p?wallTop+70*u:h*.31,u*(p?.63:1.08),-.035);
     familyPrint(c,w*(p?.35:.58),p?wallTop+82*u:h*.27,u*(p?.46:.72),.045);
+    atlas(c,w*1.28,h*(p?.46:.34),u*(p?.57:.84),0);
+    c.restore();
     shape(c,[[0,h*.708],[w,h*.708],[w,h],[0,h]],'#bc9f80');
     rect(c,0,h*.701,w,5*u,'#d2b593');
+    c.save();c.translate(-pan*.59,0);
     const sw=Math.min(w*(p?.87:.49),h*(p?.8:.96)),sh=Math.min(h*(p?.19:.22),sw*.39);
     houseLamp(c,w*(p?.064:.042),h*.686,u*(p?.83:1.06));
     const sofaBase=p?h*.639+Math.max(0,wallTop-h*.31)*.47:h*.737;
     sofa(c,w*(p?-.045:.09),sofaBase-sh,sw,sh);
     plant(c,w*(p?.954:.92),h*.70,u*(p?.67:.94));
-    diningTable(c,w,h,u);
+    c.restore();
+    c.save();c.translate(-pan,0);
+    diningTable(c,w*2.35,h,u);
     const stainX=w*(p?.088:.136),stainY=h*(p?.82:.80);
     ellipse(c,stainX,stainY,33*u,8*u,'#8e765259',-.06);
     ellipse(c,stainX,stainY-2*u,33*u,8*u,'#edddba',-.06);
@@ -617,6 +625,9 @@
         shape(c,[[bx-4*s,by-7*s],[bx-5*s,by-12*s],[bx-8*s,by-14*s],[bx-6*s,by-15*s],[bx-1*s,by-8*s]],'#778868');
       }
     });
+    pencil(c,w*1.41,h*.88,u*.77,-.18);
+    photo(c,w*2.08,h*.879,u*(p?.53:.79),.12,1);
+    c.restore();
   }
   function agencyFascia(c,cx,cy,width,height,u) {
     const left=cx-width/2,top=cy-height/2;
@@ -759,7 +770,7 @@
       line(c,[[x-1,y+bh-4],[x+bw+1,y+bh-4]],'#e4c49b',1.2);
     });
   }
-  function drawWilderRoom(canvas,{place='office',t=0,drift=0,light=.5,phase=0,wall}={}) {
+  function drawWilderRoom(canvas,{place='office',t=0,drift=0,light=.5,phase=0,wall,pan=0}={}) {
     const w=canvas.clientWidth,h=canvas.clientHeight;
     if(!w||!h)return;
     const dpr=Math.min(window.devicePixelRatio||1,2,Math.sqrt(2400000/(w*h)));
@@ -772,7 +783,7 @@
     c.lineCap='round';c.lineJoin='round';
     if(place==='sky')landscape(c,w,h,drift,false,Math.max(0,Math.min(3,Math.round(phase)||0)));
     else if(place==='home')home(c,w,h,t,drift,light);
-    else if(place==='flat')flat(c,w,h,t,drift);
+    else if(place==='flat')flat(c,w,h,t,pan);
     else if(place==='calendar-wall')calendarWall(c,w,h,wall,t);
     else if(place==='agency')agency(c,w,h,t,drift);
     else office(c,w,h,t,drift,light);

@@ -29,18 +29,14 @@
   const HAIR = ["#3a2a22", "#1d1513", "#8a5a33", "#171111", "#5a3a22", "#2a1e18", "#b07a3c", "#1d1513"];
   const cordWidth = w => Math.max(2.5, Math.min(4, w / 350 + 1));
   const entryX = (k, w) => w * 0.84 + (k - 1.5) * (cordWidth(w) + 2);
-  const walking = (k, q) => ease(span(0.07 + k * 0.018, 0.17 + k * 0.018, q));
-  const cordOpacity = p => 1 - ease(span(0.66, 1, p));
+  const doorShut = .167;
   const progress = r => still.matches ? 1 : clamp(-r.top / Math.max(1, r.height - innerHeight));
 
-  // The free end crosses the gap below the rail before it can enter the doors artwork.
-  const entrance = stageTop => clamp(1 - stageTop / innerHeight);
-  const approach = .065;
-
-  // The page-wide cords and this canvas meet at the same four points, even during reverse scrolling.
+  // The connecting page canvas meets the entering artwork at these exact four points.
   window.wilderMissionCordEntry = () => {
     const r = stage.getBoundingClientRect(), q = progress(sec.getBoundingClientRect());
-    return FRIENDS.map((_, k) => ({ x: r.left + entryX(k, r.width), y: r.top, arrival: ease(clamp(entrance(r.top) / approach)), opacity: cordOpacity(walking(k, q)) }));
+    return FRIENDS.map((_, k) => ({x: r.left + entryX(k, r.width), y: r.top, arrival: 1,
+      opacity: q < doorShut + k * .012 ? 1 : 0}));
   };
 
   // ---- drawing helpers -------------------------------------------------------------------------
@@ -182,80 +178,175 @@
   // Four homes, one per friend: they live apart and only meet on the trip. Laid out like the rooms of
   // the scene before (beds.js): one row on a wide screen, two by two on a tall one.
   const WALLS = [["#f3e3c8", "#e6cfa9"], ["#f4dccb", "#e8c6ad"], ["#e3ece0", "#cfdcc9"], ["#f3e6c0", "#e4d29f"]];
-  function doors(q, reach) {
-    const wide = W / H > 1.05, cols = wide ? 4 : 2, rowsN = 4 / cols;
-    const rw = Math.min(W * (wide ? 0.88 : 0.9) / (cols + (cols - 1) * 0.07), (H * (wide ? 0.5 : 0.56) / rowsN) / 0.87);
-    const rh = rw * 0.8, gap = rw * 0.07;
-    const x0 = (W - cols * rw - (cols - 1) * gap) / 2, y0 = H * 0.44 - (rowsN * rh + (rowsN - 1) * gap) / 2;
-    c.save(); c.beginPath(); c.rect(0, 0, W, H * reach); c.clip();
-    FRIENDS.forEach((col, k) => {
-      const walk = walking(k, q), a = cordOpacity(walk);
-      if (!a) return;
-      const row = Math.floor(k / cols), x = x0 + (k % cols) * (rw + gap), y = y0 + row * (rh + gap);
-      const start = entryX(k, W), end = x + rw * (k % 2 ? 0.78 : 0.22);
-      c.save(); c.globalAlpha *= a; c.strokeStyle = col; c.lineWidth = cordWidth(W); c.lineCap = "round";
-      c.beginPath(); c.moveTo(start, 0);
-      if (row === 0) {
-        c.bezierCurveTo(start, y0 * (0.25 + k * 0.025), end, y0 * 0.37, end, y);
-      } else {
-        const side = k % 2 ? x + rw : x, lane = side + (k % 2 ? gap : -gap) * 0.72;
-        const sideY = y + rw * 0.45;
-        c.bezierCurveTo(start, y0 * 0.27, lane, y0 * 0.25, lane, y0);
-        c.bezierCurveTo(lane, sideY - gap, lane, sideY, side, sideY);
-      }
-      c.stroke(); c.restore();
-    });
-    c.restore();
-    FRIENDS.forEach((_, k) => {
-      const o = ease(span(0.02 + k * 0.018, 0.09 + k * 0.018, q)), row = Math.floor(k / cols), u = rw / 100;
-      c.save(); c.translate(x0 + (k % cols) * (rw + gap), y0 + row * (rh + gap)); c.scale(u, u);
-      c.beginPath(); c.roundRect(0, 0, 100, 80, 2.4); c.save(); c.clip();
-      const inkHeight = Math.max(0, (H * reach - y0 - row * (rh + gap)) / u);
-      door(k, o, walking(k, q), row, u, inkHeight);
-      c.shadowColor = "rgba(110,76,40,.4)"; c.shadowBlur = 5 * u * dpr; c.shadowOffsetY = 1.2 * u * dpr;
-      c.lineWidth = 6; c.strokeStyle = "#f2e5cf"; c.beginPath(); c.roundRect(-3, -3, 106, 86, 4); c.stroke();
-      c.restore(); c.restore();
-    });
+  function ground(k, p) {
+    // Put the feet in the middle of the opening before turning onto the path outside.
+    const sill = ease(span(0, .56, p)), outside = ease(span(.55, 1, p));
+    return {x: mix(mix([33, 72, 36, 69][k], 52.8, sill), 60.7, outside), y: mix(77, 52.4, p)};
   }
-  // One home's wall and front door, in 100 x 80 units: the door swings open onto light and green
-  // hills and the friend walks out through it, getting smaller as they go.
-  function door(k, o, p, row, u, inkHeight) {
-    const dw = 26, dh = 48, dx = 37, dy = 16;
+  function crossing(k, q) {
+    const t = q - k * .012, travel = ease(span(.027, .154, t));
+    const phase = travel * 8, step = Math.min(7, Math.floor(phase)), swing = phase - step;
+    const stride = (step % 2 ? -1 : 1) * Math.sin(swing * Math.PI);
+    // Each sole stays planted while the opposite foot advances to its next foothold.
+    const feet = [-1, 1].map((side, i) => {
+      const moves = i === step % 2;
+      const progress = moves ? mix(clamp((step - 1) / 7), clamp((step + 1) / 7), ease(swing)) : step / 7;
+      const point = ground(k, progress), scale = mix(1.86, .98, progress);
+      return {x: point.x + side * scale * 1.1, y: point.y, lift: moves ? Math.abs(stride) * 1.28 : 0, progress};
+    });
+    const walk = (feet[0].progress + feet[1].progress) / 2, size = mix(1.86, .98, walk);
+    const x = (feet[0].x + feet[1].x) / 2, y = (feet[0].y + feet[1].y) / 2 - Math.abs(stride) * .45;
+    const side = k % 2 ? 1 : -1;
+    return {k, walk, stride, feet, size, x, y, side, ringX: x + side * size * 1.65, ringY: y - 8.15 * size,
+      inside: feet.every(foot => foot.y <= 63.6), takeUp: ease(span(.097, .155, t)),
+      open: ease(span(.006, .054, t)) * (1 - ease(span(.119, doorShut, t))), shut: t >= doorShut};
+  }
+
+  function doors(q) {
+    const wide = W / H > 1.05, cols = wide ? 4 : 2, rows = 4 / cols;
+    const rw = Math.min(W * (wide ? 0.88 : 0.9) / (cols + (cols - 1) * 0.07), H * (wide ? 0.50 : 0.56) / (rows * 0.87));
+    const rh = rw * 0.8, gap = rw * 0.07, u = rw / 100;
+    const x0 = (W - cols * rw - (cols - 1) * gap) / 2, y0 = H * .44 - (rows * rh + (rows - 1) * gap) / 2;
+    const homes = FRIENDS.map((_, k) => ({...crossing(k, q), row: Math.floor(k / cols), u,
+      left: x0 + (k % cols) * (rw + gap), top: y0 + Math.floor(k / cols) * (rh + gap)}));
+    for (const h of homes) {
+      c.save(); c.translate(h.left, h.top); c.scale(u, u);
+      c.beginPath(); c.roundRect(0, 0, 100, 80, 2.4); c.clip();
+      hallway(h.k, h.open);
+      if (!h.inside) doorLeaf(h.k, h.open);
+      box(36, 64, 28, .8, "#a88767");
+      c.restore();
+    }
+    for (const h of homes) {
+      c.save(); c.translate(h.left, h.top); c.scale(u, u);
+      if (!h.shut) {
+        residentCord(h, y0);
+        c.save();
+        if (h.inside) { c.beginPath(); c.rect(37, 16, 26, 48); c.clip(); }
+        walker(h);
+        c.restore();
+      }
+      if (h.inside) doorLeaf(h.k, h.open);
+      c.restore();
+    }
+  }
+
+  function hallway(k, opening) {
     const wall = c.createLinearGradient(0, 0, 0, 80); wall.addColorStop(0, WALLS[k][0]); wall.addColorStop(1, WALLS[k][1]);
     box(0, 0, 100, 80, wall);
     box(0, 64, 100, 16, "#c9ab86"); box(0, 63.4, 100, 1, "#d8bd98");
-    // Something of each home on the wall: a coat hook, a mirror, a plant, a picture.
     [() => { box(12, 26, 10, 1.2, "#8f7056"); stroke([[15, 27], [14, 40]], 3, "#7f9a8a"); },
      () => { oval(17, 32, 6, 8, "#8f7056"); oval(17, 32, 5, 7, "#dfe9ea"); },
      () => { box(12, 52, 9, 12, "#b38d6b", 1); oval(16.5, 46, 6, 7, "#7ea36c"); },
      () => { box(10, 22, 14, 11, "#8f7056"); box(11, 23, 12, 9, "#e7b99a"); }][k]();
-    // Outside, through the doorway.
-    c.save(); c.beginPath(); c.rect(dx, dy, dw, dh); c.clip();
-    const g = c.createLinearGradient(0, dy, 0, dy + dh); g.addColorStop(0, "#cfe3e6"); g.addColorStop(1, "#f6e6c4");
-    box(dx, dy, dw, dh, g);
-    shape([[dx, dy + 30], [dx + 8, dy + 24], [dx + 15, dy + 28], [dx + 21, dy + 22], [dx + dw, dy + 26], [dx + dw, dy + dh], [dx, dy + dh]], "#9fbf8a");
-    shape([[dx, dy + 36], [dx + 13, dy + 33], [dx + dw, dy + 35], [dx + dw, dy + dh], [dx, dy + dh]], "#86a876");
-    oval(dx + 19 - k * 2, dy + 10, 2.8, 2.8, "#f6c25a");
-    c.restore();
-    // Light spilling onto the floor.
-    c.save(); c.globalAlpha *= 0.4 * o; shape([[dx, dy + dh], [dx + dw, dy + dh], [dx + dw + 14, 80], [dx - 14, 80]], "#fff4d8"); c.restore();
-    // The door leaf, turning on its hinge (left), seen narrower as it opens.
-    const leaf = dw * (1 - 0.86 * o), wood = ["#a57d5e", "#8f6f8a", "#6f8c80", "#b0805a"][k];
-    box(dx, dy, leaf, dh, wood); c.save(); c.globalAlpha *= 0.25; box(dx + leaf * 0.12, dy + 3, leaf * 0.76, 19, "#ffffff"); box(dx + leaf * 0.12, dy + 25, leaf * 0.76, 20, "#ffffff"); c.restore();
-    oval(dx + leaf * 0.86, dy + dh * 0.52, 0.9, 0.9, "#e3c47a");
-    box(dx - 2, dy - 2, dw + 4, 2, "#8f7056"); box(dx - 2, dy, 2, dh, "#8f7056"); box(dx + dw, dy, 2, dh, "#8f7056");
-    // The friend: from the front of the room into the doorway and out.
-    if (p < 1) {
-      const x = mix(50 + (k % 2 ? 6 : -6), 50, p), y = mix(78, dy + dh - 3, p), sc = mix(1.9, 1.05, p);
-      const shoulder = y - sc * 8.3, edge = k % 2 ? 78 : 22;
-      c.save(); c.beginPath(); c.rect(0, 0, 100, inkHeight); c.clip();
-      c.globalAlpha *= cordOpacity(p); c.lineWidth = cordWidth(W) / u; c.strokeStyle = FRIENDS[k];
-      c.beginPath();
-      if (row === 0) { c.moveTo(edge, 0); c.bezierCurveTo(edge, 26, edge, shoulder + 11, x, shoulder); }
-      else { c.moveTo(k % 2 ? 100 : 0, 45); c.bezierCurveTo(edge, 45, edge, shoulder + 13, x, shoulder); }
-      c.stroke(); c.restore();
-      c.save(); c.globalAlpha *= 1 - span(0.85, 1, p); fig(x, y, sc, FRIENDS[k], k, "walk"); c.restore();
+    const sky = c.createLinearGradient(0, 16, 0, 64); sky.addColorStop(0, "#cfe3e6"); sky.addColorStop(1, "#f6e6c4");
+    box(37, 16, 26, 48, sky);
+    shape([[37, 46], [45, 40], [52, 44], [58, 38], [63, 42], [63, 64], [37, 64]], "#9fbf8a");
+    shape([[37, 52], [50, 49], [63, 51], [63, 64], [37, 64]], "#86a876");
+    oval(56 - k * 2, 26, 2.8, 2.8, "#f6c25a");
+    c.save(); c.globalAlpha *= .40 * opening;
+    shape([[37, 64], [63, 64], [77, 80], [23, 80]], "#fff4d8"); c.restore();
+  }
+
+  function doorLeaf(k, opening) {
+    // The hinge stays fixed. The free edge moves outward into the landscape, then back across it.
+    const width = mix(26, 2.85, opening), depth = 3.2 * Math.sqrt(1 - (width / 26) ** 2);
+    const corner = (x, y) => [37 + x * width, 16 + y + (1 - 2 * y / 48) * x * depth];
+    const panel = (x1, y1, x2, y2, color) => shape([corner(x1, y1), corner(x2, y1), corner(x2, y2), corner(x1, y2)], color);
+    panel(0, 0, 1, 48, ["#a57d5e", "#8f6f8a", "#6f8c80", "#b0805a"][k]);
+    panel(.12, 3.5, .88, 21, "rgba(253,245,226,.23)"); panel(.12, 26, .88, 44.5, "rgba(253,245,226,.23)");
+    const [x, y] = corner(.84, 25);
+    oval(x, y, Math.max(.3, width * .034), .86, "#edce88");
+    box(35, 14, 30, 2, "#8f7056"); box(35, 16, 2, 48, "#8f7056"); box(63, 16, 2, 48, "#8f7056");
+  }
+
+  function walker(h) {
+    const {k, x, y, size, stride, side} = h;
+    c.save(); c.translate(x, y); c.scale(size, size);
+    oval(0, .35, 2.8, .66, "rgba(92,64,42,.16)");
+    h.feet.forEach((foot, i) => {
+      const s = i ? 1 : -1, fx = (foot.x - x) / size, fy = (foot.y - y) / size - foot.lift;
+      stroke([[s * .85, -5.35], [mix(s * .85, fx, .52) + s * .23, -2.7 + fy * .46], [fx, fy - .38]], 1.55, i ? "#647184" : "#516073");
+      stroke([[fx, fy - .44], [fx + .48, fy - .22]], 1.45, "#564b48");
+    });
+    for (const s of [-1, 1]) {
+      const swing = s * stride;
+      stroke([[s * 1.55, -9.25], [s * 2.3 + swing * .5, -7.65], [s * 2.55 + swing * .77, -6.35 - swing * .34]], 1.1, SKIN[k]);
+      stroke([[s * 1.4, -9.55], [s * 2.2 + swing * .4, -8]], 1.67, FRIENDS[k]);
     }
+    box(-1.9, -10.2, 3.8, 5.42, FRIENDS[k], 1.3);
+    oval(0, -11.9, 1.79, 2.05, SKIN[k]); oval(-.12, -12.56, 1.88, 1.55, HAIR[k]);
+    if (k === 2) oval(-1.38, -13.27, 1, .95, HAIR[k]);
+    const bag = ["#354f76", "#9a5837", "#416f67", "#897141"][k];
+    stroke([[-.74, -9.76], [-.63, -8.73]], .58, bag); stroke([[.82, -9.77], [1.01, -8.68]], .58, bag);
+    box(-1.47, -9, 3.05, 3.26, bag, .72);
+    stroke([[-.96, -7.55], [.93, -7.55]], .24, "#e4d3b3");
+    oval(side * 1.65, -8.15, .41, .47, "#d8bd8b");
+    c.restore();
+  }
+
+  function residentCord(h, topRowY) {
+    // One continuous doubled luggage cord: both sides of the fold return to the bag loop. As the
+    // walker takes up slack the bend runs along the actual curve, including around the lower cards.
+    const {k, row, u, left, top, side, takeUp, walk, ringX, ringY} = h;
+    const x = (entryX(k, W) - left) / u, y = -top / u, edge = side > 0 ? 78 : 22;
+    const pen = cordWidth(W) / u;
+    const points = [[x, y - pen * 4, 0]];
+    function curve(ax, ay, bx, by, ex, ey) {
+      const [sx, sy] = points[points.length - 1];
+      const length = Math.hypot(ax - sx, ay - sy) + Math.hypot(bx - ax, by - ay) + Math.hypot(ex - bx, ey - by);
+      const steps = Math.max(12, Math.min(120, Math.ceil(length * u / 9)));
+      for (let j = 1; j <= steps; j++) {
+        const t = j / steps, v = 1 - t;
+        const px = v*v*v*sx + 3*v*t*(v*ax + t*bx) + t*t*t*ex;
+        const py = v*v*v*sy + 3*v*t*(v*ay + t*by) + t*t*t*ey;
+        const [lx, ly, length] = points[points.length - 1];
+        points.push([px, py, length + Math.hypot(px - lx, py - ly)]);
+      }
+    }
+    if (!row) {
+      curve(x, y * .74, edge, y * .60, edge, 0);
+    } else {
+      const entry = side > 0 ? 100 : 0, lane = entry + side * 4.9, upper = (topRowY - top) / u;
+      curve(x, y + topRowY / u * .27, lane, y + topRowY / u * .25, lane, upper);
+      curve(lane, 40, lane, 45, entry, 45);
+    }
+    // The cord rounds the jamb at floor level. Its last bit of slack lies behind the walker outside.
+    const sill = ease(span(.20, .58, walk)), outside = ease(span(.77, 1, takeUp));
+    const floorX = side < 0 ? 31 : 71.5, floorY = mix(73.5, 68.5, sill);
+    const foldX = mix(mix(h.x + side * 6, 55 + side * 2, sill), 62.5, outside);
+    const foldY = mix(mix(h.y - 2.5, 66.7, sill), 56.9, outside);
+    if (!row) curve(edge, 25, floorX + side * 6.2, floorY - 1.7, floorX, floorY);
+    else curve(edge, 45, floorX + side * 6.2, floorY - 1.7, floorX, floorY);
+    curve(floorX - side * 4.2, floorY + 1.2, foldX, foldY + 3.3, foldX, foldY);
+    const endOfSlack = points[points.length - 1][2];
+    curve(foldX, foldY - 2.7, ringX + side * 3.2, ringY + 1.7, ringX, ringY);
+    const offset = endOfSlack * takeUp;
+    const index = points.findIndex(p => p[2] > offset), a = points[index - 1], b = points[index];
+    const t = (offset - a[2]) / (b[2] - a[2]);
+    const rest = [[mix(a[0], b[0], t), mix(a[1], b[1], t), offset], ...points.slice(index)];
+    const total = rest[rest.length - 1][2];
+    // A round hairpin travelling along the supply has two visible sides. Both end at the bag.
+    const radius = pen * 2.1 * ease(span(.002, .055, takeUp));
+    const sides = rest.map(([px, py, distance], i) => {
+      const prev = rest[Math.max(0, i - 1)], next = rest[Math.min(rest.length - 1, i + 1)];
+      const dx = next[0] - prev[0], dy = next[1] - prev[1], length = Math.hypot(dx, dy) || 1;
+      const distanceFromFold = (distance - offset) / pen;
+      const separation = radius * Math.min(1, (total - distance) / (pen * 3)) *
+        (.04 + .96 * Math.exp(-distanceFromFold / 23));
+      const nx = -dy / length * separation, ny = dx / length * separation;
+      return [px - nx, py - ny, px + nx, py + ny];
+    });
+    c.save();
+    if (takeUp === 1) { c.beginPath(); c.rect(37, 16, 26, 48); c.clip(); }
+    c.beginPath(); c.moveTo(ringX, ringY);
+    for (let i = sides.length - 2; i >= 0; i--) c.lineTo(sides[i][0], sides[i][1]);
+    if (radius) {
+      const direction = Math.atan2(rest[1][1] - rest[0][1], rest[1][0] - rest[0][0]);
+      c.arc(rest[0][0], rest[0][1], radius, direction - Math.PI / 2, direction + Math.PI / 2, true);
+    }
+    for (const [, , px, py] of sides) c.lineTo(px, py);
+    c.lineWidth = pen; c.strokeStyle = FRIENDS[k]; c.stroke(); c.restore();
   }
 
   // ---- layout and the scroll timeline ---------------------------------------------------------------
@@ -265,7 +356,7 @@
     W = stage.clientWidth; H = stage.clientHeight;
     cv.width = W * dpr; cv.height = H * dpr;
   }
-  let visible = false, raf = 0, lastProgress = -1, lastReach = -1;
+  let visible = false, raf = 0, lastProgress = -1;
   function schedule() {
     if (visible && !raf) raf = requestAnimationFrame(frame);
   }
@@ -333,16 +424,14 @@
     if (!visible) return;
     const q = progress(sec.getBoundingClientRect()), t = q * 12;
     const resized = stage.clientWidth !== W || stage.clientHeight !== H || dpr !== Math.min(devicePixelRatio || 1, 2);
-    const reach = q < .26 && window.wilderFilmRail?.complete
-      ? clamp((entrance(stage.getBoundingClientRect().top) - approach) / .62) : 0;
-    if (q === lastProgress && reach === lastReach && !resized) return;
+    if (q === lastProgress && !resized) return;
     if (resized) layout();
-    lastProgress = q; lastReach = reach;
+    lastProgress = q;
     c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
     c.lineCap = "round"; c.lineJoin = "round";
     // 1. The door (fades as the first photo lands on it).
-    const doorFade = 1 - span(0.2, 0.26, q);
-    if (doorFade > 0) { c.save(); c.globalAlpha = doorFade; c.fillStyle = "#f2e5cf"; c.fillRect(0, 0, W, H); doors(q, reach); c.restore(); }
+    const doorFade = 1 - span(.207, .26, q);
+    if (doorFade > 0) { c.save(); c.globalAlpha = doorFade; c.fillStyle = "#f2e5cf"; c.fillRect(0, 0, W, H); doors(q); c.restore(); }
     // 2-4. The photos: dealt onto the pile, then flown up onto the strings.
     const wide = W > H * 1.1, big = Math.min(W * (wide ? 0.42 : 0.8), H * 0.62 / 0.88);
     const {small, lines} = garland(wide);
@@ -376,5 +465,4 @@
     parts.forEach((el, i) => { const a = ease(show[i]); el.style.opacity = String(0.12 + 0.88 * a); });
   }
   addEventListener("scroll", schedule, {passive: true});
-  addEventListener("wilder:railchange", schedule);
 })();

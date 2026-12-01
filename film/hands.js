@@ -16,7 +16,7 @@
   }
   function sleeve(c,k){
     // Long, asymmetric folds in a jacket sleeve converge at the wrist.
-    cut(c,'M125 25 Q144 28 170 42 L820 240 820 495 170 102 Q150 87 119 80 Z',k.coat);
+    cut(c,'M125 25 Q144 28 170 42 L4000 1209 4000 2417 170 102 Q150 87 119 80 Z',k.coat);
     cut(c,'M137 30 L167 41 640 185 412 133 182 72 Z',k.fold);
     cut(c,'M153 81 L181 82 276 124 435 196 179 108 151 93 Z',k.fold);
     cut(c,'M124 24 L147 32 132 86 111 76 Z',k.rim);
@@ -36,7 +36,7 @@
     cut(c,'M58 34 Q58 28 64 25 L67 26 61 34 60 37 Z',k.base);
     cut(c,'M69 40 Q69 36 74 33 L77 33 71 42 Z',k.base);
   }
-  function hand(c,k,flex) {
+  function palmAndFingers(c,k) {
     sleeve(c,k);fingers(c,k);
     // The index arcs around the paper; the narrow opening between finger and thumb
     // keeps the grasp readable against the cream stationery.
@@ -51,8 +51,12 @@
     score(c,'M40 -6.4 L41 -8.4',k.crease,.51);
     score(c,'M69 6.6 Q72 5.2 75.5 6.5',k.crease,.8);
     score(c,'M83 19 Q86.3 17.8 89 17.6',k.crease,.65);
-    // Thumb in front of the other digits, meeting the index at the same fixed point.
-    c.save();c.transform(1,0,0,1-.047*flex,0,0);
+  }
+  function thumb(c,k,flex,articulate) {
+    // When the pinch opens, the thumb swings away from the index at its joint in the palm.
+    c.save();
+    if(articulate){c.translate(66,40);c.rotate(-.27*(1-flex));c.translate(-66,-40);}
+    c.transform(1,0,0,1-.047*flex,0,0);
     cut(c,'M0 .3 Q-2.5 1.3 -1.6 5.0 Q.8 9.4 4.1 12.0 L14.1 20.5 Q19.0 24.4 26 25.4 L39.2 31.5 Q49.4 38.8 55.7 45.1 Q63.3 54.6 74.7 60.1 Q85.6 65.1 97.0 66.1 L109.5 71.1 117.5 50.2 Q109.3 49.0 102.1 41.4 Q96.6 33.1 88.1 29.4 Q75.2 24.3 64.3 28.6 L51 28.9 36 20.6 24.4 15.2 12.3 4.5 Q6.8 .2 0 .3 Z',k.base);
     cut(c,'M0 .4 Q6.5 .3 12 4.5 L24.3 15.1 36 20.5 51.5 28.7 66 28.0 62.3 33.0 50 33.6 34.2 25.9 20.4 21.3 10 11.7 Z',k.light);
     cut(c,'M54.2 40.2 L71 48.3 86.8 55.4 97.4 55.6 109.5 61.7 110 71.1 97 66.2 81.6 63.0 70.5 57.8 61.7 52.0 Z',k.shade);
@@ -67,10 +71,12 @@
   }
   // Draw in the paper slip's local coordinates so the pinch follows its edge
   // through its actual rotation, lift and withdrawal.
-  window.paintWilderHand=function paintWilderHand(c,pose,x,y,size,flex){
+  window.paintWilderHand=function paintWilderHand(c,pose,x,y,size,flex,layer){
     c.save();c.translate(x,y);c.scale(size,size);
     c.rotate((pose==='share'?-.11:-.045)+.024*(flex-.5));
     c.lineCap='round';c.lineJoin='round';
-    hand(c,skin[pose],flex);c.restore();
+    if(layer!=='front')palmAndFingers(c,skin[pose]);
+    if(layer!=='back')thumb(c,skin[pose],flex,Boolean(layer));
+    c.restore();
   };
 })();

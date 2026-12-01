@@ -28,8 +28,8 @@
         if(cache.get(name)===key)return;
         renderer(c,...args);cache.set(name,key);
       }
-      function room(place,alpha,drift=0,zoom=1,phase=0){
-        paint(place,alpha,window.drawWilderRoom,[{place,t:.6,drift,phase,light:0}],zoom);
+      function room(place,alpha,drift=0,zoom=1,phase=0,pan=0){
+        paint(place,alpha,window.drawWilderRoom,[{place,t:.6,drift,phase,light:0,pan}],zoom);
       }
       function post(kind,progress,x=deskX,y=deskY,scale=deskS,alpha=1,motion){
         const info={kind,t:progress,x,y,scale,date:state.date,names:['You',...state.names],offer:state.offer,price:state.price,decision:state.decision,...motion};
@@ -79,6 +79,23 @@
         const itinerary={names:['You',...state.names],offer:state.offer,price:state.price};
         paint('case',alpha,window.drawWilderValise,[progress,state.date,frame(scale,tall?469:456,349,x,y+h*.01),itinerary]);
       }
+      const tableRun=w*1.18;
+      function packingTable(payment,packing,phoneExit){
+        const pan=tableRun*ease(.045,.97,payment);
+        room('flat',1,0,1,0,pan);
+        // The winning offer and the closed case sit at opposite ends of the same table.
+        // Neither prop changes scale or opacity when the camera moves between them.
+        if(deskX-pan+deskS*230>0)post('ballot',.87,deskX-pan,deskY);
+        suitcase(packing,deskX+tableRun-pan);
+        if(phoneExit<1){
+          const lower=ease(.76,1,payment);
+          const x=w*(tall?.53:.69)-w*(tall?.085:.12)*lower;
+          const y=h*(tall?.64:short?.66:.61)+h*.048*lower;
+          const scale=Math.min(w*(tall?.53:.30)/142,h*(short?.53:tall?.45:.60)/244,2.4);
+          paint('checkout',1,window.drawWilderCheckout,[{t:payment,exit:phoneExit,x,y,scale,
+            names:['You',...state.names],price:state.price,offer:state.offer,organiser:state.organiser,date:state.date}]);
+        }
+      }
       const wall=frame(calS,380,214,w*(short?.707:.5),h*(short?.51:.635));
       function calendars(progress,alpha=1,leave=0){
         paint('calendar-wall',alpha,window.drawWilderRoom,[{place:'calendar-wall',wall,t:.5,drift:0}]);
@@ -124,19 +141,17 @@
         else{
           room(outbound?'agency':'flat',1);
           const read=clamp((t-flightEnd)/(1-flightEnd));
-          // The friends keep the winning offer on the table until the checkout cut.
+          // The friends return both offers to the envelope before reaching for the phone.
           post(outbound?'brief':'ballot',outbound?read:read*.87);
         }
       }else if(shotId==='shares'){
-        room('flat',1);
-        post('shares',ease(0,.95,t));
+        packingTable(t,0,0);
       }else if(shotId==='tickets'){
-        room('home',1);
-        suitcase(t);
+        packingTable(1,t,clamp(t/.21));
       }else if(shot.art==='departure'){
         const launch=ease(.035,.41,t),ridge=ease(.28,.97,t),clear=ease(.77,1,t);
         journeyView('mountains',ridge,.13,1);
-        room('home',1-launch,launch*.12,1+.53*launch);
+        room('flat',1-launch,0,1+.53*launch,0,tableRun);
         suitcase(1,deskX-w*.22*launch,deskY+h*.22*launch,1-launch);
 
         const s=planeS*(tall?.67:.83);

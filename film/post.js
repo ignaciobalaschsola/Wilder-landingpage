@@ -115,8 +115,17 @@
     polygon(c,[[-177,-78],[177,-78],[160,-41],[0,32],[-137,-28]],lining);
     flap(c,open,true);
   }
-  function clipToPocket(c){
-    c.beginPath();c.rect(-6000,-4000,12000,4079);c.clip();
+  // The sewn seam is at -79 and the bottom fold at +82. A 132-unit sheet has
+  // room to spare at both ends when its upper edge rests at -65.
+  const seatedTop=-65, liftedTop=-240;
+  function paintSheet(c,x,y,angle,paint){
+    c.save();
+    // Only aligned paper travels in the pocket. A sheet fully outside can pass
+    // either side of the envelope. Hands are drawn separately in front of it.
+    if(y>liftedTop){
+      c.beginPath();c.rect(-168,liftedTop-12,336,70-(liftedTop-12));c.clip();
+    }
+    c.translate(x,y);c.rotate(angle);paint();c.restore();
   }
   function pocket(c,open){
     // Separate folds in front of the sheet occlude it as it moves through the opening.
@@ -245,11 +254,11 @@
     shade.addColorStop(.65,'rgba(75,53,35,.11)');shade.addColorStop(1,'rgba(75,53,35,0)');
     c.fillStyle=shade;c.fillRect(-1,-1,2,2);c.restore();
   }
-  function paperGrip(c,x,y,angle,edge,reach,travel,pose){
+  function paperGrip(c,x,y,angle,edge,reach,travel,pose,layer){
     if(reach<=0)return;
     const side=Math.sign(edge);
     c.save();c.translate(x,y);c.rotate(angle);c.scale(side,1);
-    window.paintWilderHand(c,pose,Math.abs(edge)+travel*(1-reach),8+(1-reach)*34,.53,reach);
+    window.paintWilderHand(c,pose,Math.abs(edge)+travel*(1-reach),8+(1-reach)*34,.53,reach,layer);
     c.restore();
   }
   function invitation(c,t,kind,data){
@@ -267,67 +276,75 @@
       c.restore();
       return;
     }
-    const open=ease(invite?.22:.02,invite?.41:.24,t)*(1-ease(.85,.995,t));
-    const out=ease(agency?.14:invite?.32:.17,agency?.36:invite?.55:.41,t);
-    const returning=ease(.70,.925,t), pass=invite&&data.decision==='pass';
+    const open=ease(invite?.22:.01,invite?.38:.16,t)*(1-ease(.91,.995,t));
+    const outStart=invite?.38:.16, outEnd=agency?.38:invite?.58:.43;
+    const out=ease(outStart,outEnd,t), returning=ease(.73,.90,t);
+    const pass=invite&&data.decision==='pass';
     const leave=agency?ease(.46,.69,t):pass?returning:0;
     const lift=out*(agency||pass?1:1-returning);
     const move=Math.sin(Math.PI*lift), slipping=Math.sin(Math.PI*leave);
     const transform=c.getTransform(), unit=Math.hypot(transform.a,transform.b);
-    const leftOfDesk=-transform.e/unit-180, rightOfDesk=(c.canvas.width-transform.e)/unit+160;
+    const leftOfDesk=-transform.e/unit-200, rightOfDesk=(c.canvas.width-transform.e)/unit+200;
 
-    const sheetX=-3*move+(agency?leftOfDesk:rightOfDesk)*leave;
-    const sheetY=mix(-52,-221,lift)-8*move-9*slipping;
-    const sheetAngle=-.021*lift-.024*move-(agency?1:-1)*.085*slipping;
-    const reach=ease(agency?.055:invite?.22:.07,agency?.145:invite?.325:.17,t)
-      *(agency||pass?1:1-ease(.85,.96,t));
+    // Draw the letter straight out. Its lower edge clears the top seam before
+    // a recipient turns it, carries it away, or aligns it again to put it back.
+    const tip=ease(outEnd,outEnd+.06,t)*(agency||pass?1:1-ease(.66,.728,t));
+    const sheetX=(agency?leftOfDesk:rightOfDesk)*leave;
+    const sheetY=mix(seatedTop,liftedTop,lift)-5*move-8*slipping;
+    const sheetAngle=-.026*tip-(agency?1:-1)*.075*slipping;
+    const reach=ease(outStart-.10,outStart,t)*(agency||pass?1:1-ease(.80,.92,t));
     let quoteGrip;
     c.save();c.translate(0,10*open);back(c,open);
-    c.save();clipToPocket(c);
-    // The brief leaves the desk as one piece of paper. The agency's two separately
-    // illustrated quotations then arrive from the right and go into its open envelope.
     if(leave<1){
-      c.save();c.translate(sheetX,sheetY);c.rotate(sheetAngle);
-      letter(c,kind,data.date,data.names.length,6*move-4*slipping);c.restore();
+      paintSheet(c,sheetX,sheetY,sheetAngle,()=>{
+        letter(c,kind,data.date,data.names.length,5*move-4*slipping);
+      });
     }
     if(agency && t>.47){
+      // The agency brings both quotes across ABOVE the open flap. Once stacked
+      // square to its opening, the pair descends together.
+      const align=ease(.69,.755,t), insert=ease(.755,.90,t);
       for(const i of [1,0]){
-        const arrive=ease(.47+i*.035,.695+i*.025,t);
-        const insert=ease(.66+i*.027,.87+i*.018,t);
-        const movement=Math.sin(Math.PI*arrive)+Math.sin(Math.PI*insert);
-        const x=mix(rightOfDesk,(i-.5)*25,arrive)*(1-insert)+(i-.5)*7*insert;
-        const y=mix(-225+i*9,-53+i*2,insert)-7*movement;
-        const angle=(i?.07:-.05)*(1-insert)+.10*(1-arrive);
-        c.save();c.translate(x,y);c.rotate(angle);
-        offerCard(c,i?'Cabins & trails':'Fjord & coast',!i,0,4*movement);c.restore();
+        const side=i?1:-1, arrive=ease(.47+i*.023,.66+i*.022,t);
+        const x=mix(mix(rightOfDesk,side*27,arrive),side*3,align);
+        const y=mix(liftedTop-i*6,seatedTop-i*1.5,insert)-5*Math.sin(Math.PI*arrive);
+        const angle=(side*.048+.065*(1-arrive))*(1-align);
+        const bend=4*(Math.sin(Math.PI*arrive)+Math.sin(Math.PI*insert));
+        paintSheet(c,x,y,angle,()=>offerCard(c,i?'Cabins & trails':'Fjord & coast',!i,0,bend));
         if(i===0)quoteGrip=[x,y,angle];
       }
     }
-    c.restore();pocket(c,open);
+    pocket(c,open);
     paperGrip(c,sheetX,sheetY,sheetAngle,agency?-146:146,reach,agency?-leftOfDesk:rightOfDesk,agency?'share':'ticket');
-    if(quoteGrip)paperGrip(c,...quoteGrip,90,1-ease(.81,.928,t),rightOfDesk,'ticket');
+    if(quoteGrip)paperGrip(c,...quoteGrip,90,1-ease(.81,.914,t),rightOfDesk,'ticket');
     c.restore();
   }
   function ballot(c,t,data){
-    const open=ease(.01,.19,t)*(1-ease(.91,.995,t));
-    const decision=ease(.60,.78,t),closing=ease(.87,.982,t);
-    const best=data.trails?1:0;
+    // Drawing, fanning, stacking and lowering happen in that order. At the end
+    // of the shot (.87), both offers are seated for the move along the table.
+    const open=ease(.005,.135,t)*(1-ease(.803,.87,t));
+    const rise=ease(.135,.275,t), returnToPocket=ease(.69,.803,t);
+    const lift=rise*(1-returnToPocket);
+    const fan=ease(.275,.375,t)*(1-ease(.585,.69,t));
+    const winner=data.trails?1:0, marked=ease(.462,.538,t);
+    const reach=ease(.047,.135,t)*(1-ease(.768,.845,t));
+    const transform=c.getTransform(), travel=c.canvas.width/Math.hypot(transform.a,transform.b);
     deskShadow(c,0);
     c.save();c.translate(0,10*open);back(c,open);
-    c.save();clipToPocket(c);
-    for(const i of [1-best,best]){
-      const chosen=i===best,side=i?1:-1;
-      const reveal=ease(.13+i*.026,.41+i*.03,t);
-      const lift=reveal*(1-closing)*(chosen?1:1-decision);
-      const spread=ease(.24,.96,lift)*(1-decision);
-      const curl=Math.sin(Math.PI*lift), stamp=chosen?ease(.64,.76,t):0;
-      c.save();
-      c.translate(side*(4+97*spread),mix(-52,-203-i*5,lift)-7*curl-(chosen?9*decision*(1-closing):0));
-      c.rotate(side*(.055*spread+.014*curl));
-      offerCard(c,i?'Cabins & trails':'Fjord & coast',!i,stamp,side*4.5*curl);
-      c.restore();
+    for(const i of [1-winner,winner]){
+      const chosen=i===winner,side=i?1:-1;
+      const x=side*mix(3,102,fan);
+      const y=mix(seatedTop-i*1.5,liftedTop-i*4,lift)-(chosen?5*marked*fan:0);
+      const angle=side*.055*fan;
+      const bend=side*4*(Math.sin(Math.PI*lift)+.6*Math.sin(Math.PI*fan));
+      // Each friend pinches an outer edge. The palm sits behind the stock and the
+      // thumb stays on top until the pocket supports the stack on its way down.
+      const edge=side*91, hand=i?'ticket':'share';
+      paperGrip(c,x,y,angle,edge,reach,travel,hand,'back');
+      paintSheet(c,x,y,angle,()=>offerCard(c,i?'Cabins & trails':'Fjord & coast',!i,chosen?marked:0,bend));
+      paperGrip(c,x,y,angle,edge,reach,travel,hand,'front');
     }
-    c.restore();pocket(c,open);c.restore();
+    pocket(c,open);c.restore();
   }
   function payments(c,t,data){
     const open=ease(0,.2,t)*(1-ease(.83,.99,t));
