@@ -2,6 +2,7 @@
 (() => {
   'use strict';
   const skin={
+    phone:{coat:'#607f88',fold:'#506e77',rim:'#899e9d',seam:'#a5b4ac'},
     ticket:{base:'#cf9a74',light:'#ddb08a',shade:'#bb8867',deep:'#a67558',nail:'#e0b398',crease:'#b78163',coat:'#627d6c',fold:'#536e60',rim:'#a3ad91',seam:'#9ca58a'},
     share:{base:'#aa795a',light:'#bf8d69',shade:'#956a50',deep:'#845f4a',nail:'#c49476',crease:'#986b51',coat:'#9b796d',fold:'#876b61',rim:'#c2a18b',seam:'#bf9d8a'}
   };
@@ -14,13 +15,79 @@
   function score(c,d,colour,width=1){
     c.strokeStyle=colour;c.lineWidth=width;c.stroke(path(d));
   }
-  function sleeve(c,k){
-    // The forearm broadens to the elbow, then the upper sleeve bends towards
-    // the shoulder with parallel sides, even in a very wide camera framing.
-    cut(c,'M125 25 Q150 26 180 38 Q270 55 353 90 Q374 98 392 111 Q407 120 424 134 L3633 2295 3582 2375 377 225 Q349 206 329 194 Q234 146 169 105 Q141 88 119 80Z',k.coat);
-    cut(c,'M140 31 Q234 43 325 84 L379 110 Q302 87 223 73Z',k.fold);
-    cut(c,'M164 95 Q233 124 293 147 Q322 159 358 187 L389 221 Q360 205 330 189 Q241 148 164 95Z',k.fold);
-    score(c,'M350 112 Q375 126 391 149 M369 127 Q387 140 399 155',k.fold,2.1);
+  // The sleeve follows the same three joints as the grip. Width grows at the
+  // proximal forearm and upper arm, then narrows again at the elbow.
+  function tailoredSleeve(c,shoulder,elbow,wrist,halfCuff,k,cuffEdge){
+    const vector=(a,b)=>[b[0]-a[0],b[1]-a[1]];
+    const unit=v=>{const n=Math.hypot(...v)||1;return [v[0]/n,v[1]/n];};
+    const along=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+    const fore=unit(vector(wrist,elbow)),upper=unit(vector(elbow,shoulder));
+    const bend=fore[0]*upper[1]-fore[1]*upper[0];
+    const inner=bend>=0?1:-1;
+    const turn=unit([fore[0]+upper[0],fore[1]+upper[1]]);
+    const side=(p,d,r)=>[p[0]-d[1]*halfCuff*r,p[1]+d[0]*halfCuff*r];
+    const f=(t,r)=>side(along(wrist,elbow,t),fore,r);
+    const u=(t,r)=>side(along(elbow,shoulder,t),upper,r);
+    const joint=(sign)=>side(elbow,turn,sign*(sign===inner?1.12:1.55));
+    const outline=new Path2D();
+    // The hem overlaps the shirt cuff even when the wrist turns across the forearm.
+    function hem(sign){
+      if(!cuffEdge)return side(wrist,fore,sign);
+      const [a,b]=cuffEdge,positive=(a[1]-b[1])*fore[0]-(a[0]-b[0])*fore[1]>0;
+      const end=(sign>0)===positive?a:b;
+      return [end[0]-fore[0]*.6,end[1]-fore[1]*.6];
+    }
+    function edge(path,sign,reverse){
+      const start=hem(sign),belly=f(.66,sign*1.52),before=f(.84,sign*1.46);
+      const after=u(.15,sign*1.41),arm=u(.52,sign*1.75),end=u(1,sign*1.97);
+      // The short arc rounds the olecranon. A smooth inner turn leaves room for
+      // the compressed cloth between the two bones even during deep flexion.
+      const bendControl=side(elbow,turn,sign*(sign===inner?.92:1.70));
+      const curves=[
+        [start,[start[0]+fore[0]*halfCuff*.68,start[1]+fore[1]*halfCuff*.68],f(.46,sign*1.43),belly],
+        [belly,f(.73,sign*1.54),f(.79,sign*1.50),before],
+        [before,along(before,bendControl,2/3),along(after,bendControl,2/3),after],
+        [after,u(.24,sign*1.44),u(.40,sign*1.64),arm],
+        [arm,u(.66,sign*1.86),u(.86,sign*1.93),end]
+      ];
+      if(reverse){path.lineTo(...end);curves.reverse();}
+      else path.moveTo(...start);
+      for(const row of curves){
+        const [,c1,c2,to]=reverse?row.slice().reverse():row;
+        path.bezierCurveTo(...c1,...c2,...to);
+      }
+    }
+    edge(outline,1,false);edge(outline,-1,true);outline.closePath();
+    c.save();c.fillStyle=k.coat;c.fill(outline);c.clip(outline);
+    // Cloth falls from the outer point of the elbow towards the upper arm.
+    const outer=-inner,shade=new Path2D();
+    shade.moveTo(...f(-.03,outer*.77));
+    shade.bezierCurveTo(...f(.34,outer*.88),...f(.68,outer*1.63),...f(.9,outer*1.20));
+    shade.quadraticCurveTo(...joint(outer),...u(.25,outer*1.2));
+    shade.bezierCurveTo(...u(.48,outer*1.3),...u(.79,outer*1.35),...u(1.05,outer*1.1));
+    shade.lineTo(...u(1.05,outer*4));shade.lineTo(...u(.13,outer*4));
+    shade.lineTo(...f(.88,outer*4));shade.lineTo(...f(-.05,outer*3));shade.closePath();
+    c.fillStyle=k.fold;c.fill(shade);
+    // Flexion compresses the inside of the jacket; the outer edge stays smooth.
+    const fold=new Path2D(),depth=Math.abs(bend);
+    fold.moveTo(...f(.81,inner*1.48));
+    fold.quadraticCurveTo(...f(.93,inner*.78),...side(elbow,turn,inner*(.88-.62*depth)));
+    fold.quadraticCurveTo(...u(.06,inner*.90),...u(.14,inner*1.38));
+    fold.quadraticCurveTo(...joint(inner),...f(.81,inner*1.48));
+    c.fillStyle=k.fold;c.fill(fold);
+    const compression=new Path2D();
+    compression.moveTo(...f(.72,inner*1.34));compression.quadraticCurveTo(...f(.83,inner*1.16),...f(.91,inner*.83));
+    compression.moveTo(...u(.06,inner*.81));compression.quadraticCurveTo(...u(.11,inner*.97),...u(.22,inner*1.19));
+    c.strokeStyle=k.fold;c.lineWidth=halfCuff*.061;c.lineCap='round';c.stroke(compression);
+    const seam=new Path2D();seam.moveTo(...f(.08,inner*.65));
+    seam.quadraticCurveTo(...f(.38,inner*1.14),...f(.60,inner*1.29));
+    c.globalAlpha*=.54;c.strokeStyle=k.seam;c.lineWidth=halfCuff*.047;c.stroke(seam);
+    c.restore();
+  }
+  window.paintWilderSleeve=(c,shoulder,elbow,wrist,halfCuff,palette='ticket',cuffEdge)=>
+    tailoredSleeve(c,shoulder,elbow,wrist,halfCuff,skin[palette],cuffEdge);
+  function sleeve(c,k,withSleeve=true){
+    if(withSleeve)tailoredSleeve(c,[464,312],[280,172],[139.5,59],28,k,[[147,32],[132,86]]);
     cut(c,'M124 24 L147 32 132 86 111 76 Z',k.rim);
     cut(c,'M139 30 L147 32 132 86 125 83 Z',k.fold);
     score(c,'M142 34 L130 80',k.seam,.9);
@@ -30,8 +97,8 @@
   }
   // The paper rests on the index pad. The middle, ring and little fingers fold
   // against the heel of the hand, with their tips partly hidden by one another.
-  function supportingHand(c,k){
-    sleeve(c,k);
+  function supportingHand(c,k,withSleeve){
+    sleeve(c,k,withSleeve);
     cut(c,'M112 68 Q91 69 70 53 C63 51 56 48 52 41 Q46 39 44 34 Q36 32 32 25 Q25 23 22 17 Q19 11 25 6 L45 -2 Q61 -6 75 4 L113 32Z',k.shade);
     // The foreshortened little and ring fingers end separately below the index.
     cut(c,'M77 21 Q68 16 60 18 Q55 20 48 28 Q45 32 48 37 Q50 41 56 43 Q60 44 62 40 L61 35 Q65 32 71 30 L81 29Z',k.base);
@@ -68,7 +135,13 @@
     c.save();c.lineJoin='round';c.lineCap='round';
     c.rotate(pose==='share'?-.06:.035);
     if(layer!=='front'){
-      c.save();c.rotate(-1.01);sleeve(c,k);c.restore();
+      // These two travellers reach down from above the desk. Their wrists
+      // angle towards the upper corners and their elbows stay above the paper.
+      // Set the shoulder in the nearer foreground, beyond the top of the shot.
+      const cu=Math.cos(-1.01),su=Math.sin(-1.01);
+      const cuff=[[147,32],[132,86]].map(([x,y])=>[x*cu-y*su,x*su+y*cu]);
+      tailoredSleeve(c,[235,-639],[213,-295],[124,-87],28,k,cuff);
+      c.save();c.rotate(-1.01);sleeve(c,k,false);c.restore();
       cut(c,'M91 -92 Q83 -82 65 -74 C55 -69 51 -62 43 -58 Q32 -56 23 -49 Q9 -46 2 -38 Q-8 -35 -14 -26 Q-20 -17 -19 -5 L-18 2 Q-17 8 -12 8 Q-7 8 -6 3 L-6 -4 Q-4 -1 -4 5 Q-2 12 4 11 Q9 11 10 5 L11 -1 Q13 3 16 4 Q22 7 26 2 L30 -8 Q35 -5 39 -8 L47 -17 Q57 -21 64 -26 Q78 -34 91 -42 Q106 -50 123 -55Z',k.base);
       cut(c,'M-18 -9 Q-13 -6 -11 -1 Q-10 3 -8 3 Q-7 -4 -6 -11 L-1 -17 -3 -5 -5 3 Q-7 9 -13 8 Q-18 7 -18 1Z',k.shade);
       cut(c,'M-5 -2 Q0 -3 2 3 Q5 8 8 2 L11 -8 15 -14 14 -5 10 6 Q7 13 1 11 Q-4 10 -5 4Z',k.shade);
@@ -92,11 +165,11 @@
   };
   // Draw in the paper slip's local coordinates so the pinch follows its edge
   // through its actual rotation, lift and withdrawal.
-  window.paintWilderHand=function paintWilderHand(c,pose,x,y,size,flex,layer){
+  window.paintWilderHand=function paintWilderHand(c,pose,x,y,size,flex,layer,withSleeve=true){
     c.save();c.translate(x,y);c.scale(size,size);
     c.rotate((pose==='share'?-.11:-.045)+.024*(flex-.5));
     c.lineCap='round';c.lineJoin='round';
-    if(layer!=='front')supportingHand(c,skin[pose]);
+    if(layer!=='front')supportingHand(c,skin[pose],withSleeve);
     if(layer!=='back')thumb(c,skin[pose],flex);
     c.restore();
   };

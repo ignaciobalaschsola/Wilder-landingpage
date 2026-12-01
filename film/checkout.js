@@ -33,33 +33,63 @@
   // The left palm and the far knuckles sit behind the phone. A little finger
   // takes its weight along the bottom edge while the thumb steadies the near rail.
   function holdingHand(c){
-    cut(c,'M-112 157 C-102 143 -93 126 -92 111 C-92 98 -98 84 -98 67 C-99 49 -95 36 -88 23 L-70 -7 C-62 -19 -43 -21 -24 -20 L34 -24 C48 -25 58 -31 65 -30 C71 -30 75 -27 76.6 -22.8 C77.7 -18.6 75.8 -15 74 -12 C80 -10 82 -3 80 4 L77 11 Q82 18 77 28 Q73 38 68 45 L59 77 C56 96 47 110 34 122 C23 133 7 138 -9 141 C-22 144 -36 153 -47 162 L-64 159 -106 143Z',skin);
-    cut(c,'M69 -27 C74 -25 75 -20 71.8 -15.7 Q81 -9 77 1 Q73 6 72 12 Q79 17 73 27 L66 42 57 59 51 65 56 10Z','#9f6b51');
-    cut(c,'M-97 66 C-93 91 -85 102 -70 109 C-63 116 -51 118 -36 126 C-22 133 -9 132 2 131 C-10 140 -22 140 -33 146 Q-45 152 -54 162 L-67 158 C-62 148 -63 141 -70 132 C-78 124 -86 119 -91 108 C-91 94 -98 85 -97 66Z','#a77052');
-    // The cuff follows the wrist ellipse. The cloth opens gradually towards the elbow.
-    cut(c,'M-108 138 C-93 143 -76 151 -55 154 L-47 159 Q-48 168 -61 179 L-136 364 -222 327 -127 162Z','#607f88');
-    cut(c,'M-108 138 Q-84 149 -52 155 L-47 159 Q-49 166 -55 170 C-71 167 -96 158 -114 151Z','#8a9e9d');
-    cut(c,'M-108 153 C-90 159 -71 164 -57 169 L-64 176 Q-89 170 -119 159Z','#506e77');
-    line(c,'M-109 149 Q-89 159 -54 166','#b1c0b8',.8);
+    const palm=c.createLinearGradient(-101,40,-23,136);
+    palm.addColorStop(0,'#c38b67');palm.addColorStop(.52,skin);palm.addColorStop(1,'#a56f53');
+    window.paintWilderSleeve(c,[-254,506],[-133,294],[-81,151],28,'phone');
+    cut(c,'M-108 151 C-103 137 -101 122 -100 109 C-101 97 -101 79 -100 63 C-99 47 -94 33 -86 20 L-73 -3 C-66 -14 -60 -19 -49 -20 L47 -27 Q58 -28 65 -29.5 C72 -31 79 -27 80 -19 C80 -14 77 -8 75 -5 Q82 1 80 10 L76 17 Q81 22 77 30 L66 44 60 77 C54 100 44 117 28 126 Q17 132 2 135 C-17 138 -31 146 -49 162 Q-66 165 -86 157Z',palm);
+    cut(c,'M-98 59 Q-101 82 -96 104 C-92 115 -84 121 -74 127 Q-65 132 -57 142 C-58 133 -67 120 -76 113 C-90 103 -94 86 -93 69Z','#aa7355');
+    cut(c,'M-97 61 Q-93 42 -82 27 L-77 20 C-82 32 -88 46 -89 61 L-92 83 Q-94 72 -97 61Z','#ca9270');
+    line(c,'M-94 109 Q-87 119 -77 125 M-85 122 Q-77 130 -70 133 M-44 143 Q-53 137 -55 127','#ab755a',.9);
+    farFingers(c,false);
+    // The folded cuff follows the wrist ellipse. Its cloth continues into the blue sleeve.
+    cut(c,'M-109 139 Q-85 145 -53 152 L-47 158 Q-49 167 -55 172 C-75 169 -99 159 -115 153Z','#8a9e9d');
+    cut(c,'M-112 151 Q-86 162 -54 168 L-57 173 Q-85 168 -116 156Z','#546f78');
+    line(c,'M-110 148 Q-86 158 -52 165','#b0c1ba',1);
+  }
+  // The nail faces the viewer on the distal segment. The outer joint turns down
+  // behind the rail; successively shorter pads expose less of the ring finger.
+  function wrappedPad(c,x,y,length,r,angle,fill,front){
+    c.save();c.translate(x,y);c.rotate(angle);
+    if(front){
+      // Only the distal pad wraps over the glass. The lower return of the
+      // finger is already behind the frame and disappears into the palm.
+      c.beginPath();c.moveTo(-2,-r*1.6);c.lineTo(length+3,-r*1.6);
+      c.lineTo(length+3,r*.55);c.quadraticCurveTo(length*.74,r*1.20,length*.48,r*.91);
+      c.lineTo(-2,r*.92);c.closePath();c.clip();
+    }
+    const colour=c.createLinearGradient(0,-r,0,r*2.7);
+    colour.addColorStop(0,'#d09975');colour.addColorStop(.47,fill);colour.addColorStop(1,'#9b674d');
+    c.beginPath();c.moveTo(.4,-r*.45);
+    c.bezierCurveTo(.8,-r*.94,length*.22,-r*1.14,length*.40,-r);
+    c.bezierCurveTo(length*.77,-r*1.12,length*.99,-r*.69,length,r*.37);
+    c.bezierCurveTo(length*1.02,r*1.45,length*.77,r*2.38,length*.40,r*2.79);
+    c.bezierCurveTo(length*.23,r*2.97,length*.10,r*2.56,length*.07,r*2.05);
+    c.quadraticCurveTo(length*.43,r*1.46,length*.53,r*1.06);
+    c.bezierCurveTo(length*.36,r*.85,length*.11,r*.79,.50,r*.25);
+    c.quadraticCurveTo(-.30,-r*.03,.4,-r*.45);c.closePath();c.fillStyle=colour;c.fill();
+    c.save();c.scale(length/23,r/7.8);
+    cut(c,'M1.9 -4.5 Q2.8 -7.3 7.3 -7.2 Q10.8 -7.1 12.9 -5.3 Q15.2 -1.7 13.7 1.9 Q12 4.1 8.2 4.0 Q5.4 3.6 3.3 2.2 Q5.0 .2 3.5 -2.4Z','#d4a080');
+    line(c,'M3.3 -4.4 Q6 -6.4 10.1 -5.9 M3.1 -2.5 Q5.1 .6 4.2 2.1','#e6b797',.8);
+    line(c,'M16.4 -3.1 Q18.4 .3 16.8 4.2 M18.1 -2.4 Q19.3 .4 18.5 2.2','#ac7658',.8);
+    c.restore();c.restore();
+  }
+  function farFingers(c,front){
+    wrappedPad(c,56.9,-27.1,23.2,7.3,.20,'#bc815e',front);
+    wrappedPad(c,58.4,-7.5,23.5,7.7,.15,'#bf8460',front);
+    wrappedPad(c,62.2,15.2,18.3,6.5,.32,'#af7657',front);
   }
   function grippingFingers(c){
-    // The thumb has a fleshy base, an angled distal joint and a short nail.
-    cut(c,'M-95 65 C-99 53 -97 40 -92 29 C-88 20 -82 12 -78 4 C-75 -3 -72 -11 -65 -14 C-61 -16 -57 -14 -56 -10 C-54 -5 -57 1 -60 7 C-64 13 -67 18 -68 25 C-69 36 -75 48 -82 53 C-88 58 -90 62 -90 68Z',skin);
-    cut(c,'M-72 13 C-69 7 -67 2 -62 0 C-59 -1 -58 -4 -57 -6 C-57 0 -60 6 -63 11 C-67 17 -68 22 -69 28 Q-71 36 -76 40 C-73 32 -75 22 -72 13Z','#cd9270');
-    cut(c,'M-67 -6 C-65 -11 -62 -13 -59 -12 C-55 -11 -56 -7 -58 -3 L-61 2 Q-63 4 -66 2 Q-70 1 -67 -6Z','#e7b997');
-    line(c,'M-79 14 Q-76 12 -73 13 M-81 17 Q-79 16 -77 16','#a97456',.8);
-    line(c,'M-92 62 C-89 51 -83 48 -79 46','#a77154',1);
-    // The index lies high and obliquely; the longer middle pad reaches further
-    // onto the bezel. Only the palmar edge of the ring finger clears the case.
-    cut(c,'M76 -24 C73 -28 67 -30 62.5 -30.2 C59.7 -30.5 57.1 -29.1 57.3 -26.4 C57.3 -23.2 60.4 -21.4 64.8 -19.8 L70.8 -16.3 Q74.4 -13.6 76.2 -17.9 Q77.4 -21 76 -24Z',skin);
-    cut(c,'M58.7 -26.7 C59.2 -29.3 61.6 -29.4 64.2 -28.3 Q67.1 -27 68.3 -24.9 L65 -22.6 Q62.6 -22.1 60 -24.1 Q58.7 -25.1 58.7 -26.7Z','#dca688');
-    cut(c,'M79 -3 C78 -8 73 -12 69 -13 C65 -15 61 -13 60.1 -9 C59.5 -6 61 -3 64 0 C67 3 71 5 74 6 Q78 7 79 4Z','#bd8261');
-    cut(c,'M61.6 -9.5 Q62.6 -13 66 -12 Q70 -11 71 -7 L68 -5 Q64 -4 62.1 -6Z','#e2ae90');
-    cut(c,'M77 22 C76 18 72.8 13.3 69.2 12.7 C66.2 12.1 64.2 13.7 64.7 16.9 C65.3 20.7 68.1 24.7 71 27.1 L73 29 Q76.5 30.7 78.1 26.6Z','#ad7658');
-    cut(c,'M65.9 16.9 Q65.1 13.8 67.7 13.6 Q71 13.9 73.1 18.3 Q72.5 20.7 70.7 20.7 Q68.5 20.5 65.9 16.9Z','#be8a69');
-    // The curled little finger supports the lower rail without covering the glass.
-    cut(c,'M-8 125.8 C0 125.8 12 124.8 19.5 123.8 C23.8 123.2 25.1 124.5 23.7 126.2 C21.6 129.5 15.5 132.1 9.8 132.7 C3 133.6 -5.2 133.3 -9.1 131.7 Q-13.6 129 -8 125.8Z','#b67c5c');
-    line(c,'M7 131 Q14 132 21 129','#9c6a50',.8);
+    const thumb=c.createLinearGradient(-99,25,-57,29);
+    thumb.addColorStop(0,'#ad7557');thumb.addColorStop(.55,'#c48c68');thumb.addColorStop(1,'#d39b75');
+    cut(c,'M-97 68 C-101 54 -97 38 -89 24 L-78 3 C-75 -3 -72 -11 -65 -14 C-61 -16 -57 -14 -56 -10 C-54 -5 -57 2 -60 8 C-64 17 -69 23 -70 31 C-72 41 -78 48 -85 54 Q-93 59 -94 68Z',thumb);
+    cut(c,'M-67 -6 C-65 -11 -62 -13 -59 -12 C-55 -11 -56 -7 -58 -3 L-61 2 Q-63 4 -66 2 Q-70 1 -67 -6Z','#e4b495');
+    line(c,'M-67 -.4 Q-65 1.9 -62 1.6 M-65.4 -9.1 Q-63.7 -11.2 -61.7 -11.3','#f1c7a6',.72);
+    line(c,'M-82 13 Q-77 11 -73 13 M-82 16 Q-78 14.8 -75 16.2 M-91 46 Q-87 39 -86 32','#ae7757',.85);
+    farFingers(c,true);
+    // The pinky lies underneath the chassis, with a sliver of nail at its outer end.
+    cut(c,'M-11 125.8 C1.2 125.6 12.8 124 20.7 122.6 Q25.4 121.9 26.4 124.3 C27.4 127.5 21.3 130.7 16 132.1 Q4 135 -6 133 Q-12 131.8 -13 129.6Z','#b77c59');
+    cut(c,'M17.3 125.4 Q21 123.1 23.8 123.3 Q26.1 123.4 26.1 125.1 Q25.3 126.6 21.8 127.5 L17.5 128.1Z','#d8a384');
+    line(c,'M-1 131.4 Q3.8 132.6 8.1 131.7 M11 130.7 Q13 129.3 13.3 126.5','#99694e',.78);
   }
   // Both scenes show this traveller holding the same device from behind the bezel.
   window.paintWilderPhoneGrip=(c,front)=>front?grippingFingers(c):holdingHand(c);
@@ -170,32 +200,76 @@
     c.restore();
   }
 
-  // A three-quarter view of the right hand. The index bends at both joints and
-  // leads the tap; the folded fingers sit under its knuckle, along the palm.
-  function tappingHand(c,x,y,press){
-    c.save();c.translate(x,y);c.rotate(-.08+.05*press);
-    if(press>0){
-      c.save();c.globalAlpha=.18*press;c.fillStyle='#32273c';c.beginPath();c.ellipse(1.7,2.4,4.5,1.8,-.25,0,Math.PI*2);c.fill();c.restore();
+  // The travelling wrist stops above the checkout first. Three fixed-length
+  // phalanges then turn at the MCP, PIP and DIP joints to land the index pad.
+  function tappingHand(c,x,y,extension,press,retreat){
+    const lengths=[23,17,13];
+    const resting=[.18,.16,.15], down=[.34,.47,.59];
+    const knuckle=[0,0];
+    for(let i=0;i<3;i++){
+      knuckle[0]+=lengths[i]*Math.cos(down[i]);
+      knuckle[1]-=lengths[i]*Math.sin(down[i]);
     }
-    const pad=-2-press*.65;
-    cut(c,'M'+pad+' .1 C-2.6 -2.4 -.8 -4.7 3.2 -6.8 C9.8 -9.7 15.2 -13.6 21.3 -17.5 C24.5 -19.6 27.9 -24.4 33.1 -26.7 C42.4 -31.1 51.2 -35.6 59.1 -39.4 C64.2 -42.1 69.2 -44.4 73.8 -43.2 C78 -42.3 81.2 -38.5 85.4 -35.7 C96.1 -29.1 103.4 -22.3 114.2 -17.3 L144.6 -4.6 135.2 29.4 123.3 34 C114.8 30.7 109.9 26.4 103.2 22 C92.1 15.2 84 9.6 75.1 5.2 C69.2 2.6 65.6 1.8 62.9 4.4 C59 7.8 57.2 15.3 55 21.1 C53.6 25.5 51.6 28.4 48.8 28.2 Q45.9 27.8 44.9 25.5 C43.6 27.8 41.5 28 39.5 26.6 Q36.1 24.9 34.4 21.5 C32.3 19.6 30.1 15.2 28.7 10.8 C26.9 5.1 27.7 -.4 28.7 -7.4 L29.5 -12.7 C25 -11.2 22.2 -8.7 17.4 -5.6 C12.3 -2 8.6 .8 4.5 2.6 C1.5 4 -.6 3.5 '+pad+' .1Z',skin);
-    // The three flexed fingers hang below the back of the hand. Each flank runs
-    // from its knuckle into its neighbour; their pads curl back towards the palm.
-    cut(c,'M30.1 -14.1 C29.5 -6.3 28.4 1.6 29.3 7.5 C30 13.6 32.7 18.5 35 20.6 C32.2 13.8 32.3 8.7 33.1 2.9 L35.7 -11.9Z','#a57054');
-    cut(c,'M41.9 -14.1 C38.3 -11.4 36.8 -5.8 36 1.1 L34.8 10.4 C34.4 16.8 36.6 23.6 40.1 26.7 Q42.7 28.4 44.8 25.6 C41.7 21.9 40 17.1 40.4 12.1 C40.7 7.7 42.1 1.4 43.3 -2.3 Q45 -8.7 41.9 -14.1Z','#aa7355');
-    cut(c,'M51.6 -4.1 C48.1 -.8 46.9 3.7 45.9 9.4 C44.5 16.7 44.6 22.8 47.4 26.8 Q49.5 29.5 52.2 26.9 C50.7 23.6 50.8 19.4 51.8 15.5 Q54 8 54.2 3.8 Q54.1 -.7 51.6 -4.1Z','#ad7658');
-    line(c,'M34.4 21.5 C32.3 17.3 31.8 12.2 32.8 6 C33.8 -.1 34.4 -6.5 36.7 -11.6 Q39.3 -16.7 45.2 -19.4 M44.9 25.5 C41.8 20.7 41.4 15.3 42.6 9.2 C43.9 2.3 45.2 -2.2 48.5 -5.5','#96644c',1.15);
-    line(c,'M34.2 16.2 Q33.3 11.6 34.1 6.7 Q35.5 -3 37.1 -7.3 M44.2 19.3 Q42.8 15.3 44 9.7 Q45.5 1.7 47.1 -1.7','#cd9673',1.05);
-    line(c,'M53.8 -22.7 Q58.7 -25.8 62 -26.6 M66.2 -30.4 Q69.3 -32.1 72.7 -31.8','#bf8562',1);
-    // In this angle the thumb tucks behind the fingers. Only its web remains
-    // visible where the fingers meet the heel, so no loose fingertip crosses the palm.
-    cut(c,'M61.9 4.8 Q67.2 -.3 75.8 3.6 C87.8 8.9 95.7 16 110.8 22.5 L126.1 26.5 123.7 33.1 Q115.6 30.4 104.1 22.4 C94.7 16.7 84.9 9.4 74.4 5.6 Q65.9 1.9 61.9 4.8Z','#a97256');
-    cut(c,'M-.2 -1.3 Q.7 -4.3 5.4 -6.5 Q8.7 -8.3 10.6 -8.4 Q12.4 -8.3 12.1 -6.5 C11 -4 8.6 -2.7 6.2 -1.3 Q2.6 .7 .8 .6Z','#e5b899');
-    line(c,'M19.5 -13.1 Q21.3 -14.1 23.1 -13.6 M28.1 -19.8 Q30 -20.6 32 -19.6','#a57054',.8);
-    line(c,'M34.1 15.6 Q35.4 18.8 36.6 20.3 M39.5 19.8 Q41.4 22.2 42.1 24.2 M48.2 22.2 Q49.8 23.9 50.1 25.9','#cc9270',1.25);
-    cut(c,'M119.7 -16 C130 -13.2 139 -10 146.4 -5.9 L155 -2.7 143.5 35.1 128.4 35.8 117.1 29.4 C123.8 15.4 126.2 -1.1 119.7 -16Z','#899e9d');
-    cut(c,'M136 -11 C150.5 -6.6 169.8 .5 183.6 5.8 L397 89.2 367 160 159.8 63.8 125.9 36 C133.5 19.7 137.9 4.7 136 -11Z','#607f88');
-    line(c,'M132.6 -9.2 Q135 12.2 123.5 32.4','#a5b4ac',1);
+    function segment(start,i){
+      const a=resting[i]+(down[i]-resting[i])*extension;
+      return {x:start.x-lengths[i]*Math.cos(a),y:start.y+lengths[i]*Math.sin(a),a};
+    }
+    const pip=segment({x:knuckle[0],y:knuckle[1]},0), dip=segment(pip,1), tip=segment(dip,2);
+    function edge(j,offset){return [j.x+Math.sin(j.a)*offset,j.y+Math.cos(j.a)*offset];}
+    c.save();c.translate(x,y);
+    if(press>0){
+      c.save();c.globalAlpha=.20*press;c.fillStyle='#32273c';c.beginPath();
+      c.ellipse(tip.x+.7,tip.y+2.7,5.1+press*.7,1.8,-.25,0,Math.PI*2);c.fill();c.restore();
+    }
+    const elbowReturn=Math.min(62,retreat*.28);
+    window.paintWilderSleeve(c,[437-1.6*elbowReturn,155],[248-elbowReturn,59],[125,5],23,'phone');
+    // Little, ring and middle fingers overlap progressively nearer the viewer.
+    cut(c,'M66 -18 C75 -18 79 -11 78 -2 Q76 9 66 16 Q60 22 56 21 C53 20 53 17 54 13 L58 1 Q59 -10 66 -18Z','#9f6b50');
+    cut(c,'M53 -17 C61 -21 71 -16 70 -8 C69 0 64 6 62 13 Q60 22 56 25 Q52 28 49 25 C46 23 47 18 47 13 L47 -1 Q48 -13 53 -17Z','#ac7657');
+    cut(c,'M41 -19 C49 -23 59 -17 59 -11 C59 -4 53 0 50 6 Q48 11 47 17 Q46 24 43 25 Q39 26 37 22 C33 17 32 10 33 2 Q33 -9 36 -15Z','#b97f5e');
+    cut(c,'M34.5 -6 C37 -12 40 -16 46 -18 Q51 -19 53 -15 Q46 -13 44 -8 Q39 -4 37 2 L35 11 Q32.5 4 34.5 -6Z','#a26a4f');
+    cut(c,'M52 -7 Q55 -12 60 -12 Q62 -11 60 -8 Q55 -4 53 3 L50 10 Q49 3 52 -7Z','#98664d');
+    line(c,'M36.2 4.1 Q36.1 12.2 39.1 17.4 M48.5 15.4 Q49.4 20.1 51.3 22.4','#a16b50',.85);
+    line(c,'M38.4 15.9 Q39 20.8 41.4 22.7 M51.1 22.5 Q53 24.9 55 23.6 M63.2 14 Q66 12.6 67.2 10.1','#d1946e',.95);
+    const tone=c.createLinearGradient(64,-39,77,32);
+    tone.addColorStop(0,'#cb9270');tone.addColorStop(.42,'#bd8360');tone.addColorStop(1,'#a97153');
+    // One contour connects the moving fingertip through the knuckles to the
+    // wrist and back along the thumb web. There are no seams between joints.
+    c.beginPath();c.moveTo(tip.x-2.1-press*.55,tip.y+.5);
+    c.quadraticCurveTo(tip.x-2.7,tip.y-3.1,...edge(tip,-3.6));
+    c.quadraticCurveTo(...edge(dip,-4.1),...edge(dip,-4.8));
+    c.bezierCurveTo(dip.x+5,dip.y-6.3,pip.x-4,pip.y-6.1,...edge(pip,-7));
+    c.bezierCurveTo(pip.x+5,pip.y-8.5,knuckle[0]-5,knuckle[1]-8.2,knuckle[0]+1,knuckle[1]-10);
+    c.bezierCurveTo(57,-37,64,-45,72,-44);c.bezierCurveTo(84,-42,93,-32,102,-28);
+    c.quadraticCurveTo(117,-20,130,-17);c.lineTo(137,-11);c.lineTo(132,29);
+    c.quadraticCurveTo(121,32,112,25);c.bezierCurveTo(104,21,99,19,92,18);
+    c.bezierCurveTo(79,20,73,16,66,15);c.bezierCurveTo(60,15,53,18,48,18.3);
+    c.bezierCurveTo(42.4,19.1,38.2,16.3,39.1,11.9);c.bezierCurveTo(40,8.2,43.5,5.9,48,4.1);
+    c.quadraticCurveTo(56,1,62,-4.6);c.quadraticCurveTo(58,-9.6,55,-12.1);
+    c.quadraticCurveTo(52,-14,knuckle[0]-3,knuckle[1]+4);
+    c.bezierCurveTo(knuckle[0]-8,knuckle[1]+7,pip.x+6,pip.y+4.4,...edge(pip,4.5));
+    c.quadraticCurveTo(dip.x+5,dip.y+3.1,...edge(dip,3.8));
+    c.bezierCurveTo(dip.x-4,dip.y+5.0,tip.x+6.6,tip.y+4.2,tip.x+2,tip.y+3.1-press*.6);
+    c.quadraticCurveTo(tip.x-1.1,tip.y+2.8-press*.8,tip.x-2.1-press*.55,tip.y+.5);
+    c.closePath();c.fillStyle=tone;c.fill();
+    cut(c,'M56 -31 Q63 -38 70 -40 Q76 -42 82 -37 Q73 -39 67 -35 L61 -32Z','#d49b76');
+    cut(c,'M62 -4.7 Q68 -8 75 -13 C81 -17 85 -23 86 -27 Q86 -18 81 -13 Q76 -7 68 -2 L58 1.5Z','#aa7455');
+    cut(c,'M88 14 Q100 13 107 17 Q118 22 132 22 L130 29 Q123 31 113 25 L100 20Z','#a77053');
+    // The thumb crosses the curled middle and ring fingers. Its underside
+    // folds back into the thenar pad while the nail stays on the distal joint.
+    cut(c,'M41 14 Q44 18 49 16.7 Q55 15.8 60 12.3 Q65 9 70 9 Q74.7 9 80 11.6 Q75.5 11 72 12.1 Q66 13.4 61 16.1 Q55 19.2 49.2 19.5 Q42.1 19.5 40.1 16.7Z','#a2694d');
+    cut(c,'M48.4 5.3 Q55.7 1.3 60.7 -2.1 Q65.2 -5.0 71.8 -6 Q66.1 -3.2 63.0 .1 L55.5 5.4 49.8 7.7Z','#cc926b');
+    line(c,'M68.3 -15.1 Q72 -17.9 75 -19.2 M73 -13.1 Q76.4 -15.1 77.3 -16 M106.7 11.4 Q112 14.2 117.2 12.7','#ad785a',.85);
+    cut(c,'M39.8 11.6 Q42 7.5 46.4 6.8 Q50.1 6.2 51.8 9.1 Q53.0 12.4 50.1 15.6 Q47.9 17.8 44.3 16.9 Q40.3 16.0 39.8 11.6Z','#d8a482');
+    line(c,'M40.8 11.4 Q41.8 14.8 44.7 16 M54.5 5.9 Q57.4 9.2 57.4 12.6 M57 5.5 Q59.1 8.4 59 10.2','#a77155',.80);
+    // The short nail follows the distal phalanx. The pad broadens on contact.
+    c.save();c.translate(tip.x,tip.y);c.rotate(-tip.a);
+    cut(c,'M-.8 -.5 Q-.4 -3.4 3.2 -4.2 Q7.2 -5.0 10.9 -4.5 Q12.5 -4.0 11.7 -1.6 Q10.9 .3 7.1 .9 Q3.0 2.0 .4 1.0Z','#e0ad8e');
+    line(c,'M.7 -.8 Q1.1 .5 2.4 .9 M3.1 -3.5 Q6.6 -4.1 9.7 -3.8','#efc4a4',.66);c.restore();
+    c.save();c.translate(dip.x,dip.y);c.rotate(-dip.a);line(c,'M-1.9 -3.1 Q-.1 -1.6 -.2 .1 M.4 -3.4 Q1.4 -2.3 1.4 -1.3','#ac7657',.76);c.restore();
+    c.save();c.translate(pip.x,pip.y);c.rotate(-pip.a);line(c,'M-2.7 -5.3 Q-.5 -4.4 .5 -2 M.1 -5.7 Q2.1 -4.5 2.9 -3','#ab7556',.81);c.restore();
+    cut(c,'M121 -19 Q128 -17 137 -14 C143 -2 142 16 132 32 L119 26 C126 14 128 -3 121 -19Z','#899e9d');
+    line(c,'M133.7 -13.1 Q139.4 5.1 129.5 27.6','#aabbb5',.95);
     c.restore();
   }
 
@@ -217,7 +291,7 @@
     // The top corner clears the moving hand before the first frame of the shared table pan.
     const offscreen=Math.max(0,h+6+140*scale-centreY);
     const y=centreY+arrival*offscreen+exit*h*.09;
-    const contact=ease(.431,.465,t)*(1-ease(.489,.52,t));
+    const contact=ease(.450,.466,t)*(1-ease(.490,.507,t));
     const tilt=-.031+.105*arrival+.14*exit+.009*contact;
     c.setTransform(scale*pw/w,0,0,scale*ph/h,x*pw/w,y*ph/h);
     c.lineJoin='round';c.lineCap='round';
@@ -237,8 +311,12 @@
     if(receipt>0)slidePage(c,receipt,()=>confirmation(c,content,receipt));
     box(c,-16.5,111.7,33,1.8,.9,'#a6a595');
     grippingFingers(c);
-    const reach=ease(.335,.455,t)*(1-ease(.495,.62,t));
-    if(reach>0)tappingHand(c,31+(1-reach)*(w/scale*.57+42),97.5+(1-reach)*27,contact);
+    const reach=ease(.327,.428,t)*(1-ease(.515,.623,t));
+    if(reach>0){
+      const extension=ease(.414,.458,t)*(1-ease(.494,.528,t));
+      const retreat=(1-reach)*(w/scale*.57+42);
+      tappingHand(c,41+retreat,96.8+(1-reach)*22,extension,contact,retreat);
+    }
     c.restore();
   };
 })();

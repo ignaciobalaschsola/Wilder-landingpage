@@ -334,14 +334,79 @@
       c.restore();
     }
   }
-  function paperGrip(c,x,y,angle,edge,reach,travel,pose,layer='both'){
+  // The axis passes through the pad on the right, towards the top corner.
+  // After the reverse is caught, the wrist lowers the whole envelope onto the table.
+  const turnPinX=206, turnPinY=-52;
+  function envelopeTurn(turn){
+    const angle=Math.PI*ease(.045,.79,turn);
+    return {
+      angle, height:Math.sin(angle), depth:Math.cos(angle),
+      y:mix(turnPinY,-turnPinY,ease(.80,1,turn)),
+      release:ease(.06,.32,turn)*(1-ease(.57,.775,turn))
+    };
+  }
+  function turnHand(c,rig,reach,travel,layer){
     if(reach<=0)return;
-    const side=Math.sign(edge);
-    c.save();c.translate(x,y);c.rotate(angle);c.scale(side,1);
-    c.translate(Math.abs(edge)+travel*(1-reach),8+(1-reach)*34);
-    c.rotate(side<0?.72:.29);
-    window.paintWilderHand(c,pose,0,0,.64,reach,layer);
+    c.save();c.translate(turnPinX+travel*(1-reach),rig.y+34*(1-reach));
+    c.rotate(.23-.18*rig.height);
+    if(layer==='front'){
+      // Move only the thumb about its basal joint. The index remains at (0,0).
+      c.translate(56,31);c.rotate(.32*rig.release);c.translate(-56,-31);
+    }
+    window.paintWilderHand(c,'ticket',0,0,.68,1,layer);
     c.restore();
+  }
+  const faceBounds={x:-213,y:-99,w:426,h:203};
+  let envelopeFront,envelopeBack;
+  function envelopeFace(front,to,date){
+    const key=front?JSON.stringify([to,date,document.fonts.check('16px WilderOutfit')]):'folds';
+    const previous=front?envelopeFront:envelopeBack;
+    if(previous?.key===key)return previous.image;
+    const image=document.createElement('canvas'), b=faceBounds, density=2.5;
+    image.width=Math.ceil(b.w*density);image.height=Math.ceil(b.h*density);
+    const g=image.getContext('2d');g.scale(image.width/b.w,image.height/b.h);
+    g.translate(-b.x,-b.y);g.lineJoin='round';g.lineCap='round';
+    if(front)address(g,to,date);else{back(g,0);pocket(g,0);}
+    if(front)envelopeFront={key,image};else envelopeBack={key,image};
+    return image;
+  }
+  function turningPaper(c,rig,to,date){
+    const front=rig.depth>=0;
+    if(rig.height<.001){
+      c.save();c.translate(0,rig.y-(front?turnPinY:-turnPinY));
+      if(front)address(c,to,date);else{back(c,0);pocket(c,0);}
+      c.restore();return;
+    }
+    const b=faceBounds, face=envelopeFace(front,to,date);
+    // At a given height the sheet is a level span. Its distance from the
+    // camera changes its width, so the far edge narrows around the fixed pad.
+    function span(artY){
+      const lever=(front?artY:-artY)-turnPinY;
+      const z=lever*rig.height, k=1150/(1150-z);
+      return {
+        x:turnPinX+k*(b.x-turnPinX+.10*z), y:rig.y+k*lever*rig.depth,
+        width:b.w*k
+      };
+    }
+    if(Math.abs(rig.depth)>.012){
+      const strips=24, row=face.height/strips;
+      let a=span(b.y);
+      for(let i=0;i<strips;i++){
+        const next=span(b.y+b.h*(i+1)/strips),dy=next.y-a.y;
+        // Extend the same source pixels past the join so antialiased edges
+        // still cover one another when the camera rotates the whole table.
+        const height=Math.min(face.height-i*row,row+Math.min(row*.25,1.35*row/dy));
+        c.save();c.transform(a.width/face.width,0,(next.x-a.x)/row,dy/row,a.x,a.y);
+        c.drawImage(face,0,i*row,face.width,height,0,0,face.width,height);
+        c.restore();a=next;
+      }
+    }
+    if(Math.abs(rig.depth)<.03){
+      const top=span(-80*envelopeHeight),bottom=span(82*envelopeHeight);
+      const left=Math.min(top.x,bottom.x)+4,right=Math.max(top.x+top.width,bottom.x+bottom.width)-4;
+      line(c,left,rig.y,right,rig.y,'#977d59',2.2*rig.height);
+      line(c,left,rig.y-.55,right,rig.y-.55,'#eedbb5',.8);
+    }
   }
   // Paper inside the pocket is accessible at the thumb notch. Approach from above the
   // mouth and pinch the upper edge. The sleeve then runs up towards the edge of frame.
@@ -355,22 +420,15 @@
   function invitation(c,t,kind,data){
     const agency=kind==='brief', invite=kind==='invite';
     const turn=invite?ease(.07,.22,t):1;
-    const airborne=Math.sin(Math.PI*turn);
+    const rig=envelopeTurn(turn);
     const transform=c.getTransform(), unit=Math.hypot(transform.a,transform.b);
     const rightOfDesk=(c.canvas.width-transform.e)/unit+200;
     const turnGrip=invite?Math.max(data.deliveryGrip||0,ease(0,.065,t))*(1-ease(.22,.285,t)):0;
-    const turnX=207+airborne*5,turnY=-17*airborne-4;
-    deskShadow(c,airborne);
+    deskShadow(c,rig.height);
     if(turn<1){
-      // Turn the envelope over its long edge. Its full fore-edge and desk shadow
-      // remain visible at the instant the address rolls away from the viewer.
-      const depth=Math.cos(Math.PI*turn);
-      paperGrip(c,0,turnY,0,turnX,turnGrip,rightOfDesk,'ticket','back');
-      c.save();c.translate(5*airborne,-18*airborne);
-      c.transform(1,-.027*airborne,-.13*airborne,Math.max(.012,Math.abs(depth)),0,0);
-      if(depth>0)address(c,data.to,data.date);else{back(c,0);pocket(c,0);}
-      c.restore();
-      paperGrip(c,0,turnY,0,turnX,turnGrip,rightOfDesk,'ticket','front');
+      turnHand(c,rig,turnGrip,rightOfDesk,'back');
+      turningPaper(c,rig,data.to,data.date);
+      turnHand(c,rig,turnGrip,rightOfDesk,'front');
       return;
     }
     const open=ease(invite?.22:.01,invite?.38:.16,t)*(1-ease(.91,.995,t));
@@ -388,7 +446,8 @@
     const sheetY=mix(seatedTop,liftedTop,lift)-5*move-8*slipping;
     const sheetAngle=-.026*tip+.075*slipping;
     const reach=ease(outStart-.055,outStart,t)*(agency||pass?1:1-ease(.875,.939,t));
-    c.save();c.translate(0,10*open);back(c,open);
+    c.save();c.translate(0,10*open);
+    turnHand(c,rig,turnGrip,rightOfDesk,'back');back(c,open);
     if(leave<1){
       topGrip(c,sheetX,sheetY,sheetAngle,7,1,reach,rightOfDesk,agency?'share':'ticket','back');
       paintSheet(c,sheetX,sheetY,sheetAngle,()=>{
@@ -415,35 +474,51 @@
     }
     const pushing=agency?ease(.76,.90,t):returning;
     pocket(c,open,Math.sin(Math.PI*pushing));
-    paperGrip(c,0,turnY,0,turnX,turnGrip,rightOfDesk,'ticket');
+    turnHand(c,rig,turnGrip,rightOfDesk,'front');
     c.restore();
   }
   function ballot(c,t,data){
-    // Drawing, fanning, stacking and lowering happen in that order. At the end
-    // of the shot (.87), both offers are seated for the move along the table.
     const open=ease(.005,.135,t)*(1-ease(.803,.87,t));
-    const rise=ease(.135,.275,t), returnToPocket=ease(.69,.803,t);
-    const lift=rise*(1-returnToPocket);
-    const fan=ease(.275,.375,t)*(1-ease(.585,.69,t));
-    const winner=data.trails?1:0, marked=ease(.462,.538,t);
-    const reach=ease(.091,.135,t)*(1-ease(.79,.845,t));
+    const insert=ease(.697,.803,t), marked=ease(.462,.538,t);
     const transform=c.getTransform(), travel=c.canvas.width/Math.hypot(transform.a,transform.b);
+
+    // The green sleeve lifts the rear edge through the notch. The exposed strip
+    // admits its thumb between the sheets before the other hand takes the front.
+    const rearGrip=ease(.079,.131,t)*(1-ease(.802,.853,t));
+    const edgeGap=ease(.131,.178,t)*(1-ease(.740,.802,t));
+    const rearLift=ease(.175,.272,t)*(1-insert);
+    const rearSlide=ease(.330,.421,t)*(1-ease(.560,.650,t));
+    const rearX=mix(3,101,rearSlide);
+    const rearY=mix(seatedTop-1.5,liftedTop-2,rearLift)-13*edgeGap
+      -3*Math.sin(Math.PI*rearSlide)-(data.trails?4*marked*rearSlide:0);
+    const rearAngle=.048*rearSlide;
+
+    // The left sleeve peels one sheet away while the right wrist holds its
+    // position. The rear card moves outward only after the front starts to clear.
+    const frontGrip=ease(.124,.178,t)*(1-ease(.783,.837,t));
+    const frontLift=ease(.186,.288,t)*(1-insert);
+    const peel=ease(.245,.390,t)*(1-ease(.602,.697,t));
+    const arc=Math.sin(Math.PI*peel);
+    const frontX=mix(-3,-102,peel);
+    const frontY=mix(seatedTop,liftedTop+1,frontLift)+6*arc
+      -(data.trails?0:4*marked*peel);
+    const frontAngle=-.046*peel-.067*arc;
+
     deskShadow(c,0);
     c.save();c.translate(0,10*open);back(c,open);
-    for(const i of [1-winner,winner]){
-      const chosen=i===winner,side=i?1:-1;
-      const x=side*mix(3,96,fan);
-      const y=mix(seatedTop-i*1.5,liftedTop-i*4,lift)-(chosen?5*marked*fan:0);
-      const angle=side*.029*fan;
-      const bend=side*4*(Math.sin(Math.PI*lift)+.6*Math.sin(Math.PI*fan));
-      // The thumbs meet the two exposed upper edges at the notch. They remain attached
-      // while the cards separate, then feed the aligned stack back through the same mouth.
-      const pin=side*10, hand=i?'ticket':'share';
-      topGrip(c,x,y,angle,pin,side,reach,travel,hand,'back');
-      paintSheet(c,x,y,angle,()=>offerCard(c,i?'Cabins & trails':'Fjord & coast',!i,chosen?marked:0,bend));
-      topGrip(c,x,y,angle,pin,side,reach,travel,hand,'front');
-    }
-    pocket(c,open,Math.sin(Math.PI*returnToPocket));
+    const right=[rearX,rearY,rearAngle,19,1,rearGrip,travel,'ticket'];
+    const left=[frontX,frontY,frontAngle,-12,-1,frontGrip,travel,'share'];
+    topGrip(c,...right,'back');
+    paintSheet(c,rearX,rearY,rearAngle,()=>offerCard(c,'Cabins & trails',false,
+      data.trails?marked:0,2.4*Math.sin(Math.PI*rearLift)));
+    topGrip(c,...right,'front');
+    // The rear thumb and left fingertips occupy the gap. The front paper
+    // masks both wherever it overlaps them, regardless of which trip wins.
+    topGrip(c,...left,'back');
+    paintSheet(c,frontX,frontY,frontAngle,()=>offerCard(c,'Fjord & coast',true,
+      data.trails?0:marked,-3.5*Math.sin(Math.PI*frontLift)-6*arc));
+    topGrip(c,...left,'front');
+    pocket(c,open,Math.sin(Math.PI*insert));
     c.restore();
   }
   function payments(c,t,data){
@@ -508,18 +583,14 @@
     }else if(kind==='carry'||kind==='handoff'){
       if(kind==='carry')c.scale(.346,.346);
       if(state.deskContact){c.save();c.globalAlpha*=state.deskContact;deskShadow(c,0);c.restore();}
-      const reach=state.grip||0;
+      const reach=ease(0,.68,state.grip||0);
       const distance=(pw-c.getTransform().e)/(scale*pw/width)+220;
-      paperGrip(c,0,8,0,206,reach,distance,'ticket','back');
+      const rig=envelopeTurn(1-(state.toAddress||0));
+      turnHand(c,rig,reach,distance,'back');
       if(state.sling)mailSling(c,state.sling,false);
-      const rotation=state.toAddress||0;
-      const depth=Math.cos(Math.PI*rotation), edge=Math.sin(Math.PI*rotation);
-      c.save();c.transform(1,0,-.045*edge,Math.max(.011,Math.abs(depth)),0,-8*edge);
-      if(depth<0)address(c,state.deliverTo||data.to,data.date);
-      else{back(c,0);pocket(c,0);}
-      c.restore();
+      turningPaper(c,rig,state.deliverTo||data.to,data.date);
       if(state.sling)mailSling(c,state.sling,true);
-      paperGrip(c,0,8,0,206,reach,distance,'ticket','front');
+      turnHand(c,rig,reach,distance,'front');
     }else if(kind==='invite'||kind==='brief'||kind==='write')invitation(c,t,kind,data);
     else if(kind==='ballot')ballot(c,t,data);
     else if(kind==='shares')payments(c,t,data);
