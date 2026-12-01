@@ -126,3 +126,68 @@ body{margin:0}
   .intro-mark canvas { display: none; }
   .intro-cue { animation: none; }
 }
+
+/* The landscape fills the stage during playback. Pausing restores the scene controls. */
+#wilder-press.wp-trip:not(.wp-playing) .wp-transport {
+  opacity: 1;
+  pointer-events: auto;
+  transition: none;
+}
+#wilder-press.wp-trip .wp-narration { animation: none; }
+#wilder-press.wp-trip .wp-finished .wp-copy h1 { display: block; }
+#wilder-press .wp-finished .wp-narration { margin-top: 10px; }
+#wilder-press .wp-ending {
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 1px;
+}
+#wilder-press .wp-end-survey {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 18px;
+  background: var(--ink);
+  color: #fffaf1;
+  border-radius: 999px;
+  font-weight: 600;
+}
+#wilder-press .wp-film-links { display: flex; gap: 14px; align-items: center; }
+#wilder-press .wp-film-links :is(button,a) {
+  display: inline-flex;
+  align-items: center;
+  padding: 0;
+  min-height: 44px;
+  font-size: 15px;
+  font-weight: 550;
+  background: none;
+  border: none;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+#wilder-press .wp-scene-tools .wp-screen-toggle { display: none; }
+
+/* Keep the illustrated calendars and voting controls visible where a second full phone
+   would cover them. The same app detail is available through the scene toolbar. */
+@media (max-width: 980px), (max-height: 610px) {
+  #wilder-press .wp-phone:not(.wp-phone-open) { display: none; }
+  #wilder-press .wp-scene-tools .wp-screen-toggle {
+    display: block;
+    width: auto;
+    font: 550 13px/1.1 WilderOutfit, sans-serif;
+    min-height: 42px;
+    padding: 0 9px;
+    white-space: nowrap;
+    border-radius: 20px;
+    background: var(--stock);
+    border: 1px solid var(--rule);
+  }
+  #wilder-press .wp-screen-toggle[aria-expanded=true] { color: white; background: var(--ink); }
+  #wilder-press .wp-phone.wp-phone-open { left: auto; right: var(--gutter); }
+}
+@media (max-width: 760px) {
+  #wilder-press .wp-scene-tools label { min-width: 0; }
+  #wilder-press .wp-scene-tools { max-width: 100%; }
+  #wilder-press .wp-scene-tools .wp-picker { max-width: min(42vw, 170px); }
+  #wilder-press .wp-scene-tools button { flex-shrink: 0; }
+}

@@ -22,6 +22,7 @@
   const loading = dialog.querySelector(".survey-loading");
   const frames = new Map();
   let opener;
+  let returnTo;
 
   function showForm(link) {
     const key = link.dataset.survey;
@@ -46,7 +47,37 @@
     }
     loading.hidden = frame.dataset.loaded === "true";
     opener = link;
-    dialog.showModal();
+    if (!dialog.open) dialog.showModal();
+  }
+
+  function syncFromLocation() {
+    const key = new URL(location.href).searchParams.get("survey");
+    if (!Object.hasOwn(titles, key)) {
+      if (dialog.open) dialog.close();
+      const { wilderSurveyReturn, ...state } = history.state || {};
+      const place = wilderSurveyReturn || returnTo;
+      returnTo = null;
+      if (place && Object.hasOwn(titles, place.key)) {
+        // After reloading an open form, Back may restore a different document.
+        // Its original trigger can be restored even though the old node is gone.
+        const links = document.querySelectorAll(`a[data-survey="${place.key}"]`);
+        const original = links[place.index];
+        opener = original || links[0];
+        if (wilderSurveyReturn) history.replaceState(state, "");
+        // Chromium restores the #research anchor after popstate. Put the reader
+        // back at the topic they had open once native history scrolling finishes.
+        requestAnimationFrame(() => {
+          if (dialog.open) return;
+          if (original && Number.isFinite(place.y)) window.scrollTo({ top: place.y, behavior: "instant" });
+          opener?.focus({ preventScroll: Boolean(original) });
+        });
+      }
+      return;
+    }
+    const link = opener?.isConnected && opener.dataset.survey === key
+      ? opener : document.querySelector(`a[data-survey="${key}"]`);
+    returnTo = history.state?.wilderSurveyReturn;
+    if (link) showForm(link);
   }
 
   document.addEventListener("click", event => {
@@ -54,11 +85,40 @@
         event.altKey || event.shiftKey) return;
     const link = event.target.closest("a[data-survey]");
     if (!link || !Object.hasOwn(titles, link.dataset.survey)) return;
-    showForm(link);
     event.preventDefault();
+    const url = new URL(location.href);
+    url.searchParams.set("survey", link.dataset.survey);
+    // Keep filters and film chapters in the URL. Back returns to the page underneath.
+    const state = history.state;
+    const links = [...document.querySelectorAll(`a[data-survey="${link.dataset.survey}"]`)];
+    returnTo = { key: link.dataset.survey, index: links.indexOf(link), y: window.scrollY };
+    const entry = { ...state, wilderSurveyReturn: returnTo };
+    history.replaceState(entry, "");
+    history.pushState({ ...entry, wilderSurvey: link.dataset.survey }, "", url);
+    showForm(link);
   });
-  dialog.querySelector(".survey-close").addEventListener("click", () => dialog.close());
+
+  function dismiss() {
+    if (!dialog.open) return;
+    dialog.close();
+    if (history.state?.wilderSurvey) {
+      history.back();
+    } else {
+      // A shared survey URL can be the first entry in this tab.
+      const url = new URL(location.href);
+      url.searchParams.delete("survey");
+      history.replaceState(history.state, "", url);
+    }
+  }
+  dialog.querySelector(".survey-close").addEventListener("click", dismiss);
+  dialog.addEventListener("cancel", event => {
+    event.preventDefault();
+    dismiss();
+  });
   dialog.addEventListener("close", () => {
     if (!dialog.open) opener?.focus({ preventScroll: true });
   });
+  window.addEventListener("popstate", syncFromLocation);
+  window.addEventListener("pageshow", syncFromLocation);
+  syncFromLocation();
 })();

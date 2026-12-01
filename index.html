@@ -24,32 +24,63 @@
 <header class="welcome-nav">
   <a class="welcome-brand" href="#top" aria-label="Wilder home"><i aria-hidden="true"></i>Wilder</a>
   <nav aria-label="Explore Wilder">
-    <a href="#how">App preview</a>
+    <a href="#how" data-try-dates>Try dates</a>
     <a data-play-trip href="film/Wilder%20-%20A%20trip%20with%20friends.mp4">Play film</a>
-    <a href="#research">Survey results</a>
+    <a href="#research">Results</a>
   </nav>
 </header>
 <div class="welcome-grid">
   <section class="welcome-copy" aria-labelledby="welcome-title">
-    <h1 id="welcome-title">Trips,<br>friends,<br><s>hassle.</s></h1>
-    <p class="welcome-about">We’re building Wilder to find dates your friends can make. Your group picks a trip, and a travel agency plans the details.</p>
+    <h1 id="welcome-title">Trips,<br class="welcome-break"> friends,<br class="welcome-last-break"> <s>hassle.</s></h1>
+    <p class="welcome-about">Find dates your friends can make. Choose a trip together and let a travel agency plan the details.</p>
     <div class="welcome-action">
-      <a class="welcome-cta" data-survey="travellers" href="https://forms.office.com/Pages/ResponsePage.aspx?id=DQSIkWdsW0yxEjajBLZtrQAAAAAAAAAAAAO__SHEHmpUQ0FKQThCUUE1QkdXQldTUzNKSlI3VlZETy4u">Take the traveller survey <span aria-hidden="true">→</span></a>
-      <p>About 7 minutes · Ages 18+ · KTH student research</p>
+      <a class="welcome-cta" aria-describedby="study-details" data-survey="travellers" href="https://forms.office.com/Pages/ResponsePage.aspx?id=DQSIkWdsW0yxEjajBLZtrQAAAAAAAAAAAAO__SHEHmpUQ0FKQThCUUE1QkdXQldTUzNKSlI3VlZETy4u">Take the traveller survey <span aria-hidden="true">→</span></a>
+      <p id="study-details">Your last group trip · KTH study · 7 min · Ages 18+</p>
     </div>
     <a class="welcome-agency" data-survey="agencies" href="https://forms.office.com/Pages/ResponsePage.aspx?id=DQSIkWdsW0yxEjajBLZtrQAAAAAAAAAAAAO__SHEHmpUMUQ2Uks2VVcySlBWV1U0OEVCNkRBOExHUy4u">Work in travel? Take the agency survey <span aria-hidden="true">→</span></a>
   </section>
   <div id="app-preview">
     <section id="how" class="tabs5" aria-labelledby="tabs-heading">
-        <h2 id="tabs-heading">App preview</h2>
-        <p class="tabs-lede">Explore five screens with example people and trips.</p>
+        <h2 id="tabs-heading">Try a sample trip</h2>
         <div class="app-frame">
         <ol class="tabs-row">
-          <li style="--i:0"><div class="tb-phone" role="img" aria-label="In Trips, three offers are ready for Bodø and the Lofoten group has a payment deadline."><div class="tb-screen"><div class="tb-top"><b>Trips</b><span class="tb-plus">+</span></div><p class="tb-seg"><span>Invites</span><span class=on>Planning</span><span>Booked</span><span>Past</span></p>
+          <li style="--i:0"><div class="tb-phone demo-phone" data-demo-offer hidden>
+              <div class="demo-screen" tabindex="-1">
+                <button class="demo-back" type="button" data-all-trips>← All trips</button>
+                <img class="demo-offer-picture" src="img/steps/lofoten-mountains.webp" width="660" height="361" alt="" loading="lazy">
+                <p class="demo-eyebrow">Example agency offer</p>
+                <h4>Fjord &amp; coast</h4>
+                <p class="demo-offer-dates">Lofoten · <span data-offer-dates></span></p>
+                <p class="demo-includes">A cabin by the fjord, transfers and a guided coastal walk.</p>
+                <p class="demo-price"><strong>€350</strong> per person</p>
+                <a class="demo-survey" data-survey="travellers" href="https://forms.office.com/Pages/ResponsePage.aspx?id=DQSIkWdsW0yxEjajBLZtrQAAAAAAAAAAAAO__SHEHmpUQ0FKQThCUUE1QkdXQldTUzNKSlI3VlZETy4u">Take the traveller survey →</a>
+              </div>
+            </div><div class="tb-phone" role="img" aria-label="In Trips, three offers are ready for Bodø and the Lofoten group has a payment deadline."><div class="tb-screen"><div class="tb-top"><b>Trips</b><span class="tb-plus">+</span></div><p class="tb-seg"><span>Invites</span><span class=on>Planning</span><span>Booked</span><span>Past</span></p>
 <div class="tb-trip"><div class="tb-pic a1"></div><h4>Simora</h4><p>Lofoten · Fri 6 to Fri 13 Nov</p><span class="tb-ppl"><b style="--c:#648DE2">M</b><b style="--c:#F59A6B">J</b><b style="--c:#6BC4C0">S</b></span><span class="tb-steps"><i class=on></i><i class=on></i><i class=on></i><i class=on></i><i class=on></i><i class=on></i></span><p class="tb-wait">Pay your share by Mon 2 Nov, 12:00</p></div>
 <div class="tb-trip"><div class="tb-pic a2"></div><h4>Halvoren</h4><p>Bodø · Fri 4 to Tue 8 Dec</p><span class="tb-ppl"><b style="--c:#648DE2">M</b><b style="--c:#F59A6B">J</b><b style="--c:#6BC4C0">B</b></span><span class="tb-steps"><i class=on></i><i class=on></i><i class=on></i><i class=on></i><i></i><i></i></span><p class="tb-wait">3 offers in</p></div>
 <div class="tb-trip"><div class="tb-pic a3"></div><h4>Valdren</h4><p>Finding a time</p><span class="tb-ppl"><b style="--c:#648DE2">M</b><b style="--c:#F59A6B">B</b></span><span class="tb-steps"><i class=on></i><i></i><i></i><i></i><i></i><i></i></span><p class="tb-wait"></p></div></div><nav class="tb-bar"><span class=on><i></i>Trips</span><span><i></i>Calendar</span><span><i></i>Feed</span><span><i></i>Prefs</span><span><i></i>Profile</span></nav></div><h3>Trips</h3><p>Every trip you are part of, from the first idea to the photos after.</p></li>
-          <li style="--i:1"><div class="tb-phone" role="img" aria-label="The Calendar marks 12–19 October as available and shows an upcoming trip to Lofoten."><div class="tb-screen"><div class="tb-top"><b>Calendar</b></div><p class="tb-seg"><span class=on>Availability</span><span>Where I’ll be</span><span>Want to go</span></p>
+          <li style="--i:1"><div class="tb-phone demo-phone" data-demo-calendar hidden>
+              <div class="demo-screen">
+                <p class="demo-eyebrow">Calendar · July 2027</p>
+                <h4>When could you go?</h4>
+                <fieldset class="demo-dates">
+                  <legend>Pick the dates you could travel.</legend>
+                  <div class="demo-options">
+                    <label><input type="radio" name="sample-dates" value="weekend" data-from="4" data-to="6"><span><strong>9–11</strong><small>Fri–Sun</small></span></label>
+                    <label><input type="radio" name="sample-dates" value="midweek" data-from="2" data-to="3"><span><strong>14–15</strong><small>Wed–Thu</small></span></label>
+                    <label><input type="radio" name="sample-dates" value="apart" data-from="4" data-to="6"><span><strong>23–25</strong><small>Fri–Sun</small></span></label>
+                  </div>
+                </fieldset>
+                <div class="demo-result" data-state="waiting">
+                  <div class="demo-illustration" aria-hidden="true"></div>
+                  <div class="demo-message" role="status" aria-live="polite" aria-atomic="true">
+                    <strong data-demo-title>Your group</strong>
+                    <p data-demo-message>You, Ana and Lea</p>
+                  </div>
+                  <button class="demo-offer-link" type="button" data-see-offer hidden>See an example offer →</button>
+                </div>
+              </div>
+            </div><div class="tb-phone" role="img" aria-label="The Calendar marks 12–19 October as available and shows an upcoming trip to Lofoten."><div class="tb-screen"><div class="tb-top"><b>Calendar</b></div><p class="tb-seg"><span class=on>Availability</span><span>Where I’ll be</span><span>Want to go</span></p>
 <p class="tb-note">Days marked until 15 November</p><p class="tb-row">Proposed · Marc, Joan · 12–19 October ›</p>
 <p class="tb-month">October 2026</p><div class="tb-cal"><u>M</u><u>T</u><u>W</u><u>T</u><u>F</u><u>S</u><u>S</u><i></i><i></i><i></i><i class="">1</i><i class="">2</i><i class="">3</i><i class="">4</i><i class="">5</i><i class="">6</i><i class="">7</i><i class="">8</i><i class="">9</i><i class="">10</i><i class="">11</i><i class="sure">12</i><i class="sure">13</i><i class="sure">14</i><i class="sure">15</i><i class="sure">16</i><i class="sure">17</i><i class="sure">18</i><i class="sure">19</i><i class="">20</i><i class="">21</i><i class="">22</i><i class="">23</i><i class="">24</i><i class="">25</i><i class="">26</i><i class="">27</i><i class="">28</i><i class="">29</i><i class="">30</i><i class="">31</i></div>
 <p class="tb-key"><i class="sure"></i>Sure <i class="prob"></i>Probably <i class="poss"></i>Possibly</p>
@@ -86,7 +117,6 @@
       <div class="tabs" role="tablist" id="tabs" aria-label="Survey"></div>
       <div class="notes" id="survey"><p class="loading">Survey results appear here when the research data loads.</p></div>
     </div>
-    <div class="sheet" id="sheet" hidden></div>
     <p class="privacy"><b>Private by design.</b> This page shows how many people responded. We publish a breakdown of their choices once a survey has five responses. Written answers and contact details stay with the research team.</p>
   </section>
 </div>
@@ -143,10 +173,13 @@
               <fieldset class="wp-controls" data-panel="ballot" hidden><legend>Pick the winning offer</legend>
                 <button type="button" data-vote="coast" aria-pressed="true">Fjord &amp; coast</button><button type="button" data-vote="trails" aria-pressed="false">Cabins &amp; trails</button>
               </fieldset>
-              <div class="wp-controls" data-panel="ending" hidden><button type="button" class="wp-replay">Replay the film</button><a class="wp-save" href="film/Wilder%20-%20A%20trip%20with%20friends.mp4" download>Save the film</a></div>
+              <div class="wp-controls wp-ending" data-panel="ending" hidden>
+                <a class="wp-end-survey" data-survey="travellers" href="https://forms.office.com/Pages/ResponsePage.aspx?id=DQSIkWdsW0yxEjajBLZtrQAAAAAAAAAAAAO__SHEHmpUQ0FKQThCUUE1QkdXQldTUzNKSlI3VlZETy4u">Take the traveller survey</a>
+                <div class="wp-film-links"><button type="button" class="wp-replay">Replay film</button><a class="wp-save" href="film/Wilder%20-%20A%20trip%20with%20friends.mp4" download>Save film</a></div>
+              </div>
             </section>
           </div>
-          <div class="wp-phone" aria-hidden="true" hidden><div class="wp-phone-bar"><i></i>Wilder app</div><div class="wp-phone-screen"></div></div>
+          <div class="wp-phone" id="wp-app-screen" aria-hidden="true" hidden><div class="wp-phone-bar"><i></i>Wilder app</div><div class="wp-phone-screen"></div></div>
           <div class="wp-art-caption"><button type="button" class="wp-cue"><i aria-hidden="true"></i>Scroll to line up the calendars</button><strong class="wp-result" hidden></strong></div>
           <nav class="wp-transport" aria-label="Explore the film">
             <div class="wp-chapters" aria-label="Chapters"></div>
@@ -154,6 +187,7 @@
               <button type="button" class="wp-previous" aria-label="Previous scene">‹</button>
               <label><span class="wp-sr">Jump to a scene</span><select class="wp-picker" aria-label="Jump to a scene"></select></label>
               <button type="button" class="wp-next" aria-label="Next scene">›</button>
+              <button type="button" class="wp-screen-toggle" aria-controls="wp-app-screen" aria-expanded="false" hidden>App screen</button>
             </div>
           </nav>
         </div>
@@ -184,10 +218,10 @@
 <script src="beds.js"></script>
 <script src="threads.js"></script>
 <script src="mission.js"></script>
+<script src="film/calendars.js"></script>
 <script src="tabs.js"></script>
 <script src="survey.js"></script>
 <script src="research.js"></script>
-<script src="film/calendars.js"></script>
 <script src="film/lofoten.js"></script>
 <script src="film/valise.js"></script>
 <script src="film/beach.js"></script>

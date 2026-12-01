@@ -8,7 +8,7 @@
 }
 
 #app-preview #tabs-heading {
-  margin: 0;
+  margin: 0 0 12px;
   color: var(--ink);
   font-size: 19px;
   font-weight: 650;
@@ -141,4 +141,67 @@
   #app-preview .tb-card { padding-block: .55em; }
   #app-preview .tb-kinds { row-gap: .65em; }
   #app-preview .tb-kinds i { width: 3.7em; height: 3.7em; }
+}
+
+#app-preview .demo-phone { background: #2b1219; }
+#app-preview .demo-screen {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  box-sizing: border-box;
+  padding: 18px 13px 10px;
+  border-radius: 2.8em 2.8em 0 0;
+  background: #fcf6eb;
+  color: #2b1219;
+  font: 470 14px/1.3 WilderOutfit, sans-serif;
+  text-align: left;
+}
+#app-preview .demo-screen:focus-visible { outline: 3px solid #337657; outline-offset: -4px; }
+#app-preview .demo-eyebrow { margin: 0 0 5px; font-size: 13px; font-weight: 580; color: #34674f; }
+#app-preview .demo-screen h4 { margin: 0; font-size: 27px; line-height: 1.05; letter-spacing: -.05em; }
+#app-preview .demo-dates { border: 0; padding: 0; margin: 8px 0 10px; min-width: 0; }
+#app-preview .demo-dates legend { color: #635045; padding: 0; font-size: 14px; }
+#app-preview .demo-options { margin-top: 9px; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 5px; }
+#app-preview .demo-options label { position: relative; display: block; cursor: pointer; }
+#app-preview .demo-options input { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+#app-preview .demo-options span {
+  display: grid; min-height: 49px; align-content: center; justify-items: center;
+  border: 1px solid #bda996; border-radius: 10px; line-height: 1.15; background: #fffaf3;
+}
+#app-preview .demo-options strong { font-size: 17px; }
+#app-preview .demo-options small { font-size: 12px; }
+#app-preview .demo-options label:hover span { border-color: #704b50; }
+#app-preview .demo-options input:checked + span { background: #38252d; color: #fffaf3; border-color: #38252d; }
+#app-preview .demo-options input:focus-visible + span { outline: 3px solid #287150; outline-offset: 1px; }
+#app-preview .demo-result { overflow: hidden; border: 1px solid #ddd0bc; border-radius: 13px; background: #fffaf2; }
+#app-preview .demo-illustration { height: 77px; background: #e4d7ba url("img/steps/6.jpg") center 85% / cover; }
+#app-preview .demo-result[data-state="match"] .demo-illustration { background-image: url("img/steps/lofoten-mountains.webp"); background-position: center 60%; }
+#app-preview .demo-message { padding: 9px 10px; }
+#app-preview .demo-message strong { font-size: 17px; font-weight: 660; letter-spacing: -.025em; }
+#app-preview .demo-message p { font-size: 14px; margin: 3px 0 0; color: #635045; }
+#app-preview .demo-offer-link, #app-preview .demo-survey, #app-preview .demo-back {
+  display: inline-flex; min-height: 44px; align-items: center; font: 600 14px/1.24 WilderOutfit,sans-serif;
+  cursor: pointer; border: 0;
+}
+#app-preview .demo-offer-link { margin: 0 0 5px 8px; padding: 0 8px; border-radius: 9px; background: transparent; color: #872044; text-decoration: underline; text-underline-offset: .2em; }
+#app-preview .demo-back { padding: 0 4px; background: transparent; color: #614d43; }
+#app-preview [data-demo-offer] .demo-screen { padding-top: 2px; }
+#app-preview .demo-offer-picture { display: block; width: 100%; height: 82px; object-fit: cover; object-position: 50% 62%; border-radius: 10px; margin-bottom: 10px; }
+#app-preview .demo-offer-dates { margin: 4px 0 8px; color: #635045; }
+#app-preview .demo-includes { margin: 0; }
+#app-preview .demo-price { margin: 8px 0; }
+#app-preview .demo-price strong { font-size: 20px; letter-spacing: -.025em; }
+#app-preview .demo-survey { padding: 0 13px; border-radius: 25px; background: #38252d; color: #fffaf3; text-decoration: none; }
+@media (max-width: 360px), (max-height: 650px) {
+  #app-preview .demo-illustration, #app-preview .demo-offer-picture { height: 46px; }
+  #app-preview .demo-screen { padding: 12px 10px 8px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #app-preview .demo-result:not([data-state="waiting"]) .demo-message,
+  #app-preview [data-demo-offer]:not([hidden]) .demo-offer-picture { animation: group-date-in .18s ease-out; }
+  @keyframes group-date-in {
+    from { opacity: .35; transform: translateY(3px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
 }

@@ -51,7 +51,72 @@
       buttons[next].focus({ preventScroll: true });
     });
   });
-  select(0);
+  const calendar = frame.querySelector("[data-demo-calendar]");
+  const offer = frame.querySelector("[data-demo-offer]");
+  const weeks = window.wilderCalendarWeeks;
+  let initialTab = 0;
+  if (calendar && offer && weeks) {
+    const calendarIndex = panels.indexOf(calendar.closest("li"));
+    const tripsIndex = panels.indexOf(offer.closest("li"));
+    const staticTrips = panels[tripsIndex].querySelector(".tb-phone[role=img]");
+    const tripCaption = panels[tripsIndex].querySelector(":scope > p");
+    const originalCaption = tripCaption.textContent;
+    const seeOffer = calendar.querySelector("[data-see-offer]");
+    const result = calendar.querySelector(".demo-result");
+    const dates = calendar.querySelector(".demo-dates");
+    const title = calendar.querySelector("[data-demo-title]");
+    const message = calendar.querySelector("[data-demo-message]");
+    let dateLabel = "";
+    initialTab = calendarIndex;
+    calendar.hidden = false;
+    panels[calendarIndex].querySelector(".tb-phone[role=img]").hidden = true;
+    panels[calendarIndex].querySelector(":scope > p").textContent =
+      "Your friends’ calendars stay private. Wilder suggests dates the group can share.";
+
+    function showOffer(show) {
+      offer.hidden = !show;
+      staticTrips.hidden = show;
+      tripCaption.textContent = show
+        ? "Once the group agrees on dates, budget and wishes, agencies can respond with complete trips."
+        : originalCaption;
+    }
+
+    dates.addEventListener("change", event => {
+      const input = event.target;
+      const week = weeks[input.value];
+      if (!week || !input.checked) return;
+      const from = Number(input.dataset.from);
+      const to = Number(input.dataset.to);
+      // The visitor supplies their own sample dates. Compare with the other two
+      // characters' windows; only the resulting group proposal is shown.
+      const match = week.windows.slice(1).every(([start, end]) => start <= from && end >= to);
+      dateLabel = (week.first + from) + "–" + (week.first + to) + " July";
+      result.dataset.state = match ? "match" : "miss";
+      title.textContent = match ? "A trip for all three" : "No shared weekend";
+      message.textContent = match
+        ? "Wilder can propose " + dateLabel + " for you, Ana and Lea."
+        : "There’s no trip for the whole group on " + dateLabel + ". Try another date range.";
+      seeOffer.hidden = !match;
+      showOffer(false);
+    });
+
+    seeOffer.addEventListener("click", () => {
+      offer.querySelector("[data-offer-dates]").textContent = dateLabel;
+      showOffer(true);
+      select(tripsIndex);
+      offer.querySelector(".demo-screen").focus({ preventScroll: true });
+    });
+    offer.querySelector("[data-all-trips]").addEventListener("click", () => {
+      showOffer(false);
+      buttons[tripsIndex].focus({ preventScroll: true });
+    });
+    document.querySelector("[data-try-dates]")?.addEventListener("click", event => {
+      if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+        select(calendarIndex);
+      }
+    });
+  }
+  select(initialTab);
   frame.prepend(picker);
   frame.classList.add("interactive");
 })();

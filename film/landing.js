@@ -13,6 +13,17 @@
   const status=one('[role=status]');
   const title=one('#wp-title'),text=one('.wp-narration'),result=one('.wp-result');
   const cue=one('.wp-cue'), play=one('.wp-play');
+  const phone=one('.wp-phone'), phoneToggle=one('.wp-screen-toggle'), transport=one('.wp-transport');
+  function showPhonePreview(open){
+    if(!phoneToggle)return;
+    phoneToggle.setAttribute('aria-expanded',String(open));
+    phone.setAttribute('aria-hidden',String(!open));
+    phone.classList.toggle('wp-phone-open',open);
+  }
+  if(phoneToggle){
+    phoneToggle.onclick=()=>showPhonePreview(phoneToggle.getAttribute('aria-expanded')!=='true');
+    phoneToggle.addEventListener('keydown',e=>{if(e.key==='Escape')showPhonePreview(false);});
+  }
   const panels=all('[data-panel]');
   const dates=window.wilderCalendarWeeks;
   const initialState={week:'weekend',names:['Ana','Lea'],decision:'interested',selection:'coast'};
@@ -146,7 +157,6 @@
     const n=({idea:[1,2,2],invitation:[3,4,5],'group-chat':[6],bureau:[7,8,8],offers:[8,9,9],shares:[10,11],tickets:[12]}[s.id]||[])[beat]
       ??({idea:2,invitation:5,bureau:8,offers:9,shares:11}[s.id]);
     place=n?STEPS[n-1]:'The trip';   // what happens, without counting steps
-    const phone=one('.wp-phone');
     const screen=c.shared&&n&&!(s.id==='invitation'&&c.decision==='pass')?window.wilderPhone(n,c):'';
     phone.hidden=!screen;if(screen){phone.querySelector('.wp-phone-screen').innerHTML=screen;phone.dataset.step=n;}
     // After the trip is bought there is no step line and no phone. Up to "Hello, Lofoten" the pictures
@@ -155,12 +165,21 @@
     const afterPurchase=['tickets','flyover','mountains','beach','harbour','trail','midnight'].includes(s.id);
     const benefit=['beach','harbour','trail','midnight'].includes(s.id);
     if(afterPurchase){place='';phone.hidden=true;if(!benefit)body='';}
+    if(phoneToggle){
+      phoneToggle.hidden=phone.hidden||watching;
+      showPhonePreview(false);
+    }
+    const finished=s.id==='midnight'&&beat&&!watching;
+    stage.classList.toggle('wp-finished',Boolean(finished));
+    if(finished)body='Tell our KTH student team how you plan trips with friends.';
     text.hidden=!body;
     // The live threads (threads.js) read this to act out the story: 1-12 = the step, 13 = the trip.
     window.wilderStep=afterPurchase?13:(n||0);
     // The trip appears on its own, bit by bit: no title, no top bar, no chapter bar; only the picture
     // (and, from the beach on, one quiet line about what Wilder did).
-    root.classList.toggle('wp-trip',['flyover','mountains','beach','harbour','trail','midnight'].includes(s.id));
+    const landscape=['flyover','mountains','beach','harbour','trail','midnight'].includes(s.id);
+    root.classList.toggle('wp-trip',landscape);
+    transport.inert=screening||(playing&&landscape);
     const locationLine=one('.wp-location');
     locationLine.textContent=place;locationLine.hidden=!place;
     title.innerHTML=heading;text.textContent=body;

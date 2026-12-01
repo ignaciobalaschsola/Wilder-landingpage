@@ -1,6 +1,6 @@
 # Wilder landing page
 
-Wilder’s landing page pairs a five-tab product preview with two KTH surveys. Visitors can answer on the page, see dated aggregate results, or play the 32-second illustrated trip. GitHub Pages serves the public version at **https://landingpage.wildertrips.app**.
+The page opens with a sample group trip. Visitors choose dates, explore an agency offer, or take either KTH survey. The research section shows the latest published totals, and the optional illustrated film runs for 32 seconds. GitHub Pages serves the public version at **https://landingpage.wildertrips.app**.
 
 ## Read these first: where Wilder's context lives
 
@@ -62,7 +62,7 @@ page within about a minute.
 | `opening/` + `intro.js` | The opening before the film: Wilder's own W animation (copied unchanged from Wilder-planning `workspace/style/explorations/2026-11-10-round2-lines-and-flare/motion/opening/`, the opening chosen on 10 Nov 2026, plus a `maxDpr` option), then the scroll zoom into the W and the struck headline |
 | `film/` | Scroll-driven scenes, locally served typeface and downloadable movie |
 | `style.css` | Entry screen, research board and illustrated trip layout |
-| `tabs.js` + `app-preview.css` | The five selectable example screens |
+| `tabs.js` + `app-preview.css` | The five example screens and the date-matching demo, using the same sample calendars as the film |
 | `survey.js` + `survey.css` | Opens the selected Microsoft Form in a dialog. The links also work directly. |
 | `research.js` | Draws the research section from `data/research.json` |
 | `data/research.json` | Survey totals only (written by the script below, never by hand) |

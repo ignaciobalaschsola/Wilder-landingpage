@@ -1,13 +1,6 @@
 // Draws the research section from data/research.json, which scripts/sync-research writes.
 // That file holds only totals: options and how many people picked each, never typed text.
 //
-// Layout, top to bottom:
-//   1. one card per survey: who it is for, how many answered, how far from the 5 answers
-//      needed before totals show, and a button to answer it;
-//   2. tabs to pick a survey;
-//   3. the survey's themes as notes on a cork board ("What gets in the way · 6 questions"). Opening a
-//      theme lays its questions out as cards: filled bars when there are totals, empty dashed bars
-//      while waiting.
 (async function () {
   const MIN = 5; // same threshold as scripts/sync_research/count.py
   const root = document.getElementById("survey");
@@ -46,104 +39,85 @@
     document.getElementById("updated").textContent = `Results last updated ${date}.`;
   }
 
-  const count = (s) => s.sections.reduce((n, sec) => n + sec.questions.length, 0);
+  // Keep the response count, form link and questions within the selected survey's tab panel.
+  const panel = el("div", { id: "research-panel", role: "tabpanel" });
+  tabs.after(panel);
+  panel.append(cards, root);
 
-  function reveal(element) {
-    element.focus({ preventScroll: true });
-    element.scrollIntoView({
-      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
-      block: "start"
-    });
+  function surveyLink(s) {
+    return el("a", { class: "wp-cta", href: s.answer_url, "data-survey": s.key },
+      s.key === "agencies" ? "Take the agency survey" : "Take the traveller survey");
   }
 
   function surveyCard(s) {
-    const dots = el("div", { class: "dots", "aria-hidden": "true" },
-      ...Array.from({ length: MIN }, (_, i) => el("i", { class: i < s.responses ? "on" : "" })));
-    const status = s.responses < MIN
-      ? el("p", { class: "status" }, dots, `We publish breakdowns from ${MIN} responses.`)
-      : el("p", { class: "status ready" }, "Answer breakdowns available below");
-    return el("article", { class: "survey-card" },
-      el("p", { class: "for" }, `Survey ${data.surveys.indexOf(s) + 1}`),
-      el("h3", {}, s.name),
-      el("p", { class: "meta" }, `For ${s.who.charAt(0).toLowerCase() + s.who.slice(1)}`),
-      el("div", { class: "big" }, el("strong", {}, String(s.responses)), s.responses === 1 ? " response in this update" : " responses in this update"),
-      status,
-      el("div", { class: "actions" },
-        el("a", { class: "wp-cta", href: s.answer_url, "data-survey": s.key }, s.key === "agencies" ? "Take the agency survey" : "Take the traveller survey"),
-        Object.assign(el("button", { type: "button", class: "see" }, "See the questions"), { onclick: () => { show(s); reveal(document.getElementById("research-tab-" + s.key)); } })));
+    const summary = s.responses < MIN
+      ? `Answer breakdowns appear once this survey has ${MIN} responses.`
+      : "Open a topic to see how people answered.";
+    return el("div", { class: "survey-card" },
+      el("div", {},
+        el("h3", {}, `${s.responses} ${s.responses === 1 ? "response" : "responses"} in this update`),
+        el("p", {}, summary)),
+      surveyLink(s));
   }
 
-  // One question as a small card. Its options are always drawn as bars, so the chart's shape is
-  // there before the answers are: while waiting (under 5 answers) each bar is an empty dashed
-  // outline; with totals it fills, and the most picked option is drawn in pink, the rest in plum.
-  // Example: "How old are you?" with 8 answers, 5 of them 21-24: that bar is pink and reads 63%.
-  function question(q, i) {
-    const kind = q.kind === "multi" ? "Tick all that apply" : q.kind === "text" ? "Written answer" : "One answer";
-    const live = q.answered != null && Array.isArray(q.options);
-    const li = el("li", { class: "q" + (q.kind === "text" ? " text" : "") + (live ? " live" : "") },
-      el("p", { class: "qhead" }, el("span", { class: "qn" }, `Q${i + 1}`),
-        el("span", { class: "meta" }, live ? `${kind} · ${q.answered} answered` : kind)),
-      el("p", { class: "t" }, q.title));
-    if (q.kind === "text") {
-      li.append(el("p", { class: "private" }, "People tell us their own story here. We keep these private."));
-      return li;
+  function question(q, publish) {
+    const reported = publish && Number.isInteger(q.answered);
+    const kind = { multi: "Multiple choices allowed", single: "Single choice", text: "Written answers stay private" }[q.kind];
+    const row = el("li", { class: "q" },
+      el("h4", {}, q.title),
+      el("p", { class: "q-meta" }, reported ? `${kind} · ${q.answered} answered` : kind));
+    if (q.kind === "text") return row;
+
+    if (!reported || !q.answered || !Array.isArray(q.options)) {
+      // The public snapshot contains only the question and its fixed answer options below the threshold.
+      const choices = q.choices || (reported ? q.options?.map(option => option.label) : []);
+      if (choices?.length) {
+        row.append(el("details", { class: "q-choices" },
+          el("summary", {}, "View answer options"),
+          el("ul", {}, ...choices.map(label => el("li", {}, label)))));
+      }
+      return row;
     }
-    const opts = live ? q.options : (q.choices || []).map((label) => ({ label, count: null }));
-    const base = Math.max(q.answered || 0, 1);
-    const top = live ? Math.max(...opts.map((o) => o.count)) : -1;
-    const rows = el("div", { class: "opts" });
-    for (const o of opts) {
-      const pct = live ? Math.round((100 * o.count) / base) : 0;
-      rows.append(el("div", { class: "opt" + (live && o.count === top && top > 0 ? " top" : "") },
-        el("span", { class: "l" }, o.label),
-        el("span", { class: "n" }, live ? `${pct}%` : "–"),
-        el("div", { class: "bar" }, el("i", { style: `--w:${pct}%` }))));
+
+    const top = Math.max(...q.options.map(option => option.count));
+    const options = el("ul", { class: "opts" });
+    for (const option of q.options) {
+      const percent = Math.round(100 * option.count / q.answered);
+      options.append(el("li", { class: "opt" + (top > 0 && option.count === top ? " top" : "") },
+        el("span", { class: "l" }, option.label),
+        el("span", { class: "n" }, `${option.count} (${percent}%)`),
+        el("span", { class: "bar", "aria-hidden": "true" }, el("i", { style: `--w:${percent}%` }))));
     }
-    li.append(rows);
-    if (!live) li.append(el("p", { class: "wait" }, `Bars fill in at ${MIN} answers`));
-    return li;
+    row.append(options);
+    return row;
   }
 
-  // The survey's themes are notes pinned on the board. Clicking one lays its questions out on a
-  // sheet of paper under the board.
-  const sheet = document.getElementById("sheet");
-  function open(s, i, note) {
-    const sec = s.sections[i];
-    for (const n of root.children) n.setAttribute("aria-pressed", n === note);
-    sheet.hidden = false;
-    sheet.replaceChildren(
-      el("p", { class: "sheet-k" }, `${s.name} · theme ${i + 1} of ${s.sections.length}`),
-      el("h3", { tabindex: "-1" }, sec.title || "Questions"),
-      el("p", { class: "sheet-why" }, why[sec.title] || ""),
-      el("ol", { class: "qs" }, ...sec.questions.map((q, n) => question(q, n))));
-  }
   function show(s) {
     for (const tab of tabs.children) {
       const selected = tab.dataset.key === s.key;
       tab.setAttribute("aria-selected", String(selected));
       tab.tabIndex = selected ? 0 : -1;
     }
-    root.setAttribute("role", "tabpanel");
-    root.setAttribute("aria-labelledby", "research-tab-" + s.key);
+    panel.setAttribute("aria-labelledby", "research-tab-" + s.key);
+    cards.replaceChildren(surveyCard(s));
     root.replaceChildren();
-    sheet.hidden = true;
-    s.sections.forEach((sec, i) => {
-      const n = sec.questions.length;
-      const note = el("button", { type: "button", class: "note", "aria-pressed": "false", "aria-controls": "sheet" },
-        el("span", { class: "num" }, String(i + 1).padStart(2, "0")),
-        el("b", {}, sec.title || "Questions"),
-        el("small", {}, why[sec.title] || ""),
-        el("span", { class: "qn" }, `${n} ${n === 1 ? "question" : "questions"} →`));
-      note.onclick = () => { open(s, i, note); reveal(sheet.querySelector("h3")); };
-      root.append(note);
+    s.sections.forEach(section => {
+      const n = section.questions.length;
+      const topic = el("details", { class: "research-topic", name: "research-topic" });
+      topic.append(el("summary", {},
+        el("strong", {}, section.title || "Questions"),
+        el("span", {}, `${n} ${n === 1 ? "question" : "questions"}`)));
+      if (why[section.title]) topic.append(el("p", { class: "topic-intro" }, why[section.title]));
+      topic.append(el("ol", { class: "qs" }, ...section.questions.map(q => question(q, s.responses >= MIN))),
+        surveyLink(s));
+      root.append(topic);
     });
   }
 
   for (const s of data.surveys) {
-    const entryLink = document.querySelector(`.welcome-grid a[data-survey="${s.key}"]`);
-    if (entryLink) entryLink.href = s.answer_url;
-    cards.append(surveyCard(s));
-    const b = el("button", { role: "tab", type: "button", id: "research-tab-" + s.key, "aria-controls": root.id, "data-key": s.key }, s.name, el("span", {}, `${count(s)} questions`));
+    const entryLinks = document.querySelectorAll(`a[data-survey="${s.key}"]`);
+    for (const link of entryLinks) link.href = s.answer_url;
+    const b = el("button", { role: "tab", type: "button", id: "research-tab-" + s.key, "aria-controls": panel.id, "data-key": s.key }, s.name);
     b.onclick = () => show(s);
     tabs.append(b);
   }
