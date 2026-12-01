@@ -30,8 +30,12 @@
   position: absolute; inset: 0; overflow: hidden; border-radius: inherit;
   pointer-events: none; --sunlight: #ffc574; --shade: #3fa77d;
   /* A short clear margin and a zero-slope start let the paper continue inside the art. */
-  --feather: clamp(5rem, 34%, 24rem);
+  --feather: clamp(5rem, 34cqi, 24rem);
   mask-image: linear-gradient(to right, var(--ink-fade));
+}
+@media (min-width: 721px) {
+  /* The ramp reaches half opacity 55.08% of the way in. Align that point with the page center. */
+  .preview-scenery { left: auto; width: calc(50vw + var(--feather) * .5508); }
 }
 /* The two nested masks multiply at the corner. Both approach full ink gradually. */
 .preview-scenery, .scenery-frame {
@@ -98,7 +102,7 @@
 
 /* Frame each portrait through the full height of the phone, bringing the subject up into view. */
 @container scenery (max-width: 500px) {
-  .preview-scenery { --feather: clamp(3.75rem, 23%, 6rem); }
+  .preview-scenery { --feather: clamp(3.75rem, 23cqi, 6rem); }
   .scenery-frame { --feather: 10.25rem; }
   .scenery-art img { top: var(--portrait-offset, 0%); height: calc(100% - var(--portrait-offset, 0%)); }
   .scenery-motion { top: 7px; bottom: auto; right: 7px; }
