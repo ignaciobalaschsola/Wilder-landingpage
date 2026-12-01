@@ -46,6 +46,16 @@
     const placeReceipt = root.querySelector("[data-place-receipt]");
     const removePlace = root.querySelector("[data-place-remove]");
     const marks = { ...START };
+    const placeColors = ["blue", "pink", "green", "purple", "yellow", "brown"];
+    const colorByPlace = new Map();
+    function stayFill(place) {
+      const key = place.trim().toLowerCase();
+      if (!colorByPlace.has(key)) {
+        const color = placeColors[colorByPlace.size % placeColors.length];
+        colorByPlace.set(key, "var(--swatch-" + color + ")");
+      }
+      return colorByPlace.get(key);
+    }
     const places = [{ place: "Stockholm, Sweden", first: 1, last: 8 }];
     const cells = [];
     let picked = [], undo = null;
@@ -80,6 +90,8 @@
         cell.dataset.status = status;
         cell.classList.toggle("picked", picked.includes(day));
         cell.classList.toggle("has-place", !!stay);
+        if (stay) cell.style.setProperty("--stay-fill", stayFill(stay.place));
+        else cell.style.removeProperty("--stay-fill");
         cell.classList.toggle("place-start", !!stay && (day === stay.first || column === 0));
         cell.classList.toggle("place-end", !!stay && (day === stay.last || column === 6));
         cell.querySelector("small")?.remove();
@@ -101,6 +113,7 @@
         const name = document.createElement("strong"), dates = document.createElement("span");
         button.type = "button";
         button.dataset.stay = stay.first;
+        button.style.setProperty("--stay-fill", stayFill(stay.place));
         name.textContent = stay.place;
         dates.textContent = spanLabel(stay.first, stay.last);
         button.setAttribute("aria-label", "Edit " + stay.place + ", " + dates.textContent);

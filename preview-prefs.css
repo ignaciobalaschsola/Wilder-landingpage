@@ -44,12 +44,12 @@
   border: 1px solid #d9cdb9;
   background: #fffbf3;
 }
-#app-preview .prefs-kinds > [data-choice="like"] { background: #e6efe2; border-color: #9ab69e; }
-#app-preview .prefs-kinds > [data-choice="skip"] { background: #f4e4e6; border-color: #d7adb3; }
+#app-preview .prefs-kinds > [data-choice="like"] { background: color-mix(in srgb, var(--swatch-green) 75%, var(--paper)); border-color: var(--green); }
+#app-preview .prefs-kinds > [data-choice="skip"] { background: color-mix(in srgb, var(--swatch-purple) 72%, var(--paper)); border-color: var(--app-purple); }
 #app-preview .prefs-kinds b { display: block; font-size: 13px; font-weight: 625; line-height: 1.15; }
 #app-preview .prefs-kinds small { display: block; margin-top: 4px; padding-right: 10px; font-size: 11.5px; line-height: 1.15; color: #64564e; }
-#app-preview .prefs-kinds [data-choice="like"] small { color: #305740; }
-#app-preview .prefs-kinds [data-choice="skip"] small { color: #78414d; }
+#app-preview .prefs-kinds [data-choice="like"] small { color: color-mix(in srgb, var(--green) 22%, var(--ink)); }
+#app-preview .prefs-kinds [data-choice="skip"] small { color: color-mix(in srgb, #6a4b6e 65%, var(--ink)); }
 #app-preview .prefs-kinds > div:has(button)::after {
   content: "";
   position: absolute;

@@ -1,4 +1,16 @@
 /* The five examples share a phone frame. The working controls occupy its tab bar. */
+#app-preview .tabs5 {
+  --app-blue: #648de2;
+  --app-yellow: #c8a52e;
+  --app-purple: color-mix(in srgb, var(--app-blue) 62%, var(--pink));
+  --swatch-green: color-mix(in srgb, var(--green) 65%, var(--paper));
+  --swatch-yellow: color-mix(in srgb, var(--app-yellow) 72%, var(--paper));
+  --swatch-blue: color-mix(in srgb, var(--app-blue) 68%, var(--paper));
+  --swatch-purple: color-mix(in srgb, var(--app-purple) 74%, var(--paper));
+  --swatch-pink: color-mix(in srgb, var(--pink) 54%, var(--paper));
+  --swatch-brown: color-mix(in srgb, var(--frame) 52%, var(--paper));
+}
+
 #app-preview #how {
   position: relative;
   padding: 17px 12px 14px;
