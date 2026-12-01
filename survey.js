@@ -2,7 +2,7 @@
 (() => {
   if (typeof HTMLDialogElement === "undefined" || !HTMLDialogElement.prototype.showModal) return;
 
-  const titles = { travellers: "Traveller survey", agencies: "Travel agency survey", thought: "Leave a thought", feedback: "Leave a thought?" };
+  const titles = { travellers: "Traveller survey", agencies: "Travel agency survey", thought: "Leave a thought", investors: "Investor list", feedback: "Leave a thought?" };
   const dialog = document.createElement("dialog");
   dialog.className = "survey-dialog";
   dialog.setAttribute("aria-labelledby", "survey-dialog-title");
