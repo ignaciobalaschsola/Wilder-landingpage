@@ -1,8 +1,8 @@
 @font-face{font-family:WilderOutfit;src:url("outfit.ttf") format("truetype");font-style:normal;font-weight:100 900;font-display:swap}
 html{scroll-behavior:auto}
 body{margin:0}
-#wilder-press{--stock:#f2e5cf;--oat:#e7d5b6;--biscuit:#d6bc94;--ink:#2b1219;--green:#3fa77d;--pink:#ec4274;--rule:#b8a485;--mark:url("wilder.svg");--header:70px;--stage:100svh;--nav-height:66px;--ride:clamp(2350px,330vh,3600px);--gutter:clamp(22px,4vw,80px);color-scheme:light;width:100%;background:var(--stock);color:var(--ink);font:450 17px/1.32 WilderOutfit,Arial,sans-serif;-webkit-font-smoothing:antialiased}
-@supports(height:100dvh){#wilder-press{--stage:100dvh}}
+#wilder-press{--stock:#f2e5cf;--oat:#e7d5b6;--biscuit:#d6bc94;--ink:#2b1219;--green:#3fa77d;--pink:#ec4274;--rule:#b8a485;--mark:url("wilder.svg");--header:70px;--stage:100vh;--nav-height:66px;--ride:clamp(2350px,330vh,3600px);--gutter:clamp(22px,4vw,80px);color-scheme:light;width:100%;background:var(--stock);color:var(--ink);font:450 17px/1.32 WilderOutfit,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+@supports(height:100svh){#wilder-press{--stage:100svh}}
 #wilder-press *{box-sizing:border-box}
 #wilder-press [hidden]{display:none!important}
 #wilder-press :is(h1,h2,h3,p,figure,fieldset){margin:0}
@@ -113,3 +113,16 @@ body{margin:0}
 
 #wilder-press .wp-copy .wp-location{display:block;color:#2f7d5d;font-size:clamp(14px,1.25vw,19px);font-weight:650;letter-spacing:.027em;line-height:1.2;margin:0 0 8px}
 @media(max-height:560px){#wilder-press .wp-copy .wp-location{margin-bottom:4px;font-size:12px}}
+
+/* The first mark is available while the scroll animation loads and on devices without WebGL. */
+.intro-mark:not(.intro-ready) { --tilt: 0px !important; }
+.intro-mark::after {
+  content: ""; position: absolute; left: 12%; top: 59%; width: 76%; height: 39%;
+  background: #ec4274; mask: url("wilder.svg") center / contain no-repeat;
+}
+.intro-mark.intro-ready::after { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .intro-mark.intro-ready::after { display: block; }
+  .intro-mark canvas { display: none; }
+  .intro-cue { animation: none; }
+}

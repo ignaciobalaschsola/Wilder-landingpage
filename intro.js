@@ -1,7 +1,6 @@
 // The opening is one animation, told by scrolling:
 //   1. On load the four friends' threads are arriving from the edges of the screen: this is Wilder's
-//      own opening (Wilder Style, opening/opening.js, chosen 10 Nov 2026) held at an early frame, and
-//      it creeps back and forth a little so the threads look alive while waiting.
+//      own opening (Wilder Style, opening/opening.js, chosen 10 Nov 2026) held at an early frame, until the visitor scrolls.
 //   2. Scrolling through #intro (which stays pinned) plays that opening forward: the threads weave
 //      side by side, write the W and swell into the pink logo.
 //   3. The W stays made. The pin ends and the W scrolls away upwards with the page.
@@ -17,25 +16,43 @@
   const brand = document.querySelector(".brand-block");
   const letters = brand ? [...brand.querySelectorAll(".brand-word span")] : [], line = brand && brand.querySelector(".brand-line");
   const still = matchMedia("(prefers-reduced-motion: reduce)");
-  const W = window.WilderOpening;
   const clamp = v => Math.min(1, Math.max(0, v));
   const span = (a, b, v) => clamp((v - a) / (b - a));
   const ease = t => t * t * (3 - 2 * t);
-  // One paper colour for the whole page, so the opening has no edge.
-  if (window.WilderOpeningAssets) window.WilderOpeningAssets.colors.paper = "#F2E5CF";
-  // At 220 ms the four threads are on screen, curving in from the edges, before they meet.
-  const FIRST = 250, BREATHE = 30;
-  let ready = false, lastMs = -1;
-  if (W) { mark.style.position = "absolute"; W.mount(mark, { word: false, maxDpr: 1.5 }).then(() => { ready = true; }); }
-  const progress = () => still.matches ? 1 : clamp(-intro.getBoundingClientRect().top / Math.max(1, intro.offsetHeight - innerHeight));
-  function frame(now) {
-    const p = progress();
-    window.wilderWritten = p;   // threads.js: 1 = the W is written
-    if (W && ready) {
-      // Waiting at the top, the threads creep in and out a little; scrolling then plays the rest.
-      const alive = (1 - span(0, 0.04, p)) * BREATHE * (0.5 + 0.5 * Math.sin(now / 900));
-      const ms = p >= 1 ? W.duration : Math.round(FIRST - BREATHE + alive + (W.duration - FIRST + BREATHE) * ease(span(0, 0.82, p)));
-      if (ms !== lastMs && intro.getBoundingClientRect().bottom > 0) { W.renderAt(ms); lastMs = ms; }
+  const FIRST = 250;
+  let opening, loading = false, lastMs = -1, raf = 0;
+  const nearby = new Set();
+  function schedule() {
+    if (!raf && nearby.size) raf = requestAnimationFrame(frame);
+  }
+  async function loadOpening() {
+    if (loading || still.matches || !nearby.has(intro)) return;
+    loading = true;
+    try {
+      if (!window.WilderOpening) {
+        await Promise.all([import("./opening/assets.js"), import("./opening/timing.js")]);
+        await import("./opening/opening.js");
+      }
+      window.WilderOpeningAssets.colors.paper = "#F2E5CF";
+      await window.WilderOpening.mount(mark, { word: false, maxDpr: 1.5 });
+      opening = window.WilderOpening;
+      mark.classList.add("intro-ready");
+      schedule();
+    } catch {
+      // The static Wilder mark also works when WebGL is unavailable.
+      mark.replaceChildren();
+    } finally {
+      mark.style.removeProperty("position");
+    }
+  }
+  function frame() {
+    raf = 0;
+    const rect = intro.getBoundingClientRect();
+    const p = still.matches ? 1 : clamp(-rect.top / Math.max(1, rect.height - innerHeight));
+    window.wilderWritten = p;
+    if (opening && !still.matches && rect.bottom > 0 && rect.top < innerHeight) {
+      const ms = Math.round(FIRST + (opening.duration - FIRST) * ease(span(0, 0.82, p)));
+      if (ms !== lastMs) { opening.renderAt(ms); lastMs = ms; }
     }
     // The camera follows the threads down: at the top the view is on the arriving threads (high on
     // the opening's screen), and it tilts down onto the W as they write it (190 phone units).
@@ -62,7 +79,17 @@
       head.style.transform = `translateY(${(1 - rise) * 6}vh)`;
       head.style.setProperty("--strike", String(ease(span(0.65, 1, q))));
     }
-    requestAnimationFrame(frame);
   }
-  requestAnimationFrame(frame);
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.isIntersecting) nearby.add(entry.target);
+      else nearby.delete(entry.target);
+    }
+    loadOpening();
+    schedule();
+  }, { rootMargin: "240px 0px" });
+  [intro, brand, tag].filter(Boolean).forEach(el => observer.observe(el));
+  addEventListener("scroll", schedule, { passive: true });
+  addEventListener("resize", schedule);
+  still.addEventListener("change", () => { loadOpening(); schedule(); });
 })();

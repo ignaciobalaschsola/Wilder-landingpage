@@ -39,29 +39,38 @@
     root.textContent = "The research could not be loaded.";
     return;
   }
-  const travellers = data.surveys.find((s) => s.key === "travellers");
-  const cta = document.getElementById("cta-try");
-  if (travellers && cta) cta.href = travellers.answer_url;
-  if (data.updated) document.getElementById("updated").textContent = `Totals last refreshed ${new Date(data.updated).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}.`;
+  if (data.updated) {
+    const date = new Date(data.updated).toLocaleDateString("en-GB", {
+      day: "numeric", month: "long", year: "numeric", timeZone: "UTC"
+    });
+    document.getElementById("updated").textContent = `Results last updated ${date}.`;
+  }
 
   const count = (s) => s.sections.reduce((n, sec) => n + sec.questions.length, 0);
 
+  function reveal(element) {
+    element.focus({ preventScroll: true });
+    element.scrollIntoView({
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+      block: "start"
+    });
+  }
+
   function surveyCard(s) {
-    const left = Math.max(0, MIN - s.responses);
     const dots = el("div", { class: "dots", "aria-hidden": "true" },
       ...Array.from({ length: MIN }, (_, i) => el("i", { class: i < s.responses ? "on" : "" })));
-    const status = left
-      ? el("p", { class: "status" }, dots, `${left} more ${left === 1 ? "answer" : "answers"} until the totals show`)
-      : el("p", { class: "status ready" }, "Totals are live below");
+    const status = s.responses < MIN
+      ? el("p", { class: "status" }, dots, `We publish breakdowns from ${MIN} responses.`)
+      : el("p", { class: "status ready" }, "Answer breakdowns available below");
     return el("article", { class: "survey-card" },
       el("p", { class: "for" }, `Survey ${data.surveys.indexOf(s) + 1}`),
       el("h3", {}, s.name),
-      el("p", { class: "meta" }, `For ${s.who.charAt(0).toLowerCase() + s.who.slice(1)} · ${count(s)} questions · about ${s.minutes} minutes`),
-      el("div", { class: "big" }, el("strong", {}, String(s.responses)), s.responses === 1 ? " answer so far" : " answers so far"),
+      el("p", { class: "meta" }, `For ${s.who.charAt(0).toLowerCase() + s.who.slice(1)}`),
+      el("div", { class: "big" }, el("strong", {}, String(s.responses)), s.responses === 1 ? " response in this update" : " responses in this update"),
       status,
       el("div", { class: "actions" },
-        el("a", { class: "wp-cta", href: s.answer_url, target: "_blank", rel: "noopener" }, "Answer it"),
-        Object.assign(el("button", { type: "button", class: "see" }, "See the questions"), { onclick: () => { show(s); tabs.scrollIntoView({ behavior: "smooth", block: "start" }); } })));
+        el("a", { class: "wp-cta", href: s.answer_url, "data-survey": s.key }, s.key === "agencies" ? "Take the agency survey" : "Take the traveller survey"),
+        Object.assign(el("button", { type: "button", class: "see" }, "See the questions"), { onclick: () => { show(s); reveal(document.getElementById("research-tab-" + s.key)); } })));
   }
 
   // One question as a small card. Its options are always drawn as bars, so the chart's shape is
@@ -104,12 +113,18 @@
     sheet.hidden = false;
     sheet.replaceChildren(
       el("p", { class: "sheet-k" }, `${s.name} · theme ${i + 1} of ${s.sections.length}`),
-      el("h3", {}, sec.title || "Questions"),
+      el("h3", { tabindex: "-1" }, sec.title || "Questions"),
       el("p", { class: "sheet-why" }, why[sec.title] || ""),
       el("ol", { class: "qs" }, ...sec.questions.map((q, n) => question(q, n))));
   }
   function show(s) {
-    for (const b of tabs.children) b.setAttribute("aria-selected", b.dataset.key === s.key);
+    for (const tab of tabs.children) {
+      const selected = tab.dataset.key === s.key;
+      tab.setAttribute("aria-selected", String(selected));
+      tab.tabIndex = selected ? 0 : -1;
+    }
+    root.setAttribute("role", "tabpanel");
+    root.setAttribute("aria-labelledby", "research-tab-" + s.key);
     root.replaceChildren();
     sheet.hidden = true;
     s.sections.forEach((sec, i) => {
@@ -119,16 +134,33 @@
         el("b", {}, sec.title || "Questions"),
         el("small", {}, why[sec.title] || ""),
         el("span", { class: "qn" }, `${n} ${n === 1 ? "question" : "questions"} →`));
-      note.onclick = () => { open(s, i, note); sheet.scrollIntoView({ behavior: "smooth", block: "nearest" }); };
+      note.onclick = () => { open(s, i, note); reveal(sheet.querySelector("h3")); };
       root.append(note);
     });
   }
 
   for (const s of data.surveys) {
+    const entryLink = document.querySelector(`.welcome-grid a[data-survey="${s.key}"]`);
+    if (entryLink) entryLink.href = s.answer_url;
     cards.append(surveyCard(s));
-    const b = el("button", { role: "tab", type: "button", "data-key": s.key }, s.name, el("span", {}, `${count(s)} questions`));
+    const b = el("button", { role: "tab", type: "button", id: "research-tab-" + s.key, "aria-controls": root.id, "data-key": s.key }, s.name, el("span", {}, `${count(s)} questions`));
     b.onclick = () => show(s);
     tabs.append(b);
   }
+  tabs.addEventListener("keydown", event => {
+    const buttons = Array.from(tabs.children);
+    const index = buttons.indexOf(event.target);
+    if (index < 0) return;
+    const target = {
+      ArrowLeft: (index + buttons.length - 1) % buttons.length,
+      ArrowRight: (index + 1) % buttons.length,
+      Home: 0,
+      End: buttons.length - 1
+    }[event.key];
+    if (target === undefined) return;
+    event.preventDefault();
+    buttons[target].click();
+    buttons[target].focus();
+  });
   show(data.surveys[0]);
 })();

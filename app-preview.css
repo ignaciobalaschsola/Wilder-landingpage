@@ -1,0 +1,144 @@
+/* The five examples share a phone frame. The working controls occupy its tab bar. */
+#app-preview #how {
+  padding: 17px 12px 14px;
+  border-radius: inherit;
+  background: linear-gradient(to bottom, rgb(244 238 226 / .76), transparent 25% 72%, rgb(244 238 226 / .96));
+  text-align: center;
+  scroll-margin-top: 16px;
+}
+
+#app-preview #tabs-heading {
+  margin: 0;
+  color: var(--ink);
+  font-size: 19px;
+  font-weight: 650;
+  letter-spacing: -.025em;
+  line-height: 1.2;
+}
+
+#app-preview .tabs-lede {
+  margin: 3px auto 13px;
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+#app-preview .app-frame {
+  position: relative;
+  width: min(100%, 286px);
+  margin-inline: auto;
+  container-type: inline-size;
+}
+
+#app-preview .tabs-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  overflow: visible;
+  gap: 28px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#app-preview .app-frame .tabs-row > li {
+  min-width: 0;
+  margin: 0;
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+
+#app-preview .tabs-row > li[hidden] { display: none; }
+#app-preview .tabs-row > li:focus-visible { outline: 3px solid var(--green-ink); outline-offset: 6px; border-radius: 22px; }
+
+#app-preview .app-frame {
+  --phone-height: min(168cqi, 490px);
+  --bezel: 7px;
+  --tab-height: 52px;
+}
+
+#app-preview .tb-phone {
+  width: 100%;
+  height: var(--phone-height);
+  aspect-ratio: auto;
+  padding: var(--bezel);
+  font-size: clamp(9px, 3.75cqi, 11px);
+  text-align: left;
+  box-shadow: 0 15px 26px -16px #2b12196b;
+}
+
+#app-preview .tb-screen { padding-top: 2em; }
+#app-preview .tb-trip { display: grid; grid-template-columns: 5.3em minmax(0, 1fr); align-content: start; gap: .22em .75em; }
+#app-preview .tb-trip .tb-pic { grid-column: 1; grid-row: 1 / span 4; width: 100%; height: 100%; min-height: 3em; margin: 0; border-radius: .65em; }
+#app-preview .tb-trip .tb-pic.a1 { background: #98bed2 url("img/steps/lofoten-mountains.webp") center / cover no-repeat; }
+#app-preview .tb-trip .tb-pic.a2 { background: #e8ba86 url("img/steps/lofoten-coast.webp") center / cover no-repeat; }
+#app-preview .tb-trip > :not(.tb-pic) { grid-column: 2; }
+#app-preview .tb-trip .tb-ppl { margin: .15em 0; }
+#app-preview .tb-trip .tb-wait { grid-column: 1 / -1; }
+#app-preview .tb-trip .tb-wait:empty { display: none; }
+#app-preview .tb-trip:last-child { margin-bottom: 0; }
+#app-preview .tb-face { width: 3.5em; height: 3.5em; }
+#app-preview .tb-card { padding: .7em .9em; }
+#app-preview .tb-screen > .tb-card:last-child { margin-bottom: 0 !important; }
+#app-preview .interactive .tb-phone { padding-bottom: calc(var(--tab-height) + var(--bezel)); }
+#app-preview .interactive .tb-bar { display: none; }
+#app-preview .interactive .tb-screen { border-radius: 2.8em 2.8em 0 0; }
+#app-preview .tabs-row h3 { margin: 14px 0 2px; }
+#app-preview .tabs-row li > p { margin: 12px auto 0; padding: 6px 10px; border-radius: 8px; background: var(--paper); color: var(--ink-2); font-size: 15px; line-height: 1.35; }
+
+#app-preview .interactive .tabs-row h3 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+#app-preview .app-selector {
+  position: absolute;
+  z-index: 1;
+  top: calc(var(--phone-height) - var(--bezel) - var(--tab-height));
+  inset-inline: var(--bezel);
+  height: var(--tab-height);
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  border-top: 1px solid #d5c6b0;
+  border-radius: 0 0 26px 26px;
+  background: var(--paper);
+}
+
+#app-preview .app-selector button {
+  position: relative;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink-2);
+  font: 520 clamp(11px, 4.65cqi, 14px)/1.2 WilderOutfit, sans-serif;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+#app-preview .app-selector button[aria-selected="true"] { color: var(--plum); font-weight: 750; }
+#app-preview .app-selector button[aria-selected="true"]::before {
+  content: "";
+  position: absolute;
+  inset: -1px 22% auto;
+  height: 4px;
+  border-radius: 0 0 4px 4px;
+  background: var(--plum);
+}
+#app-preview .app-selector button:hover { text-decoration: underline; text-underline-offset: 3px; }
+#app-preview .app-selector button:focus-visible { outline: 3px solid var(--green-ink); outline-offset: -5px; border-radius: 15px; }
+
+@media (max-height: 650px) {
+  #app-preview .app-frame { --phone-height: min(160cqi, 460px); }
+  #app-preview .tb-screen { padding-top: 1.2em; }
+  #app-preview .tb-trip { margin-bottom: .5em; padding: .6em; gap: .12em .65em; }
+  #app-preview .tb-me { padding: .65em; margin-bottom: .6em; }
+  #app-preview .tb-card { padding-block: .55em; }
+  #app-preview .tb-kinds { row-gap: .65em; }
+  #app-preview .tb-kinds i { width: 3.7em; height: 3.7em; }
+}

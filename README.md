@@ -1,7 +1,6 @@
 # Wilder landing page
 
-The public page at **https://landingpage.wildertrips.app**. It opens with a 32-second illustrated trip that visitors can play or scroll through, and shows our two KTH
-surveys as research: every question, and how many people picked each answer.
+Wilder’s landing page pairs a five-tab product preview with two KTH surveys. Visitors can answer on the page, see dated aggregate results, or play the 32-second illustrated trip. GitHub Pages serves the public version at **https://landingpage.wildertrips.app**.
 
 ## Read these first: where Wilder's context lives
 
@@ -59,10 +58,12 @@ page within about a minute.
 
 | File | What it is |
 |---|---|
-| `index.html` | The trip film, then the sections after it and the research |
+| `index.html` | The product preview, survey entry points, research board and illustrated trip |
 | `opening/` + `intro.js` | The opening before the film: Wilder's own W animation (copied unchanged from Wilder-planning `workspace/style/explorations/2026-11-10-round2-lines-and-flare/motion/opening/`, the opening chosen on 10 Nov 2026, plus a `maxDpr` option), then the scroll zoom into the W and the struck headline |
 | `film/` | Scroll-driven scenes, locally served typeface and downloadable movie |
-| `style.css` | Everything below the film, plus the film's app phone, in the film's paper style: pink `#EC4274`, green `#3FA77D`, Outfit |
+| `style.css` | Entry screen, research board and illustrated trip layout |
+| `tabs.js` + `app-preview.css` | The five selectable example screens |
+| `survey.js` + `survey.css` | Opens the selected Microsoft Form in a dialog. The links also work directly. |
 | `research.js` | Draws the research section from `data/research.json` |
 | `data/research.json` | Survey totals only (written by the script below, never by hand) |
 | `research/config.json` | Which surveys, how questions are grouped, which questions are never published |

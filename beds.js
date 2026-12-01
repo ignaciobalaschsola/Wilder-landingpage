@@ -171,16 +171,25 @@
     const x0 = (W - cols * rw - (cols - 1) * gap) / 2, y0 = top + (room_h - rowsN * rh - (rowsN - 1) * gap) / 2;
     rooms = FRIENDS.map((f, k) => ({ x: x0 + (k % cols) * (rw + gap), y: y0 + Math.floor(k / cols) * (rh + gap), u: rw / 100 }));
   }
-  layout();
-  addEventListener("resize", layout);
+  let visible = false, raf = 0;
+  function schedule() {
+    if (visible && !raf) raf = requestAnimationFrame(frame);
+  }
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    if (visible) schedule();
+    else window.wilderBeds = null;
+  }).observe(sec);
+  addEventListener("resize", schedule);
+  still.addEventListener("change", schedule);
 
   function frame(now) {
+    raf = 0;
+    if (!visible) return;
     const r = sec.getBoundingClientRect();
-    const visible = r.bottom > 0 && r.top < innerHeight;
-    if (!visible) { window.wilderBeds = null; requestAnimationFrame(frame); return; }
     if (stage.clientWidth !== W || stage.clientHeight !== H) layout();
     const q = still.matches ? 0.6 : clamp(-r.top / Math.max(1, r.height - innerHeight));
-    const t = now / 1000, st = stage.getBoundingClientRect().top;
+    const t = still.matches ? 0 : now / 1000, st = stage.getBoundingClientRect().top;
     c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
     rooms.forEach((rm, k) => {
       const a = ease(span(0.02 + k * 0.07, 0.17 + k * 0.07, q));   // the room is cut into the paper
@@ -205,7 +214,6 @@
       phones: rooms.map((rm, k) => [rm.x + PHONES[k][0] * rm.u, st + rm.y + PHONES[k][1] * rm.u]),
       top: st + rooms[0].y - 0.025 * H, wait: 1 - span(0.86, 0.95, q),
     };
-    requestAnimationFrame(frame);
+    if (!still.matches) schedule();
   }
-  requestAnimationFrame(frame);
 })();

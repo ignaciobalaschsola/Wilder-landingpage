@@ -1,9 +1,7 @@
 # To do: the Wilder landing page
 
 What is still to be done on landingpage.wildertrips.app, in Ignacio's words where he gave them.
-Take one item, do it, tick it here in the same commit. The page is one animated story: four friends'
-threads arrive, write the W (Wilder's own opening from Wilder-planning, `opening/`), walk down past
-"Trips, friends, ~~hassle~~" and into the storybook film (`film/`), then the research.
+Take one item, do it, tick it here in the same commit. The entry screen gives visitors the product preview and surveys. The optional illustrated story follows four friends from their calendars to Lofoten.
 
 ## Open
 
@@ -30,15 +28,8 @@ threads arrive, write the W (Wilder's own opening from Wilder-planning, `opening
   presentation of information to be much more aesthetic." Code: `research.js` and the research part of
   `style.css`. Data: `data/research.json` (totals only). Privacy stays as it is: totals only, shown
   from 5 answers, never anyone's written answers.
-- [ ] **5. The app's five tabs instead of "Twelve steps, one app".** Remove that section and show
-  mock-ups of the app screens from the UI schema, the five core tabs: Trips, Calendar, Feed, Prefs,
-  Profile. The screens are drawn by Wilder Mockup in Wilder-planning (`apps/phone-preview`, built with
-  `python apps/phone-preview/compile.py`). *Built on 30 Nov, not yet checked on screen:* the section
-  `#how` in `index.html` draws the five phones in Wilder's look (`style.css` "The app's five tabs",
-  `tabs.js` makes them rise in). Still to do: screenshot it at desktop and phone widths and fix what
-  looks off. (The film's "Step n of 12" count was removed on 30 Nov; the line now names only what happens.)
+- [x] **5. The app’s five tabs.** The entry screen includes a selectable Trips, Calendar, Feed, Prefs and Profile preview. Desktop Chromium and phone-sized WebKit checks covered all five tabs, keyboard navigation and the JavaScript-disabled layout.
 
 ## Waiting on someone else
 
-- [ ] **The web address.** Pep adds the DNS record in Cloudflare: CNAME `landingpage` pointing to
-  `ignaciobalaschsola.github.io`, "DNS only". Then GitHub issues the certificate and HTTPS is switched on.
+- [ ] **The web address.** On 1 December the CNAME resolved to `ignaciobalaschsola.github.io`, but a fresh HTTPS client received a certificate for a different hostname. Check custom-domain certificate provisioning in GitHub Pages settings and enable HTTPS once it is ready.

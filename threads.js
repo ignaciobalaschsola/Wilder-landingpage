@@ -10,7 +10,7 @@
 // Each thread is a spring-driven head that draws its trail behind it; scroll back up and the trail rolls
 // back, and above "Wilder" the threads pull back up out of the window.
 (() => {
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
   const COLORS = ["#648DE2", "#F59A6B", "#6BC4C0", "#C8A52E"]; // the opening's four friends
   const SOUL = [
     { k: 70, c: 11, sway: 1.15, amp: 6, ride: 0.56 },
@@ -35,23 +35,32 @@
     W = innerWidth; H = innerHeight;
     canvas.width = W * dpr; canvas.height = H * dpr;
   }
-  size();
-  addEventListener("resize", size);
   const lineWidth = () => Math.max(2.5, Math.min(5, W / 390 * 1.15));
   const side = () => W * (W < 700 ? 0.95 : 0.93);   // clear of the tagline's words
 
   const threads = SOUL.map((sl, i) => ({ ...sl, i, x: 0, y: 0, vx: 0, vy: 0, trail: [], on: false, top: 0 }));
-  let last = performance.now();
+  let last = performance.now(), raf = 0, painted = false;
+  function schedule() {
+    if (!raf && (!still.matches || painted)) raf = requestAnimationFrame(frame);
+  }
   function frame(now) {
+    raf = 0;
+    const out = brand ? brand.getBoundingClientRect().bottom < innerHeight * 0.4 : true;
+    const build = window.wilderBuild || 0;
+    if (still.matches || build >= 0.9 || (!out && !threads.some(th => th.on))) {
+      if (painted) g.clearRect(0, 0, W, H);
+      painted = false;
+      for (const th of threads) th.on = false;
+      return;
+    }
+    if (W !== innerWidth || H !== innerHeight) size();
+    painted = true;
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
     const t = now / 1000;
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.clearRect(0, 0, W, H);
     g.lineCap = "round"; g.lineJoin = "round";
 
-    const build = window.wilderBuild || 0;
-    // The threads are out once "Wilder" has gone most of the way up the window.
-    const out = brand ? brand.getBoundingClientRect().bottom < H * 0.4 : true;
     const fade = 1 - clamp((build - 0.45) / 0.45);
     const bedsTop = beds ? beds.getBoundingClientRect().top : H;
     const pressTop = press ? press.getBoundingClientRect().top : H;
@@ -61,7 +70,7 @@
     const laneX = mix(side(), W * 0.5, toMiddle * toMiddle * (3 - 2 * toMiddle));
     const bed = window.wilderBeds;
     for (const th of threads) {
-      if (build >= 1 || (!th.on && !out)) { th.on = false; continue; }
+      if (!th.on && !out) continue;
       if (!th.on) {
         // Come down from just above the window's top edge.
         th.top = scrollY - 30;
@@ -109,7 +118,10 @@
       g.stroke();
     }
     g.globalAlpha = 1;
-    requestAnimationFrame(frame);
+    schedule();
   }
-  requestAnimationFrame(frame);
+  addEventListener("scroll", schedule, { passive: true });
+  addEventListener("resize", schedule);
+  still.addEventListener("change", schedule);
+  schedule();
 })();

@@ -224,17 +224,26 @@
     W = stage.clientWidth; H = stage.clientHeight;
     cv.width = W * dpr; cv.height = H * dpr;
   }
-  layout();
-  addEventListener("resize", layout);
+  let visible = false, raf = 0;
+  function schedule() {
+    if (visible && !raf) raf = requestAnimationFrame(frame);
+  }
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    if (visible) schedule();
+  }).observe(sec);
+  addEventListener("resize", schedule);
+  still.addEventListener("change", schedule);
   const N = PHOTOS.length;
   // Part 2 deals photos from q 0.2 to 0.62, fast; the fire photo lands at 0.66; at 0.8 they hang up.
   const dealAt = k => k < N - 1 ? 0.2 + k * 0.035 : 0.62;
   function frame(now) {
+    raf = 0;
+    if (!visible) return;
     const r = sec.getBoundingClientRect();
-    if (r.bottom < 0 || r.top > innerHeight) { requestAnimationFrame(frame); return; }
     if (stage.clientWidth !== W || stage.clientHeight !== H) layout();
     const q = still.matches ? 1 : clamp(-r.top / Math.max(1, r.height - innerHeight));
-    const t = now / 1000;
+    const t = still.matches ? 0 : now / 1000;
     c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
     // 1. The door (fades as the first photo lands on it).
     const doorFade = 1 - span(0.2, 0.26, q);
@@ -272,7 +281,6 @@
     // The words, one part at a time.
     const show = [span(0.04, 0.12, q), span(0.24, 0.32, q), span(0.64, 0.7, q), span(0.82, 0.9, q)];
     parts.forEach((el, i) => { const a = ease(show[i]); el.style.opacity = String(0.12 + 0.88 * a); });
-    requestAnimationFrame(frame);
+    if (!still.matches) schedule();
   }
-  requestAnimationFrame(frame);
 })();

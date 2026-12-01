@@ -26,7 +26,7 @@
       "who": "People who work at a travel agency or a travel start-up",
       "form_id": "DQSIkWdsW0yxEjajBLZtrQAAAAAAAAAAAAO__SHEHmpUMUQ2Uks2VVcySlBWV1U0OEVCNkRBOExHUy4u",
       "answer_url": "https://forms.office.com/Pages/ResponsePage.aspx?id=DQSIkWdsW0yxEjajBLZtrQAAAAAAAAAAAAO__SHEHmpUMUQ2Uks2VVcySlBWV1U0OEVCNkRBOExHUy4u",
-      "minutes": 8,
+      "minutes": 6,
       "counts_only_if_yes": ["I agree that my answers are used", "Do you work at a travel agency"],
       "never_publish": ["I agree that my answers are used", "Do you work at a travel agency", "Who else in the travel industry", "Would you like to receive real group requests"],
       "sections": [

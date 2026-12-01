@@ -14,7 +14,7 @@
     routed('mountains','The mountains',1.8,5,'Hello, <em>Lofoten.</em>', 'Red fishing cabins sit at the foot of the mountains. This is where the friends begin.', 'mountains'),
     routed('beach','Knows when you’re free',1.7,5,'It knew when <em>you were free.</em>', 'Nobody had to ask “when works for everyone?”. Wilder saw when everyone could go and proposed the weekend.', 'beach'),
     routed('harbour','Gets everyone to a yes',1.7,5,'Everyone got <em>to a yes.</em>', 'Wilder asked each friend on their own and filled the group, so the plan never died in the group chat.', 'harbour'),
-    routed('trail','Best price, side by side',1.7,5,'A good price, <em>side by side.</em>', 'Agencies competed for this trip in plain sight: agency quality at close to the price of booking it yourself, and each friend paid only their own share.', 'trail'),
+    routed('trail','Best price, side by side',1.7,5,'A good price, <em>side by side.</em>', 'The friends compared complete offers. Their chosen agency arranged the rooms and transfers, and each friend paid their own share.', 'trail'),
     routed('midnight','Off the app, together',2.8,5,'Off the app, <em>together.</em>', 'Most apps win when you stay. Wilder wins when you leave it, together. Afterwards each friend rates the trip, and the next one is easier to start.', 'midnight','ending')
   ];
   // Keep bookmarked scenes and saved review notes pointing at the same action

@@ -15,7 +15,8 @@
   const cue=one('.wp-cue'), play=one('.wp-play');
   const panels=all('[data-panel]');
   const dates=window.wilderCalendarWeeks;
-  const state={week:'weekend',names:['Ana','Lea'],decision:'interested',selection:'coast'};
+  const initialState={week:'weekend',names:['Ana','Lea'],decision:'interested',selection:'coast'};
+  const state={...initialState};
   const offers={
     coast:{offer:'Fjord & coast',price:'€350',organiser:'North Quay Travel'},
     trails:{offer:'Cabins & trails',price:'€390',organiser:'Ridge House Travel'}
@@ -29,43 +30,7 @@
   let context,route,total=1,start=0,distance=1,active='',lastKey='',revision=0;
   let position=0,currentT=0,raf=0,playing=false,playFrame=0,started=0,from=0,exportPosition=null;
   let readerOverride=false;
-  let wheelTime=-Infinity,wheelBudget=0,wheelSign=0;
-  let touchStart=null,glide=null;
   const scrollUnit=()=>Math.max(680,Math.min(1360,stage.clientHeight*1.19));
-  function onTrack(y){return y>=start-1 && y<start+distance-1;}
-  function nativeControl(e){
-    return e.composedPath().some(n=>n?.matches?.('select,input,textarea,dialog,[data-film-review]'));
-  }
-  function paceWheel(e){
-    const y=scrollY(),sign=Math.sign(e.deltaY);
-    if(e.ctrlKey||e.metaKey||Math.abs(e.deltaX)>Math.abs(e.deltaY)||nativeControl(e)||!sign)return;
-    human();
-    if(!e.cancelable||!onTrack(y)||(y<=start+1&&sign<0))return;
-    const now=performance.now(),unit=scrollUnit(),burst=unit*.63;
-    const dt=now-wheelTime;
-    wheelBudget=dt>185||sign!==wheelSign?burst:Math.min(burst,wheelBudget+dt*unit*.00185);
-    wheelTime=now;wheelSign=sign;
-    const pixels=Math.abs(e.deltaY)*(e.deltaMode===1?16:e.deltaMode===2?stage.clientHeight:1);
-    const step=Math.min(pixels,wheelBudget,unit*.385);
-    wheelBudget=Math.max(0,wheelBudget-step);
-    // Small wheel and trackpad movements retain native scrolling. A browser
-    // zoom, horizontal swipe or scrollbar drag never enters this limiter.
-    if(step+.1<pixels){
-      e.preventDefault();
-      if(step>0)scrollTo(y+sign*step);
-    }
-  }
-  function beginTouch(e){
-    glide=null;
-    touchStart=e.touches.length===1&&!nativeControl(e)&&onTrack(scrollY())?scrollY():null;
-  }
-  function endTouch(e){
-    if(touchStart===null||e.touches.length)return;
-    const y=scrollY(),travelled=y-touchStart;touchStart=null;
-    if(Math.abs(travelled)<18||!onTrack(y))return;
-    const sign=Math.sign(travelled),limit=y+sign*scrollUnit()*.72;
-    if(limit>start&&limit<start+distance)glide={sign,limit,until:performance.now()+1450};
-  }
   const groups=shotBook.groups.map((name,i)=>{
     const b=document.createElement('button');b.type='button';b.textContent=name;b.dataset.group=i;
     one('.wp-chapters').append(b);return b;
@@ -98,10 +63,10 @@
   // --build from 0 to 1) before the film itself starts. Before it is pinned the stage is empty paper,
   // the same colour as the page, so no box ever slides in.
   let pinAt=0;
-  function lead(){return embedded?0:Math.round(stage.clientHeight*.9);}
+  function lead(){return embedded||reduced.matches?0:Math.round(stage.clientHeight*.9);}
   function build(){
-    const b=embedded?1:clamp((scrollY()-pinAt)/Math.max(1,lead()));
-    stage.style.setProperty('--build',b.toFixed(3));window.wilderBuild=b;
+    const b=embedded||reduced.matches?1:clamp((scrollY()-pinAt)/Math.max(1,lead()));
+    if(window.wilderBuild!==b){stage.style.setProperty('--build',b.toFixed(3));window.wilderBuild=b;}
   }
   function measure(){
     const hostTop=embedded?host.getBoundingClientRect().top:0;
@@ -118,6 +83,7 @@
     return {s,t:clamp((u-s.offset)/s.duration)};
   }
   function go(id,localT,behavior='instant'){
+    measure();
     const mark=shotBook.resolve(id,localT);
     const shot=route.find(s=>s.id===mark.id);if(!shot)return;
     const t=mark.t??midpoint(shot);
@@ -241,14 +207,24 @@
     groups.forEach((b,i)=>b.style.setProperty('--chapter-fill',i<s.group?1:i>s.group?0:clamp((position*total-groupStart)/(groupEnd-groupStart))));
     director.draw(s,filmT,context);
   }
-  function onScroll(){
+  function syncScroll(){
+    raf=0;
+    // The survey above the film can expand. Read the current track origin before seeking.
+    measure();
+    const y=scrollY();
     build();
-    // Past the film, the header becomes a solid bar so it reads cleanly over the sections below.
-    root.classList.toggle('wp-past',scrollY()>start+distance+stage.offsetHeight*.5);
-    if(glide&&performance.now()>=glide.until)glide=null;
-    if(glide&&(scrollY()-glide.limit)*glide.sign>1)scrollTo(glide.limit);
-    if(raf||playing||exportPosition!==null)return;
-    raf=requestAnimationFrame(()=>{raf=0;render((scrollY()-start)/distance);});
+    root.classList.toggle('wp-past',y>start+distance+stage.offsetHeight*.5);
+    if(playing||exportPosition!==null)return;
+    const f=clamp((y-start)/distance);
+    if(y+stage.offsetHeight<pinAt||y>start+distance+stage.offsetHeight){
+      position=f;
+      lastKey='';
+    }else if(f!==position||!lastKey){
+      render(f);
+    }
+  }
+  function onScroll(){
+    if(!raf)raf=requestAnimationFrame(syncScroll);
   }
   function pause(){
     if(!playing)return;
@@ -256,7 +232,7 @@
     render(position);
   }
   function playFilm(replay=false){
-    glide=null;
+    measure();
     if(playing){pause();if(!replay)return;}
     if(replay||position>.994)go('idea',0);
     readerOverride=true;playing=true;root.classList.add('wp-playing');play.textContent='Pause film';play.setAttribute('aria-pressed','true');lastKey='';
@@ -269,7 +245,7 @@
     }
     playFrame=requestAnimationFrame(advance);
   }
-  function human(){glide=null;pause();readerOverride=false;}
+  function human(){readerOverride=false;pause();}
   function change(update,id,t,behavior){
     const oldWeek=state.week;
     human();update();rebuild();go(id,t,behavior);
@@ -293,17 +269,19 @@
   function step(dir){const ix=route.findIndex(s=>s.id===active);const s=route[ix+dir];if(s)jump(s.id);}
   one('.wp-previous').onclick=()=>step(-1);one('.wp-next').onclick=()=>step(1);
   one('.wp-brand').onclick=e=>{e.preventDefault();jump('idea',0);};
-  one('.wp-how').onclick=e=>{e.preventDefault();human();const gap=embedded?host.getBoundingClientRect().top:0;scrollTo(scrollY()+one('#how').getBoundingClientRect().top-gap-one('.wp-header').offsetHeight,reduced.matches?'instant':'smooth');};
+  one('.wp-how').onclick=e=>{
+    const how=embedded?one('#how'):document.getElementById('how');
+    if(!how)return;
+    e.preventDefault();human();
+    how.scrollIntoView({behavior:reduced.matches?'instant':'smooth',block:'start'});
+  };
   const miss=one('.wp-miss');if(miss)miss.onclick=()=>change(()=>{state.week='apart';state.decision='interested';},'dates',.85);
   host.addEventListener('scroll',onScroll,{passive:true});
-  host.addEventListener('wheel',paceWheel,{passive:false});
-  host.addEventListener('touchstart',beginTouch,{passive:true});
-  host.addEventListener('touchend',endTouch,{passive:true});
-  host.addEventListener('touchcancel',()=>{touchStart=null;glide=null;},{passive:true});
+  host.addEventListener('wheel',human,{passive:true});
   for(const event of ['touchstart','pointerdown'])host.addEventListener(event,e=>{if(!e.target.closest?.('.wp-play,.wp-replay'))human();},{passive:true});
   window.addEventListener('keydown',e=>{if([' ','ArrowDown','ArrowUp','PageDown','PageUp','End','Home','Escape','Tab'].includes(e.key))human();});
   document.addEventListener('visibilitychange',()=>{if(document.hidden)human();});
-  reduced.addEventListener('change',()=>{human();lastKey='';render(position);});
+  reduced.addEventListener('change',()=>{human();rebuild();syncScroll();});
   function anchor(){
     const [raw,ratio]=location.hash.slice(1).split('~');
     if(shotBook.shots.some(s=>s.id===raw)||shotBook.aliases[raw])go(raw,ratio?.match(/^\d{1,3}$/)?clamp(Number(ratio)/100):raw==='idea'?0:undefined);
@@ -325,14 +303,48 @@
     }
   }
   root.classList.toggle('wp-screening',screening);
-  rebuild();render(0);build();if(!embedded)anchor();
-  window.addEventListener('hashchange',()=>{human();anchor();});
+  rebuild();syncScroll();if(!embedded)anchor();
+  let restoredHash=null;
+  document.addEventListener('click',e=>{
+    const link=e.target.closest?.('a[href]');
+    if(!link||e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+    human();
+    if(embedded||!link.hasAttribute('data-play-trip'))return;
+    e.preventDefault();
+    // A real history entry lets Back return to the exact place where the visitor pressed Play.
+    history.replaceState({...history.state,wilderReturnY:window.scrollY},'');
+    history.pushState({wilderFilm:true},'','#idea');
+    restoredHash=null;
+    Object.assign(state,initialState);
+    rebuild();
+    playFilm(true);
+  });
+  window.addEventListener('popstate',e=>{
+    human();
+    if(!Number.isFinite(e.state?.wilderReturnY))return;
+    restoredHash=location.hash;
+    scrollTo(e.state.wilderReturnY);
+  });
+  window.addEventListener('hashchange',()=>{
+    human();
+    if(restoredHash!==location.hash)anchor();
+    restoredHash=null;
+  });
   let measured=stage.clientWidth+'x'+stage.clientHeight;
   new ResizeObserver(()=>{
     const size=stage.clientWidth+'x'+stage.clientHeight;
-    if(measured!==size){measured=size;const f=position;rebuild();if(scrollY()>=start&&scrollY()<start+distance)scrollTo(start+distance*f);render(f);}
+    if(measured===size)return;
+    measured=size;
+    const f=position;
+    const inFilm=f>0&&f<1&&scrollY()>=start&&scrollY()<start+distance;
+    rebuild();
+    if(inFilm&&exportPosition===null)scrollTo(start+distance*f);
+    if(exportPosition!==null)render(exportPosition);else syncScroll();
   }).observe(stage);
-  document.fonts.ready.then(()=>{director.refresh();render(position);});
+  document.fonts.ready.then(()=>{
+    director.refresh();lastKey='';
+    if(exportPosition!==null)render(exportPosition);else syncScroll();
+  });
   window.wilderScreening={
     duration:Math.round(filmSeconds*1000)/1000,seek(f){if(!screening)return;exportPosition=clamp(f);render(exportPosition);},
     current(){return {id:active,t:currentT,state:{...state,names:[...state.names]}};}
