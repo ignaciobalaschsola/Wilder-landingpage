@@ -469,9 +469,12 @@
     // The leather stops check the lid's momentum. On closing, the rim seats and
     // settles before the two catches are pushed home in turn.
     const recoil=.035*Math.sin(Math.PI*ease(.455,.507,t));
-    const seat=.012*Math.sin(Math.PI*ease(.897,.914,t));
+    const seat=t>.897 && t<.914 ? .012*Math.sin(Math.PI*ease(.897,.914,t)) : 0;
     const angle=(1.68*opening+recoil)*(1-closing)+seat;
     const inside=angle>Math.atan2(.59+.25*.055/.83,.88+.026*.055/.83);
+    // The rim hides the entire well once the lid seats. Its slight settling
+    // motion must not redraw any packed documents on a closed or latched case.
+    const revealInterior=angle>0 && closing<1;
     const frameLeft=-x/scale, frameBottom=(height-y)/scale, offRight=(width-x)/scale+65;
     const nearLeft=project(26,D*.6,0)[0]-frameLeft<310;
     const shoulder=nearLeft?[frameLeft-90,Math.min(frameBottom-20,506)]:[148,frameBottom+52];
@@ -509,17 +512,17 @@
       rightAngle=mix(-.11+.18*lower,.05,clear);
       rightFlex=(1-ease(.712,.751,t)+.95*ease(.785,.825,t))*(1-away);
     }
-    const packVisible=itinerary && t>=.348 && angle>0;
+    const packVisible=itinerary && t>=.348 && revealInterior;
     const holdingPapers=packVisible && t<.755;
     groundedShadow(c);
     if(inside)openLid(c,angle,true);
-    if(angle>0){
+    if(revealInterior){
       tray(c,angle);packedClothing(c);keeper(c,0);
       if(inside)supportStays(c,angle);
     }
     if(holdingPapers)grip(c,right,1,rightAngle,rightFlex,'back');
     if(packVisible)packedStack(c,itinerary,date,stack);
-    if(angle>0)lidShadow(c,angle);
+    if(revealInterior)lidShadow(c,angle);
     if(!inside)openLid(c,angle,false);
     bodyFront(c);
     claspMetal(c,latchX[0],leftRelease);claspMetal(c,latchX[1],rightRelease);

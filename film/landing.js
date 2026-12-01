@@ -4,6 +4,7 @@
   const one=s=>root.querySelector(s), all=s=>Array.from(root.querySelectorAll(s));
   const stage=one('.wp-stage'),track=one('.wp-track'),picker=one('.wp-picker');
   const embedded=root.classList.contains('wp-embedded');
+  if(!embedded&&['127.0.0.1','localhost','[::1]'].includes(location.hostname))document.title='Wilder · Local preview';
   const host=embedded?one('.wp-viewport'):window;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const query=new URLSearchParams(location.search);
@@ -40,7 +41,7 @@
   const playLabel='Play film · '+Math.round(filmSeconds)+'s';
   let context,route,total=1,start=0,distance=1,active='',lastKey='',revision=0;
   let position=0,currentT=0,raf=0,playing=false,playFrame=0,started=0,from=0,exportPosition=null;
-  let readerOverride=false;
+  let readerOverride=false, entryLayout=null;
   const scrollUnit=()=>Math.max(680,Math.min(1360,stage.clientHeight*1.19));
   const chapters=one('.wp-chapters');
   const chapterRanges=[];
@@ -293,6 +294,7 @@
     render(position);
   }
   function playFilm(replay=false){
+    releaseEntry();
     measure();
     if(playing){pause();if(!replay)return;}
     if(replay||position>.994)go('idea',0);
@@ -306,7 +308,8 @@
     }
     playFrame=requestAnimationFrame(advance);
   }
-  function human(){readerOverride=false;pause();}
+  function releaseEntry(){entryLayout?.disconnect();entryLayout=null;}
+  function human(){releaseEntry();readerOverride=false;pause();}
   function change(update,id,t,behavior){
     const oldWeek=state.week;
     human();update();rebuild();go(id,t,behavior);
@@ -345,7 +348,9 @@
   reduced.addEventListener('change',()=>{human();rebuild();syncScroll();});
   function anchor(){
     const [raw,ratio]=location.hash.slice(1).split('~');
-    if(shotBook.shots.some(s=>s.id===raw)||shotBook.aliases[raw])go(raw,ratio?.match(/^\d{1,3}$/)?clamp(Number(ratio)/100):raw==='idea'?0:undefined);
+    if(!shotBook.shots.some(s=>s.id===raw)&&!Object.hasOwn(shotBook.aliases,raw))return false;
+    go(raw,ratio?.match(/^\d{1,3}$/)?clamp(Number(ratio)/100):raw==='idea'?0:undefined);
+    return true;
   }
   if(embedded){
     const restore=widget=>{
@@ -364,7 +369,20 @@
     }
   }
   root.classList.toggle('wp-screening',screening);
-  rebuild();syncScroll();if(!embedded)anchor();
+  rebuild();syncScroll();
+  if(!embedded&&anchor()&&!screening){
+    // The survey above the film can arrive after pageshow. Keep the linked frame under
+    // the reader while the page settles, until their first gesture takes over.
+    const hash=location.hash, frame=position;
+    const alignEntry=()=>{
+      if(!entryLayout||location.hash!==hash)return;
+      measure();
+      if(Math.abs(scrollY()-(start+distance*frame))>1)anchor();
+    };
+    entryLayout=new ResizeObserver(alignEntry);
+    entryLayout.observe(document.body);
+    window.addEventListener('pageshow',()=>requestAnimationFrame(alignEntry),{once:true});
+  }
   let restoredHash=null;
   document.addEventListener('click',e=>{
     const link=e.target.closest?.('a[href]');

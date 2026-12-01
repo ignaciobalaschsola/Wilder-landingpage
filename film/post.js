@@ -32,6 +32,12 @@
       c.fillRect(x+w*u,y+h*v,i%7===0?1.3:.65,.6);
     }
   }
+  // The seal, post office dies and banknote plates are cut from the same Wilder artwork.
+  const wilderMark=new Path2D('M180.2,193.2 L173.9,196.0 L168.9,199.3 L163.9,203.9 L159.4,209.7 L156.4,215.6 L154.3,222.3 L153.6,229.4 L154.2,235.9 L168.7,289.3 L183.5,350.0 L196.7,409.4 L232.0,575.4 L242.5,621.6 L253.1,665.0 L260.3,692.0 L264.1,702.7 L270.0,714.3 L277.2,724.1 L283.5,730.3 L288.0,733.9 L292.7,736.9 L300.0,740.4 L305.4,742.5 L311.0,743.9 L316.6,744.7 L325.3,745.1 L333.6,744.5 L339.3,743.4 L347.9,740.8 L353.5,738.6 L359.2,735.7 L367.0,730.7 L371.7,727.1 L376.3,723.0 L383.6,715.4 L390.6,706.3 L397.2,696.0 L409.7,673.1 L424.3,644.4 L439.5,613.1 L487.7,510.0 L489.8,507.0 L492.3,504.3 L497.8,500.5 L504.0,498.3 L507.5,497.9 L511.0,498.1 L516.3,499.5 L520.9,502.4 L524.5,506.3 L527.0,511.9 L550.6,636.8 L561.7,689.5 L569.6,722.1 L574.2,738.5 L578.2,749.4 L584.2,760.9 L589.6,768.6 L593.6,773.0 L598.0,776.9 L604.6,781.8 L612.3,785.8 L617.9,787.9 L623.7,789.4 L631.7,790.6 L637.9,790.9 L646.6,790.3 L653.0,789.0 L659.2,787.2 L665.0,784.8 L672.8,781.0 L680.4,775.9 L685.2,772.0 L694.1,762.7 L699.5,755.2 L706.0,743.3 L710.3,732.6 L713.8,720.8 L725.9,669.1 L734.8,633.4 L748.5,582.7 L759.1,547.7 L767.1,523.7 L776.3,498.0 L785.7,473.9 L795.9,450.0 L803.8,432.7 L815.3,409.3 L823.6,393.6 L841.6,362.5 L852.1,346.1 L865.5,326.4 L868.6,320.1 L870.3,312.8 L870.1,305.5 L868.1,298.9 L866.3,295.5 L864.0,292.5 L859.8,288.7 L854.8,285.9 L848.6,284.2 L842.5,283.9 L836.0,285.0 L830.2,287.3 L825.1,290.5 L819.8,295.5 L771.2,364.4 L733.0,420.6 L712.6,452.2 L692.0,485.9 L677.9,510.1 L661.2,540.2 L656.9,545.3 L652.0,548.6 L648.6,550.1 L645.1,551.0 L640.9,551.3 L637.4,551.0 L633.4,549.8 L630.4,548.2 L627.8,546.1 L625.6,543.6 L623.8,540.7 L610.5,513.2 L591.8,473.7 L576.5,438.9 L560.2,398.9 L556.5,391.9 L551.1,384.3 L547.0,380.3 L543.6,377.8 L538.8,375.1 L535.1,373.6 L528.8,372.3 L524.6,372.0 L514.9,373.2 L505.8,376.7 L497.5,382.3 L490.4,388.9 L484.1,396.5 L461.9,428.0 L438.9,459.3 L373.0,544.1 L368.1,548.6 L363.0,551.3 L357.4,552.8 L351.9,552.7 L347.2,551.5 L342.6,548.9 L338.9,545.1 L336.6,541.0 L280.3,387.7 L259.5,329.4 L240.2,272.3 L222.0,212.9 L220.2,208.3 L217.4,203.7 L213.2,199.1 L208.2,195.5 L203.5,193.3 L198.6,191.9 L192.2,191.2 L186.7,191.6Z');
+  function imprint(c,x,y,width,color){
+    c.save();c.translate(x,y);c.scale(width/717,width/717);c.translate(-512,-491);
+    c.fillStyle=color;c.fill(wilderMark);c.restore();
+  }
   // A perforated, two-colour print of the cabins, ridgeline and reflections in Reine.
   function stamp(c,x,y,w,h){
     c.save();c.translate(x,y);c.rotate(-.045);c.scale(w/80,h/58);
@@ -51,6 +57,8 @@
     c.fillStyle='#9dc4bc';c.fillRect(7,7,66,34);
     for(let y=9;y<25;y+=2)line(c,7,y,73,y,'#b4d2c4',.45);
     circle(c,58,14,4.7,'#f1bc72');
+    circle(c,14,13.3,5.2,'#315d54');
+    imprint(c,14,13.3,7.2,'#faf0d5');
     polygon(c,[[7,34],[17,25],[21,26],[31,12],[39,24],[44,20],[51,26],[59,18],[73,27],[73,40],[7,40]],'#4d8476');
     polygon(c,[[18,30],[31,12],[29,24],[25,24]],'#e3dcb6');
     polygon(c,[[31,12],[39,24],[35,22]],'#c0d0b1');
@@ -70,7 +78,7 @@
     c.save();c.translate(x,y);c.scale(s,s);c.rotate(-.16);
     c.strokeStyle='#456b5ab3';c.lineWidth=1.2;
     for(const r of [13,10]){c.beginPath();c.arc(0,0,r,0,tau);c.stroke();}
-    polygon(c,[[-6,2],[6,-4],[-1,5],[-2,1]],'#4c7563');
+    imprint(c,0,0,15,'#395f50');
     for(let i=0;i<3;i++){
       c.beginPath();c.moveTo(10,-5+i*4);c.bezierCurveTo(19,-11+i*4,26,2+i*4,38,-5+i*4);c.stroke();
     }
@@ -85,7 +93,8 @@
     polygon(c,pts,'#aa4861','#8f4458');
     circle(c,x-.35,y-1,r*.83,blush);
     c.strokeStyle='#bc4864';c.lineWidth=1;c.beginPath();c.arc(x-.35,y-1,r*.66,0,tau);c.stroke();
-    polygon(c,[[x-r*.50,y],[x+r*.49,y-r*.32],[x+r*.01,y+r*.45],[x-r*.055,y+r*.05]],'#ffd2be');
+    imprint(c,x-.35,y-r*.025,r*1.14,'#984156');
+    imprint(c,x-.35,y-r*.105,r*1.14,'#ffe6d4');
   }
   const body=[[-180,-80],[177,-80],[180,-76],[179,82],[-177,82],[-180,78]];
   const envelopeWidth=1.16, envelopeHeight=1.18;
@@ -132,7 +141,7 @@
     flap(c,open,true);
     c.restore();
   }
-  const seatedTop=-54, liftedTop=-290;
+  const seatedTop=-58, liftedTop=-290;
   function paintSheet(c,x,y,angle,paint){
     c.save();
     c.translate(x,y);c.rotate(angle);paint();c.restore();
@@ -248,8 +257,6 @@
     for(let i=0,x=75;i<15;i++,x+=3)line(c,x,65,x,77,forest,i%3===0?1.7:.8);
   }
   window.paintWilderTicket=(c,name,date,offer,price)=>printedTicket(c,name,date,offer,fareText(price));
-  // The actual Wilder outline from film/wilder.svg, in its original logo coordinates.
-  const wilderNoteMark=new Path2D('M180.2,193.2 L173.9,196.0 L168.9,199.3 L163.9,203.9 L159.4,209.7 L156.4,215.6 L154.3,222.3 L153.6,229.4 L154.2,235.9 L168.7,289.3 L183.5,350.0 L196.7,409.4 L232.0,575.4 L242.5,621.6 L253.1,665.0 L260.3,692.0 L264.1,702.7 L270.0,714.3 L277.2,724.1 L283.5,730.3 L288.0,733.9 L292.7,736.9 L300.0,740.4 L305.4,742.5 L311.0,743.9 L316.6,744.7 L325.3,745.1 L333.6,744.5 L339.3,743.4 L347.9,740.8 L353.5,738.6 L359.2,735.7 L367.0,730.7 L371.7,727.1 L376.3,723.0 L383.6,715.4 L390.6,706.3 L397.2,696.0 L409.7,673.1 L424.3,644.4 L439.5,613.1 L487.7,510.0 L489.8,507.0 L492.3,504.3 L497.8,500.5 L504.0,498.3 L507.5,497.9 L511.0,498.1 L516.3,499.5 L520.9,502.4 L524.5,506.3 L527.0,511.9 L550.6,636.8 L561.7,689.5 L569.6,722.1 L574.2,738.5 L578.2,749.4 L584.2,760.9 L589.6,768.6 L593.6,773.0 L598.0,776.9 L604.6,781.8 L612.3,785.8 L617.9,787.9 L623.7,789.4 L631.7,790.6 L637.9,790.9 L646.6,790.3 L653.0,789.0 L659.2,787.2 L665.0,784.8 L672.8,781.0 L680.4,775.9 L685.2,772.0 L694.1,762.7 L699.5,755.2 L706.0,743.3 L710.3,732.6 L713.8,720.8 L725.9,669.1 L734.8,633.4 L748.5,582.7 L759.1,547.7 L767.1,523.7 L776.3,498.0 L785.7,473.9 L795.9,450.0 L803.8,432.7 L815.3,409.3 L823.6,393.6 L841.6,362.5 L852.1,346.1 L865.5,326.4 L868.6,320.1 L870.3,312.8 L870.1,305.5 L868.1,298.9 L866.3,295.5 L864.0,292.5 L859.8,288.7 L854.8,285.9 L848.6,284.2 L842.5,283.9 L836.0,285.0 L830.2,287.3 L825.1,290.5 L819.8,295.5 L771.2,364.4 L733.0,420.6 L712.6,452.2 L692.0,485.9 L677.9,510.1 L661.2,540.2 L656.9,545.3 L652.0,548.6 L648.6,550.1 L645.1,551.0 L640.9,551.3 L637.4,551.0 L633.4,549.8 L630.4,548.2 L627.8,546.1 L625.6,543.6 L623.8,540.7 L610.5,513.2 L591.8,473.7 L576.5,438.9 L560.2,398.9 L556.5,391.9 L551.1,384.3 L547.0,380.3 L543.6,377.8 L538.8,375.1 L535.1,373.6 L528.8,372.3 L524.6,372.0 L514.9,373.2 L505.8,376.7 L497.5,382.3 L490.4,388.9 L484.1,396.5 L461.9,428.0 L438.9,459.3 L373.0,544.1 L368.1,548.6 L363.0,551.3 L357.4,552.8 L351.9,552.7 L347.2,551.5 L342.6,548.9 L338.9,545.1 L336.6,541.0 L280.3,387.7 L259.5,329.4 L240.2,272.3 L222.0,212.9 L220.2,208.3 L217.4,203.7 L213.2,199.1 L208.2,195.5 L203.5,193.3 L198.6,191.9 L192.2,191.2 L186.7,191.6Z');
   function bankNote(c,name,price,index){
     const variants=[['#d6dfb8','#628475'],['#bed5c0','#558678'],['#e2d4ac','#877b55']];
     const [face,print]=variants[index%variants.length];
@@ -260,8 +267,8 @@
     c.save();c.translate(54,32);c.strokeStyle=print;c.lineWidth=.7;
     c.save();
     for(let k=0;k<10;k++){c.rotate(Math.PI/10);c.beginPath();c.ellipse(0,0,20,8,0,0,tau);c.stroke();}
-    c.restore();circle(c,0,0,9,face);
-    c.scale(.0205,.0205);c.translate(-512,-487);c.fillStyle=print;c.fill(wilderNoteMark);c.restore();
+    c.restore();circle(c,0,0,10.4,face);
+    imprint(c,0,0,16.9,forest);c.restore();
     label(c,price,-73,24,22,forest,680,98);label(c,name==='You'?'Your share':name+'’s share',-73,45,12,forest,580,103);
   }
   function fareText(input){
@@ -286,6 +293,15 @@
     c.rotate(side<0?.72:.29);
     window.paintWilderHand(c,pose,0,0,.64,reach,layer);
     c.restore();
+  }
+  // Paper inside the pocket is accessible at the thumb notch. Approach from above the
+  // mouth and pinch the upper edge. The sleeve then runs up towards the edge of frame.
+  function topGrip(c,x,y,angle,at,side,reach,travel,pose,layer){
+    if(reach<=0)return;
+    c.save();c.translate(x,y);c.rotate(angle);c.translate(at,2.4);c.scale(side,1);
+    const distance=(1-reach)*travel;
+    c.translate(distance,-Math.min(118,distance*.74));c.rotate(-.97);
+    window.paintWilderHand(c,pose,0,0,.62,reach,layer);c.restore();
   }
   function invitation(c,t,kind,data){
     const agency=kind==='brief', invite=kind==='invite';
@@ -322,33 +338,35 @@
     const sheetX=rightOfDesk*leave;
     const sheetY=mix(seatedTop,liftedTop,lift)-5*move-8*slipping;
     const sheetAngle=-.026*tip+.075*slipping;
-    const reach=ease(outStart-.10,outStart,t)*(agency||pass?1:1-ease(.80,.92,t));
-    let quoteGrip;
+    const reach=ease(outStart-.055,outStart,t)*(agency||pass?1:1-ease(.875,.939,t));
     c.save();c.translate(0,10*open);back(c,open);
     if(leave<1){
+      topGrip(c,sheetX,sheetY,sheetAngle,7,1,reach,rightOfDesk,agency?'share':'ticket','back');
       paintSheet(c,sheetX,sheetY,sheetAngle,()=>{
         letter(c,kind,data.date,data.names.length,5*move-4*slipping);
       });
+      topGrip(c,sheetX,sheetY,sheetAngle,7,1,reach,rightOfDesk,agency?'share':'ticket','front');
     }
     if(agency && t>.58){
       // The agency brings both quotes across ABOVE the open flap. Once stacked
       // square to its opening, the pair descends together.
       const arrive=ease(.58,.745,t),insert=ease(.76,.90,t);
+      const hold=1-ease(.88,.947,t);
+      const stackX=rightOfDesk*(1-arrive),stackY=mix(liftedTop,seatedTop,insert)-5*Math.sin(Math.PI*arrive);
+      const stackAngle=.065*(1-arrive);
+      const stackGrip=[stackX-3,stackY,stackAngle,9,1,hold,rightOfDesk,'ticket'];
+      topGrip(c,...stackGrip,'back');
       for(const i of [1,0]){
         const side=i?1:-1;
-        const x=mix(rightOfDesk,0,arrive)+side*3;
-        const y=mix(liftedTop-i*6,seatedTop-i*1.5,insert)-5*Math.sin(Math.PI*arrive);
-        const angle=.065*(1-arrive);
+        const x=stackX+side*3,y=stackY-i*mix(6,1.5,insert);
         const bend=4*(Math.sin(Math.PI*arrive)+Math.sin(Math.PI*insert));
-        paintSheet(c,x,y,angle,()=>offerCard(c,i?'Cabins & trails':'Fjord & coast',!i,0,bend));
-        if(i===0)quoteGrip=[x,y,angle];
+        paintSheet(c,x,y,stackAngle,()=>offerCard(c,i?'Cabins & trails':'Fjord & coast',!i,0,bend));
       }
+      topGrip(c,...stackGrip,'front');
     }
     const pushing=agency?ease(.76,.90,t):returning;
     pocket(c,open,Math.sin(Math.PI*pushing));
     paperGrip(c,0,turnY,0,turnX,turnGrip,rightOfDesk,'ticket');
-    paperGrip(c,sheetX,sheetY,sheetAngle,146,reach,rightOfDesk,agency?'share':'ticket');
-    if(quoteGrip)paperGrip(c,...quoteGrip,90,1-ease(.81,.914,t),rightOfDesk,'ticket');
     c.restore();
   }
   function ballot(c,t,data){
@@ -359,71 +377,63 @@
     const lift=rise*(1-returnToPocket);
     const fan=ease(.275,.375,t)*(1-ease(.585,.69,t));
     const winner=data.trails?1:0, marked=ease(.462,.538,t);
-    const reach=ease(.047,.135,t)*(1-ease(.768,.845,t));
+    const reach=ease(.091,.135,t)*(1-ease(.79,.845,t));
     const transform=c.getTransform(), travel=c.canvas.width/Math.hypot(transform.a,transform.b);
     deskShadow(c,0);
     c.save();c.translate(0,10*open);back(c,open);
-    const grips=[];
     for(const i of [1-winner,winner]){
       const chosen=i===winner,side=i?1:-1;
-      const x=side*mix(3,102,fan);
+      const x=side*mix(3,96,fan);
       const y=mix(seatedTop-i*1.5,liftedTop-i*4,lift)-(chosen?5*marked*fan:0);
-      const angle=side*.055*fan;
+      const angle=side*.029*fan;
       const bend=side*4*(Math.sin(Math.PI*lift)+.6*Math.sin(Math.PI*fan));
-      // Each friend holds an outer edge until the pocket supports the stack.
-      const edge=side*91, hand=i?'ticket':'share';
+      // The thumbs meet the two exposed upper edges at the notch. They remain attached
+      // while the cards separate, then feed the aligned stack back through the same mouth.
+      const pin=side*10, hand=i?'ticket':'share';
+      topGrip(c,x,y,angle,pin,side,reach,travel,hand,'back');
       paintSheet(c,x,y,angle,()=>offerCard(c,i?'Cabins & trails':'Fjord & coast',!i,chosen?marked:0,bend));
-      grips.push([x,y,angle,edge,reach,travel,hand]);
+      topGrip(c,x,y,angle,pin,side,reach,travel,hand,'front');
     }
     pocket(c,open,Math.sin(Math.PI*returnToPocket));
-    // Both wrists stay in front of the envelope even as the bottom of the stock
-    // slips behind the pocket. The pinch reaches just over each outer edge.
-    for(const grip of grips)paperGrip(c,...grip);
     c.restore();
   }
   function payments(c,t,data){
-    const open=ease(0,.2,t)*(1-ease(.83,.99,t));
-    c.save();c.translate(0,38*open);back(c,open);
+    const open=ease(0,.12,t)*(1-ease(.88,.99,t));
+    const m=c.getTransform(),travel=(c.canvas.width-m.e)/Math.hypot(m.a,m.b)+215;
+    c.save();c.translate(0,10*open);back(c,open);
     const count=data.names.length;
+    let pressure=0;
     for(let i=0;i<count;i++){
-      const segment=(.86-.13)/count,start=.13+i*segment;
-      const insert=ease(start+segment*.27,start+segment,t);
-      const appears=ease(.045+i*.018,.19+i*.018,t);
-      if(appears<=0||insert>=1)continue;
-      const side=(i-(count-1)/2);
-      c.save();c.globalAlpha*=appears;
-      c.translate(mix(side*73,0,insert),mix(-151-Math.abs(side)*12+8*i,-11,insert));
-      c.rotate(side*.098*(1-insert));bankNote(c,data.names[i],data.price,i);
-      if(i===count-1 && t>start-.17){
-        const reach=ease(start-.17,start-.017,t)*(1-ease(start+segment*.58,start+segment*.91,t));
-        if(reach>.03)window.paintWilderHand(c,'share',78+(1-reach)*560,30+(1-reach)*110,.83,reach);
-      }
-      c.restore();
+      const phase=(t-.075)*count/.79-i;
+      if(phase<=0)continue;
+      const align=ease(0,.33,phase),insert=ease(.36,.79,phase);
+      const x=travel*(1-align),angle=.075*(1-align);
+      const y=mix(-231,-32,insert)-5*Math.sin(Math.PI*align);
+      const grip=1-ease(.64,.94,phase);
+      topGrip(c,x,y,angle,9,1,grip,travel,'share','back');
+      paintSheet(c,x,y,angle,()=>bankNote(c,data.names[i],data.price,i));
+      topGrip(c,x,y,angle,9,1,grip,travel,'share','front');
+      pressure+=Math.sin(Math.PI*insert);
     }
-    pocket(c,open);c.restore();
+    pocket(c,open,pressure);c.restore();
   }
   function tickets(c,t,kind,data){
-    const dispatch=kind==='dispatch', open=dispatch?ease(0,.18,t)*(1-ease(.8,.98,t)):ease(.01,.23,t);
-    const lift=dispatch?0:ease(.6,.92,t);
-    c.save();c.translate(0,40*open+33*lift);back(c,open);
-    const n=data.names.length;
-    for(let i=0;i<n;i++){
-      const slot=n===1?.5:i/(n-1),side=slot-.5;
-      const start=dispatch?.21+slot*.33:.15+slot*.12;
-      const slide=ease(start,dispatch?start+.25:start+.30,t);
-      const out=dispatch?1-slide:slide;
-      if(out<=.002)continue;
-      const peel=dispatch?ease(0,.13,t):1;
-      c.save();c.globalAlpha*=peel;
-      c.translate(side*42*out,mix(-25,-207+slot*61,out)-53*lift);
-      c.rotate(-side*.07*out);printedTicket(c,dispatch?'Traveller '+(i+1):data.names[i],data.date,data.offer,data.price);
-      if(!dispatch && i===n-1){
-        const reach=ease(.385,.595,t)*(1-ease(.86,.998,t));
-        if(reach>.03)window.paintWilderHand(c,'ticket',122+(1-reach)*565,54+(1-reach)*103,.90,reach);
-      }
-      c.restore();
+    const dispatch=kind==='dispatch';
+    const phase=dispatch?1-t:t;
+    const open=ease(.02,.18,phase)*(1-ease(.85,.99,phase));
+    const lift=ease(.255,.552,phase),carry=ease(.59,.86,phase);
+    const m=c.getTransform(),travel=(c.canvas.width-m.e)/Math.hypot(m.a,m.b)+215;
+    const x=travel*carry,y=mix(seatedTop,-252,lift)-8*Math.sin(Math.PI*carry);
+    const angle=.07*carry,grip=ease(.155,.251,phase);
+    c.save();c.translate(0,10*open);back(c,open);
+    topGrip(c,x,y,angle,6,1,grip,travel,'ticket','back');
+    for(let i=data.names.length-1;i>=0;i--){
+      // The booking stubs travel as a single held stack; a corner of each copy peeks out.
+      paintSheet(c,x+i*1.35,y-i*1.45,angle,()=>printedTicket(c,
+        dispatch?'Traveller '+(i+1):data.names[i],data.date,data.offer,data.price));
     }
-    pocket(c,open);c.restore();
+    topGrip(c,x,y,angle,6,1,grip,travel,'ticket','front');
+    pocket(c,open,Math.sin(Math.PI*lift));c.restore();
   }
   window.drawWilderPost=function drawWilderPost(canvas,state={}){
     const width=canvas.clientWidth,height=canvas.clientHeight;if(!width||!height)return;
@@ -462,14 +472,6 @@
     }else if(kind==='invite'||kind==='brief'||kind==='write')invitation(c,t,kind,data);
     else if(kind==='ballot')ballot(c,t,data);
     else if(kind==='shares')payments(c,t,data);
-    else if(kind==='pack'){
-      for(let i=0;i<names.length;i++){
-        c.save();
-        const offset=i-(names.length-1)/2;
-        c.translate(offset*31,-107+i*24);c.rotate(offset*.07);
-        printedTicket(c,names[i],data.date,data.offer,data.price);c.restore();
-      }
-    }
     else if(kind==='dispatch'||kind==='tickets')tickets(c,t,kind,data);
     c.restore();
   };
