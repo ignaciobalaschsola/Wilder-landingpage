@@ -2,7 +2,7 @@
 (() => {
   if (typeof HTMLDialogElement === "undefined" || !HTMLDialogElement.prototype.showModal) return;
 
-  const titles = { travellers: "Traveller survey", agencies: "Travel agency survey" };
+  const titles = { travellers: "Traveller survey", agencies: "Travel agency survey", feedback: "Leave a thought?" };
   const dialog = document.createElement("dialog");
   dialog.className = "survey-dialog";
   dialog.setAttribute("aria-labelledby", "survey-dialog-title");
@@ -20,13 +20,27 @@
   const direct = dialog.querySelector(".survey-direct");
   const box = dialog.querySelector(".survey-frame-box");
   const loading = dialog.querySelector(".survey-loading");
+  const feedbackEntry = document.querySelector(".feedback-entry");
+  const feedback = feedbackEntry?.querySelector("form");
+  if (feedback) {
+    const trigger = document.createElement("button");
+    trigger.type = "button";
+    trigger.className = "feedback-trigger feedback-entry-button";
+    trigger.dataset.feedback = "";
+    trigger.setAttribute("aria-haspopup", "dialog");
+    trigger.append(...feedbackEntry.querySelector("summary").childNodes);
+    dialog.append(feedback);
+    feedbackEntry.replaceWith(trigger);
+  }
   const frames = new Map();
   let opener;
   let returnTo;
 
-  function showForm(link) {
-    const key = link.dataset.survey;
-    heading.textContent = titles[key];
+  function linksFor(key) {
+    return document.querySelectorAll(key === "feedback" ? "[data-feedback]" : `a[data-survey="${key}"]`);
+  }
+
+  function showSurvey(link, key) {
     direct.href = link.href;
     // Keep each browsing context attached so closing the dialog or switching
     // audiences does not discard the respondent's place or unfinished answers.
@@ -46,8 +60,19 @@
       box.append(frame);
     }
     loading.hidden = frame.dataset.loaded === "true";
+  }
+
+  function showForm(link) {
+    const key = link.dataset.survey || "feedback";
+    const isFeedback = key === "feedback";
+    heading.textContent = titles[key];
+    direct.hidden = box.hidden = isFeedback;
+    if (feedback) feedback.hidden = !isFeedback;
+    dialog.classList.toggle("feedback-dialog", isFeedback);
+    if (!isFeedback) showSurvey(link, key);
     opener = link;
     if (!dialog.open) dialog.showModal();
+    if (isFeedback) feedback.querySelector("textarea").focus({ preventScroll: true });
   }
 
   function syncFromLocation() {
@@ -60,7 +85,7 @@
       if (place && Object.hasOwn(titles, place.key)) {
         // After reloading an open form, Back may restore a different document.
         // Its original trigger can be restored even though the old node is gone.
-        const links = document.querySelectorAll(`a[data-survey="${place.key}"]`);
+        const links = linksFor(place.key);
         const original = links[place.index];
         opener = original || links[0];
         if (wilderSurveyReturn) history.replaceState(state, "");
@@ -74,8 +99,8 @@
       }
       return;
     }
-    const link = opener?.isConnected && opener.dataset.survey === key
-      ? opener : document.querySelector(`a[data-survey="${key}"]`);
+    const links = linksFor(key);
+    const link = opener?.isConnected && Array.from(links).includes(opener) ? opener : links[0];
     returnTo = history.state?.wilderSurveyReturn;
     if (link) showForm(link);
   }
@@ -83,18 +108,20 @@
   document.addEventListener("click", event => {
     if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey ||
         event.altKey || event.shiftKey) return;
-    const link = event.target.closest("a[data-survey]");
-    if (!link || !Object.hasOwn(titles, link.dataset.survey)) return;
+    const link = event.target.closest("a[data-survey], button[data-feedback]");
+    if (!link) return;
+    const key = link.dataset.survey || "feedback";
+    if (!Object.hasOwn(titles, key)) return;
     event.preventDefault();
     const url = new URL(location.href);
-    url.searchParams.set("survey", link.dataset.survey);
+    url.searchParams.set("survey", key);
     // Keep filters and film chapters in the URL. Back returns to the page underneath.
     const state = history.state;
-    const links = [...document.querySelectorAll(`a[data-survey="${link.dataset.survey}"]`)];
-    returnTo = { key: link.dataset.survey, index: links.indexOf(link), y: window.scrollY };
+    const links = [...linksFor(key)];
+    returnTo = { key, index: links.indexOf(link), y: window.scrollY };
     const entry = { ...state, wilderSurveyReturn: returnTo };
     history.replaceState(entry, "");
-    history.pushState({ ...entry, wilderSurvey: link.dataset.survey }, "", url);
+    history.pushState({ ...entry, wilderSurvey: key }, "", url);
     showForm(link);
   });
 

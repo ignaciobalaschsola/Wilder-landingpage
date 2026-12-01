@@ -11,7 +11,7 @@
   row.setAttribute("role", "presentation");
 
   const buttons = panels.map((panel) => {
-    const label = panel.querySelector("h3").textContent;
+    const label = panel.querySelector(":scope > h3").textContent;
     const key = label.toLowerCase();
     const button = document.createElement("button");
     button.type = "button";
@@ -116,7 +116,16 @@
       }
     });
   }
-  select(initialTab);
+  const feedTab = picker.querySelector("#app-tab-feed");
+  frame.querySelector("[data-browse-reels]")?.addEventListener("click", event => {
+    if (!feedTab || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    select(buttons.indexOf(feedTab));
+    feedTab.focus({ preventScroll: true });
+  });
+  const requestedScreen = new URLSearchParams(location.search).get("demo");
+  const requestedTab = buttons.findIndex(button => button.id === "app-tab-" + requestedScreen);
+  select(requestedTab < 0 ? initialTab : requestedTab);
   frame.prepend(picker);
   frame.classList.add("interactive");
 })();

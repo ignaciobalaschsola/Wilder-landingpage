@@ -186,6 +186,7 @@
 }
 #app-preview .demo-offer-link { margin: 0 0 5px 8px; padding: 0 8px; border-radius: 9px; background: transparent; color: #872044; text-decoration: underline; text-underline-offset: .2em; }
 #app-preview .demo-back { padding: 0 4px; background: transparent; color: #614d43; }
+#app-preview .demo-browse { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; margin-top: 4px; color: var(--green-ink); font-weight: 600; text-decoration: underline; text-underline-offset: .2em; }
 #app-preview [data-demo-offer] .demo-screen { padding-top: 2px; }
 #app-preview .demo-offer-picture { display: block; width: 100%; height: 82px; object-fit: cover; object-position: 50% 62%; border-radius: 10px; margin-bottom: 10px; }
 #app-preview .demo-offer-dates { margin: 4px 0 8px; color: #635045; }

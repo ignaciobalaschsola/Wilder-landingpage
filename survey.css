@@ -53,6 +53,41 @@ html:has(.survey-dialog[open]) { overflow: hidden; }
   text-align: center;
   pointer-events: none;
 }
+.feedback-entry { margin-top: 12px; }
+.feedback-trigger {
+  display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 .6em;
+  min-height: 44px; margin: 0; padding: 0; border: 0; background: transparent;
+  color: #385445; font: 600 14px/1.35 WilderOutfit, Outfit, sans-serif; cursor: pointer;
+}
+.feedback-trigger strong { padding: .36em .75em; border: 1px solid #8a9b8a; border-radius: 100px; font-weight: 600; }
+.feedback-trigger span { color: #62534b; font-weight: 450; }
+.feedback-entry-button { display: flex; width: fit-content; margin-top: 12px; }
+.feedback-trigger::-webkit-details-marker { display: none; }
+.feedback-trigger:hover strong { background: #e4e9dc; }
+.feedback-dialog.survey-dialog {
+  width: min(27rem, calc(100% - 2rem)); height: fit-content; max-height: calc(100dvh - 2rem);
+  overflow: auto; border-radius: 18px; padding: 0;
+}
+.feedback-dialog .survey-dialog-bar { grid-template-columns: 1fr auto; padding: .65rem 1rem; }
+.feedback-dialog .survey-close { grid-row: 1; }
+.survey-dialog [hidden] { display: none; }
+.feedback-form { display: grid; gap: .85rem; padding: 1.15rem; color: #34202a; }
+.feedback-entry .feedback-form { max-width: 24rem; border: 1px solid #d9c6a6; border-radius: 14px; background: #fbf5ea; }
+.feedback-form label { font-size: 1rem; line-height: 1.4; font-weight: 550; }
+.feedback-form textarea {
+  display: block; box-sizing: border-box; width: 100%; min-height: 6rem; padding: .72rem;
+  border: 1px solid #9c8979; border-radius: 10px; background: #fffaf3; color: inherit;
+  font: 450 16px/1.4 WilderOutfit, Outfit, system-ui, sans-serif; resize: vertical;
+}
+.feedback-send button {
+  display: inline-flex; align-items: center; gap: .75rem; min-height: 44px; padding: .55rem 1rem;
+  border: 0; border-radius: 40px; background: #34202a; color: #fffaf3; font: inherit; font-weight: 600; cursor: pointer;
+}
+.feedback-send button:hover { background: #5b2b40; }
+.feedback-send button:disabled { opacity: .7; cursor: wait; }
+.feedback-status { margin: 0; color: #385445; font-size: .94rem; }
+.feedback-status:empty { display: none; }
+.feedback-email { color: #75203e; font-size: .9rem; text-underline-offset: .2em; }
 @media (max-width: 600px) {
   .survey-dialog {
     width: 100%;

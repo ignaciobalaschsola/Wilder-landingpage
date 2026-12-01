@@ -1,0 +1,152 @@
+/* Each reel is a native, vertically snapping scroll page inside the sample phone. */
+#app-preview .tb-screen.reel-screen {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0;
+  background: #31232a;
+  color: #fffaf3;
+  font: 480 14px/1.3 WilderOutfit, sans-serif;
+}
+#app-preview .reel-header, #app-preview .reel-navigator {
+  display: flex;
+  flex: none;
+  align-items: center;
+  background: #fcf6eb;
+  color: #35212a;
+}
+#app-preview .reel-header { min-height: 54px; padding: 6px 12px; justify-content: space-between; gap: 5px; }
+#app-preview .reel-header h4 { font-size: 23px; line-height: 1; letter-spacing: -.05em; }
+#app-preview .reel-views { display: flex; padding: 2px; border-radius: 20px; background: #ece1d0; }
+#app-preview .reel-screen button {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+#app-preview .reel-views button {
+  background: transparent;
+  padding: 0 11px;
+  min-height: 40px;
+  border-radius: inherit;
+  font-size: 13px;
+  font-weight: 580;
+}
+#app-preview .reel-views button[aria-pressed=true] { background: #39232c; color: #fffaf3; }
+#app-preview .reel-stage { position: relative; flex: 1; min-height: 0; }
+#app-preview .reel-deck {
+  position: absolute;
+  inset: 0;
+  /* Whole-pixel pages give the last snap point the same offset as the native
+     scroll limit, so an outward swipe continues immediately onto the page. */
+  height: round(down, 100%, 1px);
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+  background: #627568;
+}
+#app-preview .reel-deck::-webkit-scrollbar { display: none; }
+#app-preview .reel-card {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  isolation: isolate;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+#app-preview .reel-card > img, #app-preview .reel-card > video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+#app-preview .reel-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(0deg, #20191ef5, #241b2099 18%, transparent 46%);
+}
+#app-preview .reel-copy { position: absolute; z-index: 1; inset: auto 12px 12px; }
+#app-preview .reel-copy h4 { font-size: clamp(20px, 7.7cqi, 25px); line-height: 1.05; letter-spacing: -.04em; font-weight: 650; }
+#app-preview .reel-copy p { font-size: 13px; line-height: 1.3; }
+#app-preview .reel-copy p:first-child { margin-bottom: 4px; font-size: 12px; font-weight: 550; }
+#app-preview .reel-copy p:last-child { margin-top: 5px; }
+#app-preview .reel-actions {
+  position: absolute;
+  top: 10px;
+  right: 8px;
+  display: grid;
+  gap: 6px;
+}
+#app-preview .reel-actions button {
+  display: grid;
+  min-width: 46px;
+  min-height: 49px;
+  padding: 5px 3px;
+  align-content: center;
+  justify-items: center;
+  gap: 1px;
+  border-radius: 13px;
+  background: rgb(39 28 35 / .83);
+  color: white;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.1;
+}
+#app-preview .reel-heart { font: 22px/1 Arial, sans-serif; }
+#app-preview .reel-bookmark {
+  width: 14px;
+  height: 18px;
+  margin: 2px 0;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 77%, 0 100%);
+  background: currentColor;
+}
+#app-preview .reel-actions button[aria-pressed=true] { color: #fff; background: #9a2451; }
+#app-preview .reel-navigator { min-height: 45px; padding-inline: 8px 4px; gap: 2px; }
+#app-preview .reel-navigator button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: transparent;
+  font-size: 20px;
+}
+#app-preview .reel-navigator button[data-reel-play] { margin-right: auto; font-size: 13px; font-weight: 600; }
+#app-preview .reel-navigator button:disabled { opacity: .36; cursor: default; }
+#app-preview .reel-play-icon { width: 11px; height: 12px; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+#app-preview .reel-playing .reel-play-icon { clip-path: polygon(0 0, 36% 0, 36% 100%, 0 100%, 0 0, 64% 0, 100% 0, 100% 100%, 64% 100%, 64% 0); }
+#app-preview [data-reel-position] { white-space: nowrap; color: #67544f; font-size: 12px; font-variant-numeric: tabular-nums; }
+#app-preview .reel-wishlist {
+  flex: 1;
+  overflow: auto;
+  background: #fcf6eb;
+  color: #35212a;
+  padding: 10px 12px;
+}
+#app-preview .reel-wishlist h4 { font-size: 22px; letter-spacing: -.04em; }
+#app-preview .reel-wishlist p { margin: 7px 0; font-size: 14px; color: #67544f; }
+#app-preview .reel-wishlist button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  margin-top: 6px;
+  padding: 6px;
+  text-align: left;
+  border-radius: 10px;
+  background: #efe6d8;
+  font-size: 14px;
+  font-weight: 580;
+}
+#app-preview .reel-wishlist img { width: 44px; height: 46px; border-radius: 6px; object-fit: cover; }
+#app-preview .reel-screen :is(button,.reel-deck):focus-visible { outline: 3px solid #d85380; outline-offset: -3px; }
+#app-preview .reel-announcement { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#app-preview .reel-screen [hidden] { display: none; }
