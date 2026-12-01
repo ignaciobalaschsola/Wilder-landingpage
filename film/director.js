@@ -50,40 +50,41 @@
       function mailFlight(t,outbound){
         const sender=outbound?'flat':'agency', recipient=outbound?'agency':'flat';
         const dir=outbound?1:-1;
-        const approach=ease(.005,.20,t), depart=ease(.80,1,t);
-        const rise=ease(.215,.47,t), land=ease(.61,.79,t);
-        const air=rise*(1-land), travel=ease(.22,.78,t);
+        const approach=ease(.005,.145,t), depart=ease(.90,1,t);
+        const rise=ease(.29,.48,t), land=ease(.605,.74,t);
+        const air=rise*(1-land), travel=ease(.29,.74,t);
         room('sky',1,outbound?travel:1-travel,1,outbound?1:3);
-        room(sender,1-ease(.275,.35,t),0,1+.07*rise);
+        room(sender,1-ease(.31,.38,t),0,1+.07*rise);
         room(recipient,ease(.635,.715,t),0,1+.07*(1-land));
         const parcel=mix(deskS,planeS*(tall?.37:.40),air), scale=parcel/.60;
         const swing=dir*(.10*Math.sin(2*Math.PI*travel)-.045*Math.sin(Math.PI*travel));
         const angle=-.035+air*swing;
         const x=mix(deskX,w*.53,air)+dir*w*.065*air*Math.sin(Math.PI*travel)-parcel*12*swing;
-        const settle=Math.sin(Math.PI*ease(.78,.865,t))*(1-land*.58);
-        const y=mix(deskY,h*.52,air)-h*.012*settle;
-        const grip=ease(.01,.12,t)*(1-ease(.225,.335,t))+ease(.66,.765,t)*(1-ease(.82,.94,t));
-        // The sender turns the address towards the carrier. At the other desk
-        // the receiver turns the same envelope seal-up to open it.
-        const toAddress=ease(.115,.195,t)*(1-ease(.81,.92,t));
+        const y=mix(deskY,h*.52,air);
+        const grip=ease(.01,.105,t)*(1-ease(.272,.35,t))+ease(.66,.735,t)*(1-ease(.88,.965,t));
+        const toAddress=ease(.07,.145,t)*(1-ease(.86,.95,t));
+
+        // First the open clips clear the turning paper, then lower over the rim.
+        // Leave the parcel supported until both pads have bitten and the slack is out.
+        const seated=ease(.145,.202,t)*(1-ease(.835,.90,t));
+        const clasp=delay=>ease(.202+delay,.269+delay,t)*(1-ease(.753+delay,.828+delay,t));
+        const taut=ease(.264,.32,t)*(1-ease(.705,.753,t));
+        const dx=dir*(depart-(1-approach))*(w+scale*180)/parcel;
+        const edgeY=window.drawWilderPost.rimY-28*(1-seated)-(depart+1-approach)*h*.11/parcel;
+        const hook=[dx+dir*(5+25*Math.sin(2*Math.PI*travel)),edgeY-77-27*taut];
         post('handoff',.5,x,y,parcel,1,{angle,grip,deskContact:1-air,toAddress,
-          deliverTo:outbound?'Travel agency':state.names.join(' + ')});
+          deliverTo:outbound?'Travel agency':state.names.join(' + '),
+          sling:{dx,edgeY,hook,slack:1-taut,grip:[clasp(0),clasp(.006)],seated}});
 
         const cos=Math.cos(angle), sin=Math.sin(angle);
-        const pins=[-128,128].map(u=>[x+parcel*(u*cos+88*sin),y+parcel*(u*sin-88*cos)]);
-        const centreX=(pins[0][0]+pins[1][0])/2,centreY=(pins[0][1]+pins[1][1])/2;
-        const freeX=dir*(depart-(1-approach))*(w+scale*180);
-        const freeY=-(depart+1-approach)*h*.11;
-        const taut=ease(.19,.28,t)*(1-ease(.755,.82,t));
-        const hookX=centreX+scale*dir*(3+15*Math.sin(2*Math.PI*travel))+freeX;
-        const hookY=centreY-scale*(48+17*taut)+freeY;
+        const hookX=x+parcel*(hook[0]*cos-hook[1]*sin),hookY=y+parcel*(hook[0]*sin+hook[1]*cos);
         const bank=-.042+.10*Math.sin(2*Math.PI*travel)-.075*(1-approach)+.07*depart;
-        const px=hookX-dir*scale*(-45*Math.cos(bank)-27*Math.sin(bank));
-        const py=hookY-scale*(-45*Math.sin(bank)+27*Math.cos(bank));
-        const jaws=pins.map(([x,y])=>[x+freeX,y+freeY]);
+        const roll=-.14+.27*Math.sin(travel*2*Math.PI-.65)-.12*depart;
+        const [eyeX,eyeY]=window.drawWilderFlight.towEye(roll,t);
+        const px=hookX-dir*scale*(eyeX*Math.cos(bank)-eyeY*Math.sin(bank));
+        const py=hookY-scale*(eyeX*Math.sin(bank)+eyeY*Math.cos(bank));
         paint('plane',1,window.drawWilderFlight,[t,'',{centerX:px,centerY:py,scale,bank,
-          direction:dir,roll:-.14+.27*Math.sin(travel*2*Math.PI-.65)-.12*depart,banner:false,mail:{pins:jaws,slack:1-taut,
-            grip:ease(.19,.22,t)*(1-ease(.785,.813,t)),angle}}]);
+          direction:dir,roll,banner:false}]);
       }
       function suitcase(progress,x=deskX,departure=0){
         const scale=Math.min(w*(tall?.925:.70)/764,h*(short?.66:.57)/490,2.24);
@@ -109,11 +110,19 @@
         }
       }
       const wall=frame(calS,380,214,w*(short?.707:.5),h*(short?.51:.635));
-      function calendars(progress,alpha=1,leave=0){
-        paint('calendar-wall',alpha,window.drawWilderRoom,[{place:'calendar-wall',wall,t:.5,drift:0}]);
-        // The strips are lowered on the friends' threads while the board scrolls up under the rooms.
+      function calendars(progress,exit=0){
+        // Slide the opaque calendar board off the desk after its threads come loose.
+        // The next room is revealed by the moving edge of the paper.
+        const slide=ease(.065,.205,exit);
+        if(slide===1)return;
+        const wallCanvas=layers['calendar-wall'];
+        const shift=slide*w;
+        paint('calendar-wall',1,window.drawWilderRoom,[{place:'calendar-wall',wall,t:.5,drift:0}]);
+        wallCanvas.style.background='var(--stock)';
+        wallCanvas.style.transform='translateX('+shift+'px)';
         const arrive=ease(.02,.62,window.wilderBuild??1);
-        paint('calendars',alpha,window.drawWilderCalendars,[progress,state.week,leave,wall,arrive]);
+        paint('calendars',1,window.drawWilderCalendars,[progress,state.week,0,wall,arrive]);
+        layers.calendars.style.transform=wallCanvas.style.transform;
       }
       function chat(t){
         const show=ease(0,.21,t)*(1-ease(.77,1,t));
@@ -142,13 +151,17 @@
           paint(id,alpha,window.drawWilderIsland,[{place:id,t:unfold,pan,count:state.count}]);
         }
       }
+      // Keep each thread in one place: it leaves its calendar pin, reaches the gutter,
+      // then pays out along the chapter rail. A seek in either direction uses the same pose.
+      const transfer=shotId==='idea'?0:shotId==='invitation'?ease(0,.15,t):1;
+      stage.wilderCordTransfer=transfer;
+      stage.style.setProperty('--cord-joined',ease(.96,1,transfer));
       if(shotId==='idea'){
         calendars(ease(.04,.74,t));
       }else if(shotId==='invitation'){
-        const arrive=ease(0,.16,t);
-        room('flat',1);calendars(1,1-arrive);
+        room('flat',1);calendars(1,t);
         const opening=state.names.length?clamp((t-.25)/.75):0;
-        const slide=ease(.025,.245,t);
+        const slide=ease(.125,.265,t);
         const leave=(1-slide)*(w-deskX+deskS*227);
         const touchdown=Math.sin(Math.PI*ease(.22,.285,t));
         post('invite',opening,deskX+leave,deskY-(1-slide)*h*.055-touchdown*h*.003,

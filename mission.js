@@ -28,15 +28,20 @@
   const SKIN = ["#d7a37f", "#a8724f", "#e5bb98", "#8b5d44", "#c99272", "#6f4a36", "#e2b08c", "#9a6a4c"];
   const HAIR = ["#3a2a22", "#1d1513", "#8a5a33", "#171111", "#5a3a22", "#2a1e18", "#b07a3c", "#1d1513"];
   const cordWidth = w => Math.max(2.5, Math.min(4, w / 350 + 1));
-  const entryX = (k, w) => w * 0.84 + (k - 1.5) * (cordWidth(w) + 2);
   const doorShut = .167;
   const progress = r => still.matches ? 1 : clamp(-r.top / Math.max(1, r.height - innerHeight));
 
-  // The connecting page canvas meets the entering artwork at these exact four points.
+  // Measure the rail in both scenes' coordinate system. Concentric turns preserve
+  // the colour order and deliver four parallel vertical tangents at the paper seam.
   window.wilderMissionCordEntry = () => {
-    const r = stage.getBoundingClientRect(), q = progress(sec.getBoundingClientRect());
-    return FRIENDS.map((_, k) => ({x: r.left + entryX(k, r.width), y: r.top, arrival: 1,
-      opacity: q < doorShut + k * .012 ? 1 : 0}));
+    const paper = stage.getBoundingClientRect();
+    const lanes = Array.from(document.querySelectorAll(".wp-cord-lane"), lane => lane.getBoundingClientRect());
+    const live = lanes.length === 4 && lanes[0].width > 0;
+    const edge = live ? lanes[0].right : paper.left + paper.width * .84;
+    const gap = live ? lanes[1].top - lanes[0].top : 3;
+    const outer = Math.min(37, paper.right - edge - 2);
+    return FRIENDS.map((_, k) => ({x:edge + outer - k * gap, y:paper.top,
+      width:live ? lanes[k].height : 2}));
   };
 
   // ---- drawing helpers -------------------------------------------------------------------------
@@ -56,22 +61,44 @@
   // A small person standing at (x, y) = between the feet, s = scale (1 = 13 units tall).
   // pose: walk, up (arms raised), sit; n picks skin and hair.
   function fig(x, y, s, col, n = 0, pose = "", extra) {
-    const sk = SKIN[n % SKIN.length], hr = HAIR[n % HAIR.length], leg = "#5d6b80";
+    const sk = SKIN[n % SKIN.length], hr = HAIR[n % HAIR.length];
+    const trousers = ["#465669", "#77544e", "#475d5b", "#594750"][n % 4];
     c.save(); c.translate(x, y); c.scale(s, s);
     if (pose === "sit") {
-      stroke([[-1, -3.5], [2.5, -3.5], [3, 0]], 1.6, leg);
-      box(-2.4, -9.5, 3.6, 6.5, col, 1.4);
-      stroke([[0, -8], [2.4, -5]], 1.1, col);
-      oval(-0.6, -11.2, 1.9, 1.9, sk); oval(-1, -12.2, 1.9, 1.1, hr);
+      stroke([[-1.4, -4.4], [1, -3.8], [1.5, -.8]], 1.4, "#47474e");
+      stroke([[-.8, -4], [2.7, -3.6], [3.2, -.3]], 1.6, trousers);
+      stroke([[3, -.3], [4.1, -.2]], .75, hr);
+      shape([[-1.9,-9.6], [.5,-9.2], [1.4,-5.7], [.8,-3.6], [-2.4,-4.2]], col);
+      stroke([[0,-8.5],[1.3,-6.8],[3.3,-6.7]], .95, col);
+      oval(3.55,-6.7,.50,.40,sk);
     } else {
-      const w = pose === "walk" ? 1.4 : 0.6;
-      stroke([[-w * 0.4, -5.5], [-w, 0]], 1.5, leg); stroke([[w * 0.4, -5.5], [w, 0]], 1.5, leg);
+      const walk = pose === "walk", w = walk ? 1.8 : .85;
+      stroke([[-.75,-5.4],[-w,-2.8],[-w-.35,-.3]], 1.45, "#47474e");
+      stroke([[.6,-5.5],[w+.28,-3.3],[w,-.3]], 1.5, trousers);
+      stroke([[-w-.4,-.23],[-w+.4,-.11]], .78, hr);
+      stroke([[w-.1,-.23],[w+1,-.11]], .78, hr);
       if (extra) extra();
-      box(-1.8, -10.6, 3.6, 5.6, col, 1.4);
-      if (pose === "up") { stroke([[-1.4, -9.8], [-2.8, -13.2]], 1.1, col); stroke([[1.4, -9.8], [2.8, -13.2]], 1.1, col); }
-      else { stroke([[-1.6, -9.6], [-2.2, -6.4]], 1.1, col); stroke([[1.6, -9.6], [2.2, -6.4]], 1.1, col); }
-      oval(0, -12.4, 1.9, 1.9, sk); oval(-0.3, -13.4, 1.9, 1.1, hr);
+      shape([[-1.6,-10.1],[-.65,-10.8],[.8,-10.7],[1.7,-10],[1.5,-7.2],[1.95,-5.1],[-1.9,-5.2]],col);
+      stroke([[-1.45,-9.7],[-1.28,-7.5],[-1.49,-5.65]],.35,"#fff4d980");
+      const handY = pose === "up" ? -13.35 : -6.2;
+      const reach = pose === "up" ? 3.25 : walk ? 2.85 : 2;
+      for (const side of [-1,1]) {
+        stroke([[side*1.35,-9.9],[side*(reach-.3),pose==="up" ? -11.25 : -8.55],[side*reach,handY]],.96,col);
+        oval(side*reach,handY,.48,.56,sk);
+      }
     }
+    const hx = pose === "sit" ? -.45 : 0, hy = pose === "sit" ? -11.1 : -12.15;
+    c.translate(hx,hy);
+    box(-.58,.85,1.22,1.65,sk,.4);
+    oval(.08,-.05,1.52,1.85,sk);
+    oval(1.48,.03,.35,.32,sk);
+    c.fillStyle=hr; c.beginPath(); c.moveTo(-1.45,.62);
+    c.bezierCurveTo(-2.25,-1.7,-.85,-2.5,.4,-2.12);
+    c.quadraticCurveTo(1.7,-2.05,1.7,-.85);
+    c.quadraticCurveTo(.75,-.42,-.3,-.93);
+    c.quadraticCurveTo(-.78,-.56,-.83,.38); c.closePath(); c.fill();
+    if(n%4===2) oval(-1.5,-.05,.72,.95,hr);
+    if(n%4===3) oval(-.6,-1.95,.95,.7,hr);
     c.restore();
   }
   const four = (xs, y, s, pose, extra) => xs.forEach((x, i) => fig(x, y, s, FRIENDS[i], i, pose, extra && (() => extra(i))));
@@ -79,10 +106,24 @@
   // ---- the trips: each draws a 100 x 75 photograph -----------------------------------------------
   const TRIPS = [
     // Hiking: a ridge line, a path, four walkers with rucksacks.
-    t => { sky("#cfe0e2", "#f2dfbf"); shape([[0, 50], [18, 22], [30, 36], [48, 12], [66, 34], [80, 20], [100, 42], [100, 75], [0, 75]], "#8fa89a");
-      shape([[42, 18], [48, 12], [54, 19], [50, 17]], "#f6efe2"); shape([[0, 58], [30, 48], [60, 54], [100, 46], [100, 75], [0, 75]], "#a9bf8e");
-      stroke([[20, 75], [40, 62], [62, 58], [80, 52]], 3, "#e3cd9f");
-      four([40, 48, 56, 64], 64 - 0, 1, "walk", i => box(1.4, -10, 2, 4, "#7a5c45", 0.6)); },
+    () => {
+      sky("#afcfd6","#ffe4ba");
+      shape([[0,43],[10,34],[20,35],[35,19],[58,36],[72,27],[82,31],[96,22],[100,25],[100,65],[0,65]],"#acb7b1");
+      shape([[0,50],[18,22],[30,36],[48,12],[66,34],[80,20],[100,42],[100,75],[0,75]],"#809d8e");
+      shape([[48,12],[44,25],[47,23],[41,34],[42,37],[35,43],[54,37],[59,29]],"#557879");
+      shape([[18,22],[15,32],[17,31],[14,40],[25,32]],"#648678");
+      shape([[80,20],[75,30],[77,29],[71,39],[87,33]],"#64867f");
+      shape([[39,24],[48,12],[55,21],[49,18],[47,20],[46,18]],"#f7ebd8");
+      shape([[0,55],[17,46],[33,44],[51,51],[75,40],[100,42],[100,75],[0,75]],"#719778");
+      shape([[0,59],[29,48],[58,53],[88,44],[100,45],[100,75],[0,75]],"#b3bd83");
+      shape([[16,75],[36,63],[62,57],[77,52],[64,52],[81,49],[89,48],[80,50],[69,51.6],[82,51.6],[64,59],[40,65],[24,75]],"#ecd4aa");
+      for (let i=0;i<25;i++){
+        const x=rand(i+233)*100,y=62+rand(i+123)*14;
+        stroke([[x,y],[x-.4,y-.9],[x-1.1,y-1.25]],.31,"#72835e");
+      }
+      [38,46,54,62].forEach((x,i)=>fig(x,65-i*.95,1,FRIENDS[i],i,"walk",
+        ()=>box(-2.75,-10.3,1.8,4.2,"#7a5c45",.55)));
+    },
     // Surfing: sun, sea in bands, boards under arms.
     t => { sky("#bfe0e8", "#f7e3bd"); oval(80, 16, 6, 6, "#f6c25a");
       box(0, 38, 100, 14, "#6fb0c4"); box(0, 46, 100, 8, "#8cc4cf");
@@ -107,10 +148,27 @@
       oval(64, 61, 2.6, 2.6, "#2b1219"); oval(80, 61, 2.6, 2.6, "#2b1219");
       four([10, 18, 26, 34], 66, 1, "up"); },
     // Sailing: open sea, a white sail, everyone on deck.
-    t => { sky("#c7e1ea", "#eef3ec"); box(0, 46, 100, 29, "#6aa6bd"); for (let i = 0; i < 8; i++) stroke([[i * 13, 56 + (i % 3) * 5], [i * 13 + 6, 55 + (i % 3) * 5]], 0.7, "#d9eef0");
-      shape([[24, 48], [78, 48], [70, 56], [30, 56]], "#f6efe2"); stroke([[50, 48], [50, 8]], 0.9, "#7a5c45");
-      shape([[51, 10], [51, 46], [74, 46]], "#fbf5ea"); shape([[49, 14], [49, 46], [32, 46]], "#f1e6d4");
-      four([34, 40, 60, 66], 48, 0.8); },
+    () => {
+      sky("#a7cdd8","#f7dfb4");
+      shape([[0,39],[14,36],[23,37],[38,34],[49,38],[69,37],[83,32],[100,33],[100,46],[0,46]],"#83a49b");
+      box(0,40,100,35,"#5d9fa9");
+      shape([[0,44],[24,43],[48,47],[74,44],[100,45],[100,48],[78,47],[50,49],[22,45],[0,47]],"#77b4b6");
+      for(let i=0;i<27;i++){
+        const x=rand(i+373)*100,y=42+rand(i+91)*33;
+        stroke([[x,y],[x+2.6,y-.32],[x+4.4+rand(i)*5,y]],.22+y*.003,"#c9e6d9");
+      }
+      shape([[29,56],[75,54],[70,57],[63,58],[71,58.4],[60,59.2],[32,58]],"#467c86");
+      stroke([[50,48],[50,7]],.68,"#604e4c"); stroke([[50,8],[77,48]],.3,"#677b7b");
+      c.fillStyle="#fff0cb"; c.beginPath(); c.moveTo(51,9); c.quadraticCurveTo(57,28,73.4,45.1);
+      c.quadraticCurveTo(63,43.8,51,46); c.closePath(); c.fill();
+      shape([[52,17],[53.5,23],[64.4,37.5],[62,36]],"#e7cda7");
+      shape([[49,12],[46.9,44.5],[28.7,45.9]],"#e8bb94");
+      stroke([[47.6,22],[44,41],[32,43.8]],.31,"#fbdfbc");
+      four([34,40,60,66],48,.75);
+      shape([[22,47],[42,48],[69,47.8],[79,45.8],[74,52.4],[68,55.4],[34,56.2],[27,53.8]],"#f3e7d0");
+      shape([[25,50],[43,51.4],[70,50.9],[77.4,48.2],[76.2,50.3],[70,52.5],[43,53.2],[27,52.2]],"#a45c59");
+      stroke([[14,55.8],[21,55.2],[29,56.9],[39,57.2]],.67,"#e1e9d8");
+    },
     // Camping: a lake at golden hour, a tent, a small fire.
     t => { sky("#f2c79a", "#f6e2c0"); shape([[0, 36], [24, 24], [44, 34], [70, 20], [100, 34], [100, 75], [0, 75]], "#9a8a76");
       box(0, 40, 100, 12, "#e3b98a"); box(0, 52, 100, 23, "#a7b88a");
@@ -132,11 +190,46 @@
     t => { sky("#cfe2e4", "#f3e2c4"); shape([[0, 0], [30, 0], [24, 40], [34, 75], [0, 75]], "#c98d5e"); shape([[100, 0], [72, 0], [78, 36], [66, 75], [100, 75]], "#b97c50");
       shape([[30, 40], [76, 38], [70, 75], [30, 75]], "#6fb0c4"); for (let i = 0; i < 5; i++) stroke([[36 + i * 6, 48 + i * 5], [42 + i * 6, 48 + i * 5]], 0.6, "#dff0f2");
       [[44, 50], [58, 56], [42, 64], [56, 70]].forEach(([x, y], i) => { oval(x, y, 7, 1.4, FRIENDS[i]); stroke([[x - 5, y - 6], [x + 5, y - 1]], 0.6, "#7a5c45"); fig(x, y, 0.75, FRIENDS[i], i, "sit"); }); },
-    // A train: green hills, a carriage, faces at the windows.
-    t => { sky("#d4e6e6", "#f2e4c6"); shape([[0, 44], [26, 30], [52, 42], [78, 28], [100, 40], [100, 75], [0, 75]], "#9fbf8a"); shape([[0, 58], [100, 54], [100, 75], [0, 75]], "#86a876");
-      box(6, 40, 88, 16, "#C8A52E", 3); box(6, 50, 88, 2.4, "#8d7631"); stroke([[0, 59], [100, 59]], 1, "#7a5c45");
-      for (let j = 0; j < 6; j++) { box(10 + j * 14, 42, 10, 6, "#e6f1f0", 1); if (j > 0 && j < 5) { oval(15 + j * 14, 45.6, 1.6, 1.6, SKIN[j]); box(13 + j * 14, 46.8, 4, 1.4, FRIENDS[j - 1], 0.4); } }
-      for (let j = 0; j < 7; j++) oval(14 + j * 12, 57, 1.8, 1.8, "#2b1219"); },
+    // The friends share a compartment above a lake as the last sun catches the brass coachwork.
+    () => {
+      sky("#98beca", "#ffe4ba"); oval(76,15,7,7,"#ffdfaa");
+      shape([[0,31],[15,26],[28,15],[40,24],[48,19],[63,30],[83,18],[100,26],[100,75],[0,75]],"#8c9da9");
+      shape([[18,25],[28,15],[34,20],[30,19],[27,21],[26,19]],"#f7e7ce");
+      shape([[0,39],[13,33],[20,34],[34,25],[48,30],[69,37],[85,29],[100,32],[100,46],[0,45]],"#527a73");
+      box(0,39,100,11,"#74a4a6");
+      for (let i=0;i<12;i++) {
+        const x=rand(i+207)*98, y=40+rand(i+25)*7;
+        stroke([[x,y],[x+2+rand(i+10)*8,y-.2]],.34,"#d1e4d5");
+      }
+      shape([[0,48],[17,45],[36,48],[66,44],[83,47],[100,42],[100,75],[0,75]],"#76906b");
+      box(0,57.5,100,3.8,"#a39880");
+      for(let x=1;x<100;x+=3.5) stroke([[x,58],[x-1.6,60.1]],.72,"#665955");
+      stroke([[0,57.9],[100,57.9]],.63,"#423b41"); stroke([[0,57.55],[100,57.55]],.28,"#f7d8ac");
+      for (const x of [13,20,45,52,66,73,83,90]) {
+        oval(x,55.8,1.95,1.95,"#3c3640"); oval(x,55.8,.85,.85,"#9f8c7c");
+      }
+      box(7,51.2,86,3.85,"#53434b",1.3);
+      box(5.2,39,53,14.7,"#d59d40",2.5);
+      shape([[60,39],[84,39],[90,40],[95,45],[95.7,51.8],[92.5,53.8],[60,53.8]],"#dcaa48");
+      box(7.5,38.55,48.5,1.4,"#776063",.65);
+      stroke([[61,39.2],[84,39.2],[89.2,40.5]],.83,"#776063");
+      box(58,41,1.8,11.9,"#594954",.45);
+      for(const x of [9,20,31,42,62,73]) {
+        box(x,41.6,8.75,6.45,"#825a48",.9); box(x+.4,41.9,7.95,5.63,"#c9ddda",.65);
+      }
+      [20,31,42,62].forEach((x,i)=>{
+        oval(x+4.4,45.1,1.28,1.43,SKIN[i]); oval(x+4.1,44.1,1.22,.71,HAIR[i]);
+        box(x+2.6,46.25,3.75,1.35,FRIENDS[i],.45);
+      });
+      shape([[84.2,41.8],[89,42.15],[93.4,46.1],[85.1,46.7]],"#526975");
+      stroke([[85.1,42.3],[88.3,42.6],[91.3,45.3]],.51,"#c6dfdd");
+      box(6,49.05,87.7,1.3,"#f8e3b5",.4); box(7,51.4,85,1.45,"#a7584a",.5);
+      box(93,48.8,2.4,1,"#fff1c8",.4);
+      for(let i=0;i<18;i++) {
+        const x=rand(i+38)*100, y=63+rand(i+34)*13;
+        stroke([[x-.55,y],[x,y-1.4],[x+.34,y-.72]],.27,"#485f54");
+      }
+    },
     // A market abroad: striped awnings and strings of lanterns.
     t => { sky("#f3d9b8", "#f6e6cc"); stroke([[0, 10], [50, 18], [100, 10]], 0.4, "#5b483a");
       for (let i = 0; i < 9; i++) oval(6 + i * 11, 12 + Math.sin(i / 8 * Math.PI) * 6, 1.8, 2.2, ["#e0697f", "#f6c25a", "#6BC4C0"][i % 3]);
@@ -148,14 +241,37 @@
   const campRing = [[22, 58, FRIENDS[0], 0], [34, 52, NEW[0], 4], [48, 50, FRIENDS[1], 1], [62, 51, NEW[1], 5], [76, 56, FRIENDS[2], 2],
     [72, 70, NEW[2], 6], [30, 70, FRIENDS[3], 3], [52, 73, NEW[3], 7]];
   const seatedScale = y => y < 62 ? 1.05 : 1.15;
+  function byTheFire([x,y,col,n]){
+    c.save(); c.translate(x,y); c.scale(x>50?-1:1,1);
+    fig(0,0,seatedScale(y),col,n,"sit"); c.restore();
+  }
   function campfire(t) {
-    sky("#f0c6a0", "#f6dfbf"); shape([[0, 34], [30, 22], [56, 32], [80, 18], [100, 30], [100, 75], [0, 75]], "#a1907a");
-    box(0, 44, 100, 31, "#b9a27e");
-    campRing.filter(r => r[1] < 62).forEach(([x, y, col, n]) => fig(x, y, seatedScale(y), col, n, "sit"));
-    oval(50, 63, 7, 1.8, "#6f533c");
-    const fl = 1 + 0.12 * Math.sin(t * 9);
-    shape([[45, 63], [50, 63 - 9 * fl], [55, 63]], "#f6a64a"); shape([[47.5, 63], [50, 63 - 5 * fl], [52.5, 63]], "#f6d36a");
-    campRing.filter(r => r[1] >= 62).forEach(([x, y, col, n]) => fig(x, y, seatedScale(y), col, n, "sit"));
+    sky("#a59fbc", "#ffd39c"); oval(18,19,4.2,4.2,"#f9d5a5");
+    shape([[0,32],[15,23],[24,26],[38,16],[54,29],[67,25],[79,17],[100,30],[100,75],[0,75]],"#918697");
+    shape([[0,38],[17,31],[34,35],[60,28],[71,33],[91,24],[100,25],[100,75],[0,75]],"#666d7c");
+    box(0,38,100,14,"#9a9fa2");
+    for(let i=0;i<12;i++) {
+      const x=rand(50+i)*100, y=39+rand(i+22)*11;
+      stroke([[x,y],[x+3+rand(i+6)*6,y]],.32,"#e7c2a3");
+    }
+    shape([[0,45],[17,46],[35,52],[60,50],[78,45],[100,42],[100,75],[0,75]],"#86796e");
+    const glow=c.createRadialGradient(50,62,1,50,62,30);
+    glow.addColorStop(0,"#ffc879a8"); glow.addColorStop(.48,"#efab714d"); glow.addColorStop(1,"#efab7100");
+    box(0,40,100,35,glow);
+    campRing.filter(r => r[1] < 62).forEach(byTheFire);
+    oval(50,64,7.5,1.7,"#5a4944");
+    stroke([[45,64.3],[54.8,62.9]],1.35,"#664839"); stroke([[46,62.9],[54.6,64.7]],1.15,"#895a45");
+    const flicker=Math.sin(t*7)*.65;
+    c.beginPath(); c.moveTo(46.4,63.4); c.bezierCurveTo(45,60,48.6,59.6,47.9,55.9);
+    c.quadraticCurveTo(50.2,57.4,50,59); c.quadraticCurveTo(53.3,55.8,51.4+flicker,52.4);
+    c.bezierCurveTo(57,57.4,52.5,59.7,54,61.1); c.quadraticCurveTo(55,64.8,50,64);
+    c.closePath(); c.fillStyle="#f09257"; c.fill();
+    shape([[48.2,63.5],[49.1,60],[50.3,61.5],[51.8,57.85+flicker],[52.4,62.2],[51.1,64]],"#ffe19a");
+    for(let i=0;i<4;i++){
+      const rise=(t*.42+i*.27)%1;
+      oval(49.6+i*.8+Math.sin(rise*4+i)*.65,58-rise*9,.15,.25,"#ffe7b0");
+    }
+    campRing.filter(r => r[1] >= 62).forEach(byTheFire);
   }
   const PHOTOS = [...TRIPS, campfire];
   const paperHeight = w => w * 0.855;
@@ -214,8 +330,17 @@
     const rw = Math.min(W * (wide ? 0.88 : 0.9) / (cols + (cols - 1) * 0.07), H * (wide ? 0.50 : 0.56) / (rows * 0.87));
     const rh = rw * 0.8, gap = rw * 0.07, u = rw / 100;
     const x0 = (W - cols * rw - (cols - 1) * gap) / 2, y0 = H * .44 - (rows * rh + (rows - 1) * gap) / 2;
-    const homes = FRIENDS.map((_, k) => ({...crossing(k, q), row: Math.floor(k / cols), u,
-      left: x0 + (k % cols) * (rw + gap), top: y0 + Math.floor(k / cols) * (rh + gap)}));
+    const entries = window.wilderMissionCordEntry(), stageLeft = stage.getBoundingClientRect().left;
+    const connected = window.wilderFilmRail?.complete;
+    // The top rail lane makes the outside turn on the right. Give its traveller the
+    // right-hand doorway so the four strands never weave through one another.
+    const homes = FRIENDS.map((_, k) => {
+      const slot = wide ? 3 - k : [3, 1, 0, 2][k];
+      const row = Math.floor(slot / cols), col = slot % cols;
+      return {...crossing(k, q), row, entrySide:col ? 1 : -1, u,
+        threadX:entries[k].x - stageLeft, threadWidth:entries[k].width,
+        left:x0 + col * (rw + gap), top:y0 + row * (rh + gap)};
+    });
     for (const h of homes) {
       c.save(); c.translate(h.left, h.top); c.scale(u, u);
       c.beginPath(); c.roundRect(0, 0, 100, 80, 2.4); c.clip();
@@ -227,7 +352,7 @@
     for (const h of homes) {
       c.save(); c.translate(h.left, h.top); c.scale(u, u);
       if (!h.shut) {
-        residentCord(h, y0);
+        if (connected) residentCord(h, y0);
         c.save();
         if (h.inside) { c.beginPath(); c.rect(37, 16, 26, 48); c.clip(); }
         walker(h);
@@ -334,9 +459,9 @@
     // One continuous doubled luggage cord: both sides of the fold return to the bag loop. As the
     // walker takes up slack the bend runs along the actual curve, including around the lower cards.
     const {k, row, u, left, top, side, takeUp, walk, ringX, ringY} = h;
-    const x = (entryX(k, W) - left) / u, y = -top / u, edge = side > 0 ? 78 : 22;
-    const pen = cordWidth(W) / u;
-    const points = [[x, y - pen * 4, 0]];
+    const x = (h.threadX - left) / u, y = -top / u, edge = side > 0 ? 78 : 22;
+    const pen = h.threadWidth / u;
+    const points = [[x, y - pen, 0]];
     function curve(ax, ay, bx, by, ex, ey) {
       const [sx, sy] = points[points.length - 1];
       const length = Math.hypot(ax - sx, ay - sy) + Math.hypot(bx - ax, by - ay) + Math.hypot(ex - bx, ey - by);
@@ -352,7 +477,7 @@
     if (!row) {
       curve(x, y * .74, edge, y * .60, edge, 0);
     } else {
-      const entry = side > 0 ? 100 : 0, lane = entry + side * 4.9, upper = (topRowY - top) / u;
+      const entry = h.entrySide > 0 ? 100 : 0, lane = entry + h.entrySide * 4.9, upper = (topRowY - top) / u;
       curve(x, y + topRowY / u * .27, lane, y + topRowY / u * .25, lane, upper);
       curve(lane, 40, lane, 45, entry, 45);
     }
@@ -410,6 +535,8 @@
     if (visible) schedule();
     else { cv.width = cv.height = 1; W = 0; lastProgress = -1; }
   }, { rootMargin: "150px 0px" }).observe(sec);
+  // Jumping straight to the doors or changing the date choice can complete or shorten the film.
+  addEventListener("wilder:railchange", () => { if (visible && lastProgress <= 0) { lastProgress = -1; schedule(); } });
   addEventListener("resize", schedule);
   window.WilderPaper.watchDensity(schedule);
   still.addEventListener("change", schedule);

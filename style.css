@@ -195,8 +195,11 @@ body { color-scheme: light; background: var(--site-paper); }
 .ms-line em { font-style: normal; color: #98224a; }
 @media (prefers-reduced-motion: reduce) { .mission-story { height: auto; } .ms-stage { position: relative; } .ms-line span { opacity: 1; } }
 
-/* The four live threads (threads.js): drawn on one canvas over the whole window, never catching clicks. */
-.threads { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 30; pointer-events: none; }
+/* The page hands the four cords to the film beneath its type and controls. */
+.threads { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 30; pointer-events: none; }
+#wilder-press .wp-threads { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+#wilder-press .wp-art-caption { z-index: 2; }
+#wilder-press .wp-cord-lane:nth-child(-n+3)::after { transform: scaleX(calc(var(--cord-fill, 0) * var(--cord-joined, 1))); }
 
 /* The trip (film/landing.js sets .wp-trip from the departure on): the landscape builds up by itself with
    no title and no bars; the top bar and chapter bar fade out, the caption drifts in late and soft. */

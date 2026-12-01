@@ -257,10 +257,6 @@
     if(s.id==='shares')ink*=1-smooth(.90,1,t);
     if(s.id==='tickets')ink*=smooth(.015,.16,t);
     stage.style.setProperty('--shot-ink',still?1:ink);
-    if(s.id==='shares'||s.id==='tickets'){
-      const shade=s.id==='tickets'?1:smooth(.10,.42,filmT);
-      stage.style.setProperty('--desk-caption-shade',shade);
-    }
     const range=chapterRanges[s.group];
     const atEnd=s===route.at(-1)&&(1-position)*distance<=1;
     const withinChapter=atEnd?1:clamp((position*total-range.start)/(range.end-range.start));

@@ -285,6 +285,55 @@
     shade.addColorStop(.65,'rgba(75,53,35,.11)');shade.addColorStop(1,'rgba(75,53,35,0)');
     c.fillStyle=shade;c.fillRect(-1,-1,2,2);c.restore();
   }
+  // The brass clips and the envelope share coordinates. Each hinge carries two
+  // opposing jaws. The letter itself hides the seated rear jaw below its rim.
+  function mailSling(c,rig,front){
+    const hingeY=-5.7,eyeY=-15.7;
+    for(const [index,u] of [-128,128].entries()){
+      const x=u+rig.dx,y=rig.edgeY,mirror=index?-1:1;
+      const open=1-rig.grip[index];
+      if(!front){
+        const [hx,hy]=rig.hook;
+        const midX=mix(hx,x,.5),midY=mix(hy,y+eyeY,.5)+3+23*rig.slack;
+        c.beginPath();c.moveTo(hx,hy);c.quadraticCurveTo(midX,midY,x,y+eyeY);
+        c.strokeStyle='#725641';c.lineWidth=1.65;c.stroke();
+        c.beginPath();c.moveTo(hx,hy-.4);c.quadraticCurveTo(midX,midY-.4,x,y+eyeY-.4);
+        c.strokeStyle='#ceac7d';c.lineWidth=.50;c.stroke();
+      }
+      c.save();c.translate(x,y);c.scale(mirror,1);
+      if(!front){
+        // A closed wire bail links the two cheeks to a point on the moving bridle.
+        c.beginPath();c.moveTo(-2.2,-9.6);
+        c.bezierCurveTo(-3.1,-13.1,-2.4,eyeY,0,eyeY);
+        c.bezierCurveTo(2.7,eyeY,3.0,-13.1,1.9,-9.6);
+        c.strokeStyle='#604d45';c.lineWidth=1.5;c.stroke();
+        line(c,-1.7,-13.6,-.9,-15.1,'#e8c995',.6);
+        c.translate(0,hingeY);c.rotate(.52*open);
+        polygon(c,[[-1.2,-5.8],[1,-6.8],[3.3,-4.9],[2.2,-.4],
+          [.9,1.7],[.6,8.4],[1.7,9.4],[1.1,10.4],[-1.8,10.4],[-3.0,8.3],[-2.8,1.3]],'#775945');
+        line(c,-2.2,7.8,-1.4,9.6,'#a78863',.7);
+      }else{
+        if(rig.seated>.99){
+          c.fillStyle='rgba(95,65,41,'+(.14*rig.grip[index])+')';
+          c.beginPath();c.ellipse(1.3,5.1,3.7,1.35,.04,0,tau);c.fill();
+        }
+        c.translate(0,hingeY);c.rotate(-.53*open);
+        const brass=c.createLinearGradient(-3.6,0,3.6,0);
+        brass.addColorStop(0,'#84603f');brass.addColorStop(.22,'#bb8d57');
+        brass.addColorStop(.48,'#eed0a0');brass.addColorStop(.7,'#c79e62');brass.addColorStop(1,'#94704b');
+        polygon(c,[[-3.15,-7],[-.6,-7.7],[1.25,-6.55],[1.55,-4.25],[.65,-1.45],
+          [2.4,.15],[2.9,2.2],[2.65,7.6],[1.85,9.7],[.55,10.5],
+          [-.9,10.5],[-2.3,9.25],[-2.7,7.65],[-1.85,1.5],[-2.4,-.9]],brass);
+        line(c,-1.75,2,-1.95,7.25,'#f8e1ae',.65);
+        line(c,1.95,2.7,1.65,7.4,'#a38357',.55);
+        polygon(c,[[-2.4,8.6],[2.1,8.6],[1.6,10.3],[-1.7,10.3]],'#5b4641');
+        line(c,-1.9,8.65,1.8,8.65,'#efca8f',.55);
+        circle(c,0,0,2.45,'#745643');circle(c,-.2,-.25,1.65,'#ddba83');
+        line(c,-.9,.45,.6,-.65,'#876645',.5);
+      }
+      c.restore();
+    }
+  }
   function paperGrip(c,x,y,angle,edge,reach,travel,pose,layer='both'){
     if(reach<=0)return;
     const side=Math.sign(edge);
@@ -462,12 +511,14 @@
       const reach=state.grip||0;
       const distance=(pw-c.getTransform().e)/(scale*pw/width)+220;
       paperGrip(c,0,8,0,206,reach,distance,'ticket','back');
+      if(state.sling)mailSling(c,state.sling,false);
       const rotation=state.toAddress||0;
       const depth=Math.cos(Math.PI*rotation), edge=Math.sin(Math.PI*rotation);
       c.save();c.transform(1,0,-.045*edge,Math.max(.011,Math.abs(depth)),0,-8*edge);
       if(depth<0)address(c,state.deliverTo||data.to,data.date);
       else{back(c,0);pocket(c,0);}
       c.restore();
+      if(state.sling)mailSling(c,state.sling,true);
       paperGrip(c,0,8,0,206,reach,distance,'ticket','front');
     }else if(kind==='invite'||kind==='brief'||kind==='write')invitation(c,t,kind,data);
     else if(kind==='ballot')ballot(c,t,data);
@@ -475,4 +526,5 @@
     else if(kind==='dispatch'||kind==='tickets')tickets(c,t,kind,data);
     c.restore();
   };
+  window.drawWilderPost.rimY=body[0][1]*envelopeHeight;
 })();

@@ -625,8 +625,11 @@
     const p=w/h<.92,u=Math.min(w/(p?450:1150),h/(p?760:730));
     // This is one long room. Track past the window to the packing end of the oak table.
     // The distant wall travels less than the tabletop in the foreground.
-    c.save();c.translate(-pan*.42,0);
+    c.save();c.translate(-pan*(p?.42:.105),0);
     flatWall(c,w*1.56,h);
+    // Hang the prints and curtains beyond the desktop caption, even at the packing end.
+    // The oak table and sofa still pass much closer to the moving camera.
+    if(!p)c.translate(w*.14,0);
     // In portrait the top of the set is bare plaster, including on shorter phones
     // where the title and two lines of choices take up more of the frame.
     const wallTop=Math.max(h*.31,Math.min(h*.445,254));

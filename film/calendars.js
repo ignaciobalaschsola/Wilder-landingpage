@@ -7,13 +7,13 @@
     apart:{first:19, windows:[[0,1],[2,4],[4,6]]}
   };
   window.wilderCalendarWeeks=weeks;
-  // The three knots in page coordinates, with how present each strip is (0 = gone, 1 = fully there).
+  // The moving pins in viewport coordinates, including the board’s slide.
   window.wilderCalendarKnots=()=>{
-    if(!knots||!knots.canvas.isConnected)return null;
+    if(!knots||!knots.canvas.isConnected||knots.canvas.style.visibility==='hidden')return null;
     const r=knots.canvas.getBoundingClientRect();
     if(!r.width||r.bottom<0)return null;
-    const shown=+getComputedStyle(knots.canvas).opacity;
-    return knots.points.map(p=>({x:r.left+p.x,y:r.top+p.y,presence:p.presence*shown}));
+    const board=knots.canvas.parentElement.getBoundingClientRect();
+    return knots.points.map(p=>({x:r.left+p.x,restX:board.left+p.x,y:r.top+p.y}));
   };
   const days=['Mo','Tu','We','Th','Fr','Sa','Su'];
   const papers=[
@@ -152,7 +152,7 @@
       selectedBand={left:onBand(left),right:onBand(right)};
     }
     c.restore();
-    return {band:selectedBand,knot:[knotX,knotY,fade]};
+    return {band:selectedBand,knot:[knotX,knotY]};
   }
   // arrive: 0 while the board is still below the rooms, 1 once every strip hangs in place.
   window.drawWilderCalendars=function render(canvas,progress=0,key='weekend',leave=0,framing,arrive=1){
@@ -180,9 +180,9 @@
       const drop=1-ease((2-row)*.07,.72+(2-row)*.07,arrive);
       const drawn=strip(c,row,record,firstShared,lastShared,progress,leave,drop);
       if(drawn.band)band=drawn.band;
-      const [kx,ky,fade]=drawn.knot;
+      const [kx,ky]=drawn.knot;
       // Page position, measured from the canvas's own place in the layout (ignoring CSS offsets).
-      found.push({x:x+kx*scale,y:y+ky*scale,presence:fade});
+      found.push({x:x+kx*scale,y:y+ky*scale});
     }
     knots={canvas,points:found};
     if(!band)return null;
