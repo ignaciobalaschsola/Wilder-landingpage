@@ -40,9 +40,15 @@ body:has(#wilder-press), body:has(#research) { background: #f2e5cf; }
   .site-header nav { gap: 2px; }
   .site-header nav a { padding: 0 10px; font-size: 15px; min-height: 40px; }
 }
-@media (max-width: 400px) {
+@media (max-width: 560px) {
   .site-header .welcome-brand { font-size: 0; gap: 0; }
   .site-header nav a { padding: 0 9px; font-size: 14px; }
 }
 /* The same bar closes the story page, with a line above it instead of below. */
 .site-end { border-bottom: 0; border-top: 1px solid #d6cabb; min-height: 96px; margin-top: 40px; }
+/* "See it in action" is too long for a phone's menu, so phones show "In action". Labels never wrap. */
+.site-header nav a { white-space: nowrap; }
+.site-header .nav-short { display: none; }
+@media (max-width: 720px) { .site-header .nav-long { display: none; } .site-header .nav-short { display: inline; } }
+@media (max-width: 560px) { .site-header nav { gap: 0; } .site-header nav a { padding: 0 7px; font-size: 13.5px; } }
+@media (max-width: 375px) { .site-header nav a { padding: 0 5px; font-size: 13px; } }
