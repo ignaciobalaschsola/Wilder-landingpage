@@ -160,6 +160,19 @@
     const x=tracked?framing.centerX/scale:-176+(logicalW+545)*drift;
     const y=tracked?centerY:centerY+scale*(15*(1-Math.sin(t*Math.PI))-14*(t-.5));
     const pixelX=pw/w,pixelY=ph/h;
+    if(framing?.mail){
+      const bank=framing.bank, sign=framing.direction;
+      const hookX=x*scale+sign*scale*(-45*Math.cos(bank)-27*Math.sin(bank));
+      const hookY=y+scale*(-45*Math.sin(bank)+27*Math.cos(bank));
+      ctx.setTransform(pixelX,0,0,pixelY,0,0);
+      ctx.lineWidth=Math.max(1,scale*1.1);ctx.lineCap='round';ctx.strokeStyle='#705942';
+      for(const [pinX,pinY] of framing.mail.pins){
+        ctx.beginPath();ctx.moveTo(hookX,hookY);
+        ctx.quadraticCurveTo((hookX+pinX)/2,(hookY+pinY)/2+scale*(2+12*framing.mail.slack),pinX,pinY);
+        ctx.stroke();
+        disc(ctx,pinX,pinY,Math.max(1.2,scale*1.45),'#806246');
+      }
+    }
     ctx.setTransform(pixelX*scale,0,0,pixelY*scale,x*scale*pixelX,y*pixelY);
     if(framing?.direction===-1)ctx.scale(-1,1);
     ctx.rotate(framing?.bank??((-.05+.078*Math.sin((t-.29)*Math.PI))*Math.cos(t*.8)));

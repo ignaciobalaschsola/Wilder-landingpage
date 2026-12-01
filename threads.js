@@ -57,12 +57,17 @@
     ctx.stroke();
   }
 
-  // This is the lower bend of the W in both renderers. The CSS fallback fits the same SVG viewBox
-  // into its mask; the WebGL opening projects the original artwork onto a 390-unit-wide stage.
+  // The opening writes all four lanes from left to right. Continue each lane where it meets
+  // the rounded end of the last upstroke. The fallback projects the same source SVG.
   function wOrigin(k) {
     const r = mark.getBoundingClientRect();
-    const x = 638 + (k - 1.5) * 8, y = 787;
     const a = window.WilderOpeningAssets;
+    const cap = a?.tipR ?? { c: [843.73, 310.48], dir: [.569435, -.822036], r: 26.9, off: -.534, hw: 27.39 };
+    const [dx, dy] = cap.dir;
+    const offset = cap.off + (k * .5 - .75) * cap.hw;
+    const forward = Math.sqrt(cap.r * cap.r - offset * offset) - .8;
+    const x = cap.c[0] + dx * forward - dy * offset;
+    const y = cap.c[1] + dy * forward + dx * offset;
     if (a && mark.classList.contains("intro-ready")) {
       const unit = r.width / a.phone[0];
       return [r.left + (a.tx + a.k * x) * unit, r.top + (a.ty + a.k * y) * unit];
@@ -73,21 +78,43 @@
       r.top + r.height * .59 + h / 2 + (y - 486.5) * unit];
   }
 
+  // The first bend runs upward. Reveal it along its own curve until the tip has turned
+  // back down, where the normal page-following stroke can pick it up.
+  function leaveMark(start, right, lift, lane, progress, color, pen) {
+    const [x, y] = start;
+    const bottom = y + lift * .6;
+    if (bottom < -pen || !progress) return bottom;
+    const cx = x + lift * .693;
+    const cy = y - lift;
+    const crest = y - lift + lane;
+    const t = Math.min(1, progress / .45);
+    const ax = mix(x, cx, t), ay = mix(y, cy, t);
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.bezierCurveTo(ax, ay, mix(ax, mix(cx, right, t), t), mix(ay, mix(cy, crest, t), t),
+      pointOn(x, cx, right, right, t), pointOn(y, cy, crest, bottom, t));
+    ctx.strokeStyle = color; ctx.lineWidth = pen; ctx.stroke();
+    return bottom;
+  }
+
   function fromMark(k, room, all, b, tag, textLeft, unspool, bedProgress, pen) {
     const start = wOrigin(k);
     const gap = Math.max(3.9, Math.min(8, W * .009));
     const lane = (k - 1.5) * gap;
     const margin = Math.min(W * .068, 90);
     // Keep the text clear. The bundle crosses the paper in the space between the two headlines.
-    const right = W - margin + lane;
+    const right = W - margin - lane;
     const spread = gap * 1.5;
     const left = Math.max(spread + pen, Math.min(margin, textLeft - spread - pen - 5)) + lane;
     const by = b.top + b.height * .50, ty = tag.top + tag.height * .50;
     const crown = all[0].rect.top;
     const fan = crown - H * .34;
     const stem = W * .50 + lane;
+    const lift = Math.min(H * .16, (right - start[0]) * .86);
+    const turned = leaveMark(start, right, lift, lane, unspool, colors[k], pen);
+    if (unspool <= .45) return;
     const curves = [
-      [start[0] + lane, start[1] + H * .18, right, by - H * .70, right, by - H * .31],
+      [right, mix(turned, by - H * .31, .3), right, by - H * .47, right, by - H * .31],
       [right, by - H * .07, right - W * .012, by + H * .16, right - W * .025, by + H * .23],
       [right - W * .12, by + H * .47, left + W * .11, ty - H * .47, left, ty - H * .28],
       [left, ty - H * .16, left, ty + H * .13, left, ty + H * .22],
@@ -105,8 +132,8 @@
       curves.push([stem, fan + H * .13, ex, ey - H * .15, ex, ey]);
     }
     const lead = H * .70 + bedProgress * H * .65 - k * 2;
-    const tip = mix(start[1], Math.max(start[1] + H * .22, lead), unspool);
-    draw(start, curves, tip, colors[k], pen);
+    const tip = mix(turned, Math.max(turned + H * .22, lead), (unspool - .45) / .55);
+    draw([right, turned], curves, tip, colors[k], pen);
   }
 
   function toFilm(k, room, all, lane, section, stage, build, progress, pen) {

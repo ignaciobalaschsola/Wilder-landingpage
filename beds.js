@@ -61,31 +61,49 @@
     box(24, 24, 11, 3, "#7fa6c4"); oval(32.4, 15, 1.2, 1.2, "#f3c35f");
     // Each friend killing time their own way, every one of them on the phone.
     SCENES[k](f, t);
-    const P = PHONES[k], flicker = on * (0.9 + 0.1 * Math.sin(t * 5 + k * 2));
-    // The phone, turned a little towards us: its screen scrolls on and on, one bright card after another.
-    c.save(); c.translate(P[0], P[1]); c.rotate(P[2]);
-    box(-1.9, -3.1, 3.8, 6.2, "#2b1219", 0.8);
-    c.beginPath(); c.roundRect(-1.5, -2.7, 3, 5.4, 0.5); c.clip();
-    box(-1.5, -2.7, 3, 5.4, "#f6efe2");
-    if (on > 0) {
-      // A new post slides up every couple of seconds, without end.
-      const cards = ["#ec4274", "#648DE2", "#F59A6B", "#6BC4C0", "#C8A52E"];
-      const s = t * 0.55 + k * 0.37, n = Math.floor(s), slide = ease(clamp((s - n) * 3));
-      c.globalAlpha = flicker;
-      for (let j = 0; j < 3; j++) box(-1.2, -2.4 + (j - slide) * 2.8, 2.4, 2.2, cards[(n + j + k) % 5], 0.3);
-      c.globalAlpha = 1;
-    }
-    c.restore();
-    if (on > 0) {
-      // A little light from the screen on the face.
-      c.save(); c.globalCompositeOperation = "screen";
-      const g = c.createRadialGradient(P[0], P[1], 0.5, P[0], P[1], 9);
-      g.addColorStop(0, hex("#ffffff", 0.35 * flicker)); g.addColorStop(1, hex("#ffffff", 0));
-      c.fillStyle = g; c.fillRect(P[0] - 10, P[1] - 10, 20, 20);
-      c.restore();
-    }
+    handset(f, k, t, on, handoff);
     // The outgoing length sits in front, with its first bend lifting off the glass.
     strokeCord(drawing.departure, handoff.emerging, f.cord, drawing.u);
+  }
+
+  // Every visible screen has its own moving feed, even when scrolling stops. The room's
+  // reveal controls the light; scrolling only controls the length of the physical cord.
+  const GLASS_TIP = 3.42;
+  function handset(f, k, t, light, handoff) {
+    const [x, y, angle] = PHONES[k];
+    const beat = t * (.66 + k * .055) + k * .31;
+    const phase = beat - Math.floor(beat);
+    const swipe = .45 * phase + .55 * ease(span(.12, .82, phase));
+    const touch = ease(span(.08, .35, phase)) * (1 - ease(span(.61, .91, phase)));
+    const lift = handoff.emerging;
+    const seam = ease(span(.65, 1, handoff.incoming)) * (1 - ease(span(.05, .70, lift)));
+
+    c.save(); c.translate(x, y); c.rotate(angle);
+    // Warm light on the hand and face makes a six-pixel screen readable in the two-row picture.
+    const radius = 8.5 + 2.5 * touch + 2 * seam;
+    const glow = c.createRadialGradient(0, -.5, .5, 0, -.5, radius);
+    glow.addColorStop(0, hex("#fff5d8", light * (.72 + .15 * touch)));
+    glow.addColorStop(.46, hex(f.cord, light * (.19 + .18 * seam)));
+    glow.addColorStop(1, hex(f.cord, 0));
+    c.fillStyle = glow; c.fillRect(-radius, -radius - 1, radius * 2, radius * 2 + 1);
+    box(-2.44, -4.10, 4.88, 8.20, "#30252b", .91);
+    c.save();
+    c.beginPath(); c.roundRect(-1.96, -3.50, 3.92, 6.85, .55); c.clip();
+    box(-1.96, -3.50, 3.92, 6.85, "#524750");
+    c.globalAlpha = light;
+    for (let j = 0; j < 3; j++) {
+      const row = -3.44 + (j - swipe) * 4.15;
+      const isPhoto = (Math.floor(beat) + j) % 2 === 0;
+      box(-1.80, row, 3.60, 3.80, isPhoto ? f.cord : "#f7edd6", .36);
+      box(-1.36, row + .52, isPhoto ? 1.2 : 2.40, isPhoto ? 1.15 : .60,
+        isPhoto ? "#fcf3dc" : f.fold, .2);
+      box(-1.34, row + 2.59, 2.20, .43, isPhoto ? "#f8f2e7" : f.cord, .14);
+    }
+    c.restore();
+    // The thumb rides the lower edge of the glass, returning for the next swipe.
+    const side = k === 1 ? 1 : -1;
+    oval(side * 2.03, 1.64 - touch * 1.48, .64, .90, f.skin, side * .28);
+    c.restore();
   }
 
   // A person drawn from joints: torso from shoulder to hip, limbs as round-capped strokes.
@@ -121,15 +139,50 @@
         legs: [[[37, 56], [50, 55], [66, 57.5]], [[37, 56.5], [51, 56.5], [68, 58.5]]],
         arm: [[32, 48], [36, 54], [39.5, 47.5]] });
     },
-    // Orange: on her front on the bed, feet kicking in the air.
+    // Orange lies on his stomach. His cheek rests on his far arm; the near arm hangs over the
+    // mattress, with his fingers holding the phone just above the floor.
     (f, t) => {
-      box(10, 40, 5, 30, "#9a7556", 1.2); box(11, 62, 80, 5, "#8a6a4e"); box(12, 67, 2.4, 3, "#6f533c"); box(87, 67, 2.4, 3, "#6f533c");
-      box(13, 56.5, 78, 6, "#efe2c9", 1.4); oval(21, 54, 7, 3, "#fbf4e6");
-      const kick = 2.2 * Math.sin(t * 2.4), b = bob(t, 1);
-      person(f, { head: [33, 46 + b], shoulder: [38, 52], hip: [58, 54.5], face: 1,
-        legs: [[[58, 54.5], [72, 55.5], [66 + kick * .4, 44 + kick]], [[58, 55], [73, 56], [74 - kick * .4, 46 - kick]]],
-        backArm: [[38, 52.5], [36, 56], [40, 52]],
-        arm: [[39, 52], [41, 56], [42, 51]] });
+      oval(51, 70.7, 40, 1.3, "#b99b78");
+      box(13, 61, 2.7, 9.5, "#806148", .6); box(86, 61, 2.7, 9.5, "#806148", .6);
+      box(10.5, 46, 3.8, 19, "#a17b5c", 1.1); box(11, 60, 80, 4.4, "#987455", 1);
+      box(13, 54.8, 78.3, 5.9, "#ddceb5", 1.8); box(13, 53.8, 78.3, 3.5, "#f3ead8", 1.7);
+      oval(28, 53.4, 10.1, 2.6, "#e5d7bd", -.03); oval(27.5, 52.5, 9.4, 2.6, "#fbf3e3", -.03);
+      // One leg lies along the bed; the other bends lazily at the knee.
+      const rock = .8 * Math.sin(t * 1.35);
+      limb([[54, 51.2], [68.8, 52.1], [76.3 + rock, 43.9]], 4.2, "#506077");
+      limb([[75.1 + rock, 45.3], [77 + rock, 43.3], [80.2 + rock, 43.8]], 2.8, "#f5ebd7");
+      limb([[54.3, 51.9], [69.2, 52.8], [81.2, 53.3]], 4.8, "#65778c");
+      limb([[79.9, 53.1], [83.7, 53.6], [86.4, 53.1]], 3, "#f5ebd7");
+      // His far forearm supports his face at the edge of the pillow.
+      limb([[39.8, 50.7], [36.2, 54.1], [28.8, 52.9]], 2.5, "#986647");
+      oval(28.3, 52.5, 1.8, 1.1, f.skin, .28);
+      // The broad shoulder tapers into the waist, resting against the top of the mattress.
+      c.beginPath(); c.moveTo(36.8, 50.4);
+      c.bezierCurveTo(37.8, 46.4, 42.6, 46.7, 46.1, 47.6);
+      c.bezierCurveTo(50.7, 49.2, 53.8, 48, 56.6, 49.4);
+      c.lineTo(56.2, 53.7); c.bezierCurveTo(50, 54.5, 42, 54.7, 38.1, 53.7);
+      c.closePath(); c.fillStyle = "#e88e5e"; c.fill();
+      shape([[52.3, 49], [56.7, 49.4], [56.2, 53.7], [53.8, 53.9]], "#d47e53");
+      const breathe = .16 * Math.sin(t * 1.5);
+      limb([[38.5, 50.1], [34.4, 49.1 + breathe]], 3, f.skin);
+      // Side profile tipped towards the screen, with a visible nose, brow and ear.
+      c.save(); c.translate(32.4, 47.2 + breathe); c.rotate(-.64);
+      c.beginPath(); c.moveTo(-2.8, -2.7); c.quadraticCurveTo(-3.9, -1.6, -3.8, -.3);
+      c.lineTo(-4.8, 1.1); c.lineTo(-3.8, 1.5); c.quadraticCurveTo(-3.6, 3.8, -1.5, 3.9);
+      c.quadraticCurveTo(3.2, 4, 3.7, .4); c.quadraticCurveTo(4, -4.4, -.1, -4.6);
+      c.closePath(); c.fillStyle = f.skin; c.fill();
+      c.beginPath(); c.moveTo(-4.1, -1.5); c.quadraticCurveTo(-5.1, -3.9, -2.6, -4.8);
+      c.quadraticCurveTo(-.5, -6.2, 2.4, -4.7); c.quadraticCurveTo(5.4, -3.5, 4.3, .7);
+      c.lineTo(3.3, 2.6); c.lineTo(1.7, 1.5); c.lineTo(.9, -.9);
+      c.quadraticCurveTo(-.9, -.5, -1.5, -2.3); c.quadraticCurveTo(-3.2, -1, -4.1, -1.5);
+      c.closePath(); c.fillStyle = f.hair; c.fill();
+      oval(.7, .4, .9, 1.05, "#c18a65"); limb([[-3.4, -.3], [-2.7, 0]], .55, "#52372c");
+      c.restore();
+      // The near arm breaks the straight edge of the bed and puts the weight of the phone in his hand.
+      limb([[40, 50.7], [39.2, 57.4]], 4.7, "#db8457");
+      limb([[39.1, 56.6], [38, 61.2], [33.3, 66.4]], 2.8, f.skin);
+      limb([[33.5, 66.2], [32.2, 68], [31.3, 69.1]], 2, f.skin);
+      oval(31.5, 69.3, 1.1, 1.45, "#ae7a56", .3);
     },
     // Teal: sunk into a beanbag on the floor; the guitar against the wall has not been played in months.
     (f, t) => {
@@ -156,7 +209,7 @@
     },
   ];
   // Where each phone is held, in room units, and how it is turned.
-  const PHONES = [[41, 46, 0.25], [44, 49.5, 0.1], [43.5, 52, 0.3], [43, 48.5, 0.2]];
+  const PHONES = [[41, 46, 0.25], [30.4, 69, -0.23], [43.5, 52, 0.3], [43, 48.5, 0.2]];
   function hex(h, a) {
     const n = parseInt(h.slice(1), 16);
     return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a.toFixed(3)})`;
@@ -198,19 +251,25 @@
     const left = k % 2 === 0;
     const [px, py, angle] = PHONES[k];
     // Travel starts near the upper edge of the actual, slightly rotated glass.
-    const phone = [px + Math.sin(angle) * 2.45, py - Math.cos(angle) * 2.45];
+    const phone = [px + Math.sin(angle) * GLASS_TIP, py - Math.cos(angle) * GLASS_TIP];
     const entry = lower ? [left ? 0 : 100, 19] : [29, 0];
     const exit = upper ? [left ? 0 : 100, 73] : [left ? 58 : 67, 80];
+    // Reach orange from the side of the mattress. His handset sits near the floor.
     const arrival = curve(entry, [
       [lower ? [left ? 12 : 84, 19] : [29, 5], [29, 10], [29, 21]],
-      [[29, 30], [28, 37], [31, 41]],
-      [[32, 45], [px - 3, py + 1], phone],
+      [[29, 30], k === 1 ? [22, 38] : [28, 37], k === 1 ? [23, 45] : [31, 41]],
+      [k === 1 ? [22, py - 9] : [32, 45], [px - 3, py - 2], phone],
     ]);
-    const descentX = upper && left ? 47 : 67;
-    const departure = curve(phone, [
-      [[px, py - 9], [px + 8, py - 13], [px + 11, py - 8]],
-      [[px + 16, py], [descentX, 62], [descentX, 68]],
-      [[descentX, 73], upper ? [left ? 12 : 90, 73] : [exit[0], 76], exit],
+    // Send each cord clear of the face and the colour of the friend's clothes. Orange's
+    // loop slips around his hanging hand, then follows the floor underneath the bed.
+    const departure = k === 1 ? curve(phone, [
+      [[px - 1, py - 11], [px - 11, py - 12], [px - 10, py - 2]],
+      [[px - 9, 75], [45, 75], [55, 74]],
+      [[67, 73], upper ? [91, 73] : [exit[0], 76], exit],
+    ]) : curve(phone, [
+      [[px + 1, py - 13], [px + 14, py - 15], [px + 17, py - 8]],
+      [[px + 23, py + 1], [left ? 52 : 70, 63], [left ? 52 : 70, 68]],
+      [[left ? 52 : 70, 74], upper ? [left ? 12 : 90, 73] : [exit[0], 76], exit],
     ]);
     return { entry, phone, exit, arrival, departure };
   }
@@ -236,17 +295,18 @@
     }));
   }
   function roomProgress(q, k) {
-    const stagger = .035 * k;
+    const delay = k * .045;
     return {
-      incoming: ease(span(.20 + stagger, .43 + stagger, q)),
-      emerging: ease(span(.53 + stagger, .77 + stagger, q)),
-      onward: ease(span(.77 + stagger, .98, q)),
+      incoming: ease(span(.01 + delay, .28 + delay, q)),
+      emerging: ease(span(.28 + delay, .62 + delay, q)),
+      onward: ease(span(.62 + delay, .85 + delay, q)),
     };
   }
   function progress() {
     if (still.matches) return 1;
     const section = sec.getBoundingClientRect();
-    return clamp(-section.top / Math.max(1, section.height - H));
+    const approach = .12 * H;
+    return clamp((approach - section.top) / Math.max(1, section.height - H + approach));
   }
   function ensureLayout() {
     if (stage.clientWidth !== W || stage.clientHeight !== H) layout();
@@ -285,12 +345,12 @@
     ensureLayout();
     const q = progress();
     // Uncover the frames as they enter the viewport, before the incoming cords reach them.
-    const arrival = q - Math.max(0, sec.getBoundingClientRect().top) / H;
+    const arrival = still.matches ? 1 : -sec.getBoundingClientRect().top / H;
     const t = still.matches ? 0 : now / 1000;
     c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
     rooms.forEach((rm, k) => {
       const a = ease(span(-0.67 + k * 0.065, -0.22 + k * 0.065, arrival));   // the room is cut into the paper
-      const on = ease(span(0.16 + k * 0.07, 0.24 + k * 0.07, q));  // then its phone switches on
+      const on = ease(span(.25, .53, a));
       if (a <= 0) return;
       c.save();
       c.translate(rm.x, rm.y); c.scale(rm.u, rm.u);

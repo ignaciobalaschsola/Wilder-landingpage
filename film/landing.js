@@ -91,14 +91,12 @@
     }
     revision++;lastKey='';measure();
   }
-  // The storybook builds itself in parts: once the stage is pinned, the first lead() pixels of
-  // scrolling assemble it (room, calendars, title, caption, phone, chapter bar; style.css reads
-  // --build from 0 to 1) before the film itself starts. Before it is pinned the stage is empty paper,
-  // the same colour as the page, so no box ever slides in.
+  // The calendar appears below the departing rooms. Only the last part of the reveal is pinned.
   let pinAt=0;
-  function lead(){return embedded||reduced.matches?0:Math.round(stage.clientHeight*.9);}
+  function lead(){return embedded||reduced.matches?0:Math.round(stage.clientHeight*.14);}
   function build(){
-    const b=embedded||reduced.matches?1:clamp((scrollY()-pinAt)/Math.max(1,lead()));
+    const approach=stage.clientHeight*.84;
+    const b=embedded||reduced.matches?1:clamp((scrollY()-pinAt+approach)/(approach+lead()));
     if(window.wilderBuild!==b){
       stage.style.setProperty('--build',b.toFixed(3));
       window.wilderBuild=b;
@@ -123,10 +121,14 @@
     measure();
     const mark=shotBook.resolve(id,localT);
     const shot=route.find(s=>s.id===mark.id);if(!shot)return;
-    const t=mark.t??midpoint(shot);
-    const f=(shot.offset+shot.duration*t)/total;
-    scrollTo(start+distance*f,behavior);
-    if(behavior==='instant')render(f);
+    const t=clamp(mark.t??midpoint(shot));
+    const begin=start+distance*shot.offset/total;
+    const end=start+distance*(shot.offset+shot.duration)/total;
+    // A scroll position may round to a whole CSS pixel. Keep both ends inside the requested shot.
+    const last=shot===route.at(-1)?Math.ceil(end):Math.ceil(end)-1;
+    const target=Math.min(last,Math.max(Math.ceil(begin+1e-7),Math.round(begin+(end-begin)*t)));
+    scrollTo(target,behavior);
+    if(behavior==='instant')render(clamp((target-start)/distance));
   }
   function cueFor(id,t){
     if(id==='idea')return t<.40?0:t<.72?1:2;

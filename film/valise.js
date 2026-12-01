@@ -1,10 +1,13 @@
-/* A closed saddle-leather travel case, with brass fittings and a Wilder baggage tag. */
+/* The leather travel case. The tray, hinge, moving lid and tickets share one projection. */
 (() => {
   'use strict';
   const W = 704, D = 222, LID = 30, TAU = Math.PI * 2;
   const gold = '#bd9855', lightMetal = '#ead3a0';
   const leather = '#614536', leatherShade = '#4e382c';
   const previousFrames = new WeakMap();
+  const clamp = n => Math.max(0,Math.min(1,n));
+  const mix = (a,b,t) => a+(b-a)*t;
+  function ease(a,b,t){const p=clamp((t-a)/(b-a));return p*p*(3-2*p);}
   function project(x,z,h=0) { return [134+x-.26*z+.026*h, 232+.063*x+.62*z-.88*h]; }
 
   // Map local craft patterns onto the actual planes of the model.
@@ -66,8 +69,8 @@
     brassPin(c,15,15,1.25);brassPin(c,37,14,.85);
     c.restore();
   }
-  function suitcaseTop(c){
-    face(c,(x,z)=>project(x,z,LID),()=>{
+  function suitcaseTop(c,lid){
+    face(c,(x,z)=>lid(x,z,LID),()=>{
       const p=outline(W,D,17);
       shape(c,p,'#ae7953','#76533c',1.4);
       c.save();c.clip(p);
@@ -85,8 +88,8 @@
       c.restore();
     });
   }
-  function topStraps(c){
-    face(c,(x,z)=>project(x,z,LID+.8),()=>{
+  function topStraps(c,lid){
+    face(c,(x,z)=>lid(x,z,LID+.8),()=>{
       c.save();c.clip(outline(W,D,17));
       leatherStrap(c,151,D);leatherStrap(c,536,D);
       guard(c,0,0,1,1);guard(c,W,0,-1,1);guard(c,0,D,1,-1);guard(c,W,D,-1,-1);
@@ -99,19 +102,23 @@
       rect(c,0,1,W,D+3,15,'#72553f');c.restore();
     });
   }
-  function sidePanel(c){
-    face(c,(z,d)=>project(W,z,d),()=>{
+  function sidePanel(c,lid){
+    face(c,(z,d)=>lid(W,z,d),()=>{
       rect(c,0,1,D,LID-1,4,'#825c42','#6c4e3a',1.2);
       line(c,7,5,D-7,5,'#78583e',3);
     });
-    face(c,(x,d)=>project(x,D,d),()=>{
+    face(c,(x,d)=>lid(x,D,d),()=>{
       rect(c,0,0,W,LID,5,'#ac7d57','#6b4f3c',1.45);
       line(c,5,3,W-5,3,'#694b37',3);line(c,9,LID-3,W-9,LID-3,'#edcf9f',1.1);
       for(const x of [151,536])leatherStrap(c,x,LID);
+      for(const x of [72,629]){
+        rect(c,x-9,1,18,8,2,gold,'#715638',1);
+        line(c,x-5,4,x+5,4,lightMetal,2);dot(c,x,4,2,1.3,'#63513a');
+      }
       for(const x of [0,W-48])rect(c,x,0,48,LID,4,'#805c41');
     });
   }
-  function bodyFront(c){
+  function bodyFront(c,release){
     face(c,(z,down)=>project(W,z,-down),()=>{
       rect(c,0,0,D,62,6,'#8b6347','#644a39',1.4);
       rect(c,0,2,D,5,2,'#80664c');line(c,8,55,D-8,55,'#d6bc94',1.4);
@@ -134,7 +141,8 @@
         rect(c,x-13,8,27,29,5,'#8f724b','#765b41',1);
         rect(c,x-11,10,23,23,4,'#c5a267',lightMetal,1);
         brassPin(c,x-7,14,.75);brassPin(c,x+8,14,.75);
-        c.save();c.translate(x,21);
+        // Pivot the hasp clear of the seam before the lid lifts.
+        c.save();c.translate(x,21);c.rotate((x<W/2?-1:1)*release*1.78);
         rect(c,-7,-24,15,31,3,'#b59155','#695238',1.1);
         rect(c,-4,-21,9,15,2,lightMetal);
         line(c,-5,3,5,3,'#e8c98f',2);c.restore();
@@ -162,8 +170,8 @@
     stitch(c,new Path2D('M286 46Q298 64 320 65Q355 70 388 65Q406 62 418 46'),'#d0ae81',1.1,3.5);
   }
   // The tag lies on the upper panel, tied around the right-hand wrap strap.
-  function baggageTag(c){
-    face(c,(x,z)=>project(x,z,LID+2),()=>{
+  function baggageTag(c,lid){
+    face(c,(x,z)=>lid(x,z,LID+2),()=>{
       const cord='M553 53Q571 34 575 51Q576 59 566 69Q559 76 555 81';
       shape(c,cord,null,'#755235',3.4);
       shape(c,cord,null,'#e2caaa',1.8);
@@ -178,7 +186,105 @@
       c.restore();
     });
   }
-  function drawWilderValise(canvas,_fraction=0,_dateText='',framing){
+  function openLid(c,angle,inside){
+    // Both hinge pins sit on z=0, h=0. Opening rotates the original rigid lid around that line.
+    const cos=Math.cos(angle),sin=Math.sin(angle);
+    const lid=(x,z,h=0)=>project(x,z*cos-h*sin,z*sin+h*cos);
+    sidePanel(c,lid);
+    if(inside){
+      face(c,(x,z)=>lid(x,z),()=>{
+        rect(c,0,0,W,D,14,'#745744','#593e30',2);
+        rect(c,10,9,W-20,D-18,11,'#aa8e65','#dfc19a',2);
+        rect(c,19,17,W-38,D-34,9,'#7c7961','#826f53',2);
+        for(let z=32;z<D-18;z+=22)line(c,26,z,W-26,z,'#c7c1a21b',1.8);
+        // An empty document pocket is sewn to the lid lining.
+        const pocket=new Path2D('M46 35 H651 V127 Q566 111 468 129 Q278 158 46 128 Z');
+        shape(c,pocket,'#596859','#495849',1.5);
+        stitch(c,new Path2D('M51 128 Q273 153 468 125 Q571 109 646 123'),'#c8c0a3',1.5,5);
+      });
+    }else{
+      suitcaseTop(c,lid);topStraps(c,lid);baggageTag(c,lid);
+    }
+  }
+
+  function clipToRim(c){
+    const corners=[project(9,8),project(W-9,8),project(W-9,D-8),project(9,D-8)];
+    c.beginPath();corners.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.clip();
+  }
+  function tray(c,angle){
+    face(c,(x,z)=>project(x,z),()=>{
+      rect(c,0,0,W,D,9,'#785941','#5e4433',2);
+      rect(c,6,6,W-12,D-12,7,'#a58a66','#c4a982',1.5);
+    });
+    c.save();
+    // Drawing the well through the opening gives it actual depth behind the leather rim.
+    clipToRim(c);
+    face(c,(x,d)=>project(x,7,-d),()=>rect(c,0,0,W,54,0,'#83775d'));
+    face(c,(z,d)=>project(8,z,-d),()=>rect(c,0,0,D,53,0,'#88765a'));
+    face(c,(x,z)=>project(x,z,-50),()=>{
+      rect(c,8,7,W-16,D-14,4,'#b8b199','#807c66',2);
+      const seam=new Path2D();seam.roundRect(17,15,W-34,D-30,4);stitch(c,seam,'#ded7ba',1.4,6);
+      for(let x=28;x<W-18;x+=17)line(c,x,11,x,D-12,'#827c6527',1);
+      const shade=c.createLinearGradient(0,5,0,D);
+      shade.addColorStop(0,'rgba(49,43,33,'+(.34-.15*Math.sin(angle))+')');shade.addColorStop(.83,'rgba(49,43,33,0)');
+      rect(c,8,7,W-16,D-14,4,shade);
+    });
+    c.restore();
+    for(const x of [115,W-156]){
+      face(c,(u,z)=>project(x+u,z,1),()=>{
+        rect(c,0,-1,42,12,2,gold,'#715638',1);
+        line(c,1,1,40,1,lightMetal,3);brassPin(c,6,7,.82);brassPin(c,35,7,.82);
+      });
+    }
+  }
+
+  // The ticket's dimensions never change. The same right-hand edge stays pinched until release,
+  // then the paper pitches from an upright display angle onto the floor of the case.
+  function pack(c,t,itinerary,date,handPass){
+    const names=itinerary.names;
+    const enter=ease(.19,.42,t);
+    const heldX=mix(1400,498,enter),heldZ=105,heldH=143;
+    if(handPass){
+      if(t<.19||t>.76)return;
+      const leave=ease(.55,.76,t);
+      const [x,y]=project(heldX+930*leave,heldZ,heldH+24*leave);
+      window.paintWilderHand(c,'ticket',x,y,1.10,1-leave);
+      return;
+    }
+    const size=1.48;
+    names.forEach((name,i)=>{
+      const order=names.length===1?.5:i/(names.length-1);
+      const release=.46+order*.075;
+      const drop=clamp((t-release)/.17), settled=clamp((t-release-.17)/.09);
+      const contact=ease(0,1,drop),fan=order-.5;
+      const h=mix(heldH,-46+i*.85,drop*drop)+6*Math.sin(settled*Math.PI)*(1-settled);
+      const px=mix(heldX,518+fan*40,contact)+4*(1-settled)*contact;
+      const pz=mix(heldZ,103+fan*65,contact);
+      const pitch=(.83+fan*.26)*(1-contact)+.15*Math.sin(2*Math.PI*drop)*(1-drop);
+      const yaw=mix(-fan*.51,fan*.105-.035,contact);
+      const cos=Math.cos(yaw),sin=Math.sin(yaw);
+      function cardPoint(u,v,shadow=false){
+        const dx=(u-121)*size,dy=(v-43)*size;
+        const dz=dy*Math.cos(pitch);
+        const lift=h-dy*Math.sin(pitch);
+        const offset=shadow?Math.max(0,lift+49):0;
+        return project(px+dx*cos-dz*sin+offset*.13,pz+dx*sin+dz*cos+offset*.10,shadow?-49:lift);
+      }
+      c.save();clipToRim(c);
+      face(c,(u,v)=>cardPoint(u,v,true),()=>{
+        const spread=4*(1-contact);
+        c.globalAlpha=.035+.09*contact;
+        rect(c,-127-spread,-spread,254+2*spread,85+2*spread,spread,'#403a2e');
+        rect(c,-127,0,254,85,1,'#403a2e');
+      });
+      c.restore();
+      face(c,(u,v)=>cardPoint(u,v),()=>{
+        window.paintWilderTicket(c,name,date,itinerary.offer,itinerary.price);
+      });
+    });
+  }
+
+  function drawWilderValise(canvas,fraction=0,date='',framing,itinerary){
     if(!canvas || !canvas.clientWidth || !canvas.clientHeight)return;
     const width=canvas.clientWidth,height=canvas.clientHeight;
     const dpr=Math.min(window.devicePixelRatio||1,2.5,Math.sqrt(2_400_000/(width*height)));
@@ -186,22 +292,28 @@
     const scale=Number.isFinite(framing?.scale)&&framing.scale>0?framing.scale:Math.min(width/906,height/493);
     const x=Number.isFinite(framing?.x)?framing.x:(width-906*scale)/2;
     const y=Number.isFinite(framing?.y)?framing.y:(height-493*scale)/2;
-    // Only the camera can move a closed case; changes to the itinerary need no repaint.
-    const frame=[w,h,dpr,x,y,scale];
+    const t=clamp(fraction);
+    const frame=[w,h,dpr,x,y,scale,t,date,itinerary?.offer,itinerary?.price,...(itinerary?.names||[])];
     const previous=previousFrames.get(canvas);
-    if(canvas.width===w && canvas.height===h && previous && frame.every((n,i)=>n===previous[i]))return;
+    if(canvas.width===w && canvas.height===h && previous?.length===frame.length && frame.every((n,i)=>n===previous[i]))return;
     if(canvas.width!==w)canvas.width=w;
     if(canvas.height!==h)canvas.height=h;
     const c=canvas.getContext('2d');if(!c)return;
     c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,w,h);
     c.setTransform(scale*dpr,0,0,scale*dpr,x*dpr,y*dpr);
     c.lineCap='round';c.lineJoin='round';
+    const release=ease(.015,.095,t)*(1-ease(.94,.997,t));
+    const open=ease(.095,.33,t)*(1-ease(.755,.94,t));
+    const angle=open*Math.PI*.565;
+    const inside=angle>Math.atan2(.62+.26*.063,.88+.026*.063);
     groundedShadow(c);
-    sidePanel(c);
-    suitcaseTop(c);
-    topStraps(c);
-    baggageTag(c);
-    bodyFront(c);
+    // Above the edge-on angle the lid is behind the falling papers. Below it the shell covers them.
+    if(inside)openLid(c,angle,true);
+    if(open>0)tray(c,angle);
+    if(open>0&&itinerary&&t>=.19)pack(c,t,itinerary,date,false);
+    if(!inside)openLid(c,angle,false);
+    bodyFront(c,release);
+    if(inside&&itinerary)pack(c,t,itinerary,date,true);
     previousFrames.set(canvas,frame);
   }
   window.drawWilderValise=drawWilderValise;

@@ -4,12 +4,12 @@
     ({id, label, duration, group, title, copy, art, controls});
   const shots = [
     routed('idea','Find a weekend',2.7,0,'When could <em>everyone</em> go?', 'Wilder looks at your friends’ calendars for a weekend you’re all free.', 'cal'),
-    routed('invitation','Invite your friends',2.9,1,'Are <em>you in?</em>', c=>'Wilder invites you and '+c.company+' to get away on '+c.date+'.', 'invite'),
+    routed('invitation','Invite your friends',3.4,1,'Are <em>you in?</em>', c=>'Wilder invites you and '+c.company+' to get away on '+c.date+'.', 'invite'),
     routed('group-chat','Make a plan',3.1,1,'A hike by <em>the sea?</em>', 'Together they write a brief: dates, at most €400 each, the sea and a hike. Where exactly is left open.', 'chat'),
-    routed('bureau','Send the group brief',3.6,2,'One brief. <em>Two offers.</em>', 'Wilder sends their dates, budget and wishes to travel agencies. Their names stay hidden.', 'brief'),
-    routed('offers','Choose a trip',3.6,2,'Which <em>trip?</em>', 'Agencies answer with complete trips. The friends vote for their favourite.', 'ballot'),
+    routed('bureau','Send the group brief',3.9,2,'One brief. <em>Two offers.</em>', 'Wilder sends their dates, budget and wishes to travel agencies. Their names stay hidden.', 'brief'),
+    routed('offers','Choose a trip',3.9,2,'Which <em>trip?</em>', 'Agencies answer with complete trips. The friends vote for their favourite.', 'ballot'),
     routed('shares','Pay your share',2.5,3,'Everyone <em>chips in.</em>', c=>'Before anyone pays, Wilder names the agency that runs the trip: '+c.organiser+'. Then each friend authorises their own '+c.price+'.', 'shares'),
-    routed('tickets','Pack for the trip',1.9,4,'See you <em>Friday.</em>', c=>'Booked: '+c.offer+', '+c.date+'. A ticket for each friend, and one shared tab for meals and petrol.', 'tickets'),
+    routed('tickets','Pack for the trip',2.9,4,'See you <em>Friday.</em>', c=>'Booked: '+c.offer+', '+c.date+'. A ticket for each friend, and one shared tab for meals and petrol.', 'tickets'),
     routed('flyover','Departure',2,5,'Next stop, <em>Lofoten.</em>', c=>'The paper plane takes off with '+c.date+' on its banner. Beyond the window, the first mountains start to rise.', 'departure'),
     routed('mountains','The mountains',1.8,5,'Hello, <em>Lofoten.</em>', 'Red fishing cabins sit at the foot of the mountains. This is where the friends begin.', 'mountains'),
     routed('beach','Knows when you’re free',1.7,5,'It knew when <em>you were free.</em>', 'Nobody had to ask “when works for everyone?”. Wilder saw when everyone could go and proposed the weekend.', 'beach'),

@@ -1,6 +1,6 @@
 # Wilder landing page
 
-The page opens with a sample group trip. Visitors choose dates, explore an agency offer, or take either KTH survey. The research section shows the latest published totals, and the optional illustrated film runs for 32 seconds. GitHub Pages serves the public version at **https://landingpage.wildertrips.app**.
+The page opens with a sample group trip. Visitors choose dates, explore an agency offer, or take either KTH survey. The research section shows the latest published totals, and the optional illustrated film runs for 34 seconds. GitHub Pages serves the public version at **https://landingpage.wildertrips.app**.
 
 ## Read these first: where Wilder's context lives
 

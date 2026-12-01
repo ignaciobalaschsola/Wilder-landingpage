@@ -177,9 +177,8 @@ body { color-scheme: light; background: #f2e5cf; }
   .brand-word span, .brand-line { opacity: 1; }
 }
 
-/* Four friends alone in bed at night (beds.js draws the rooms on the canvas; the section stays pinned
-   while scrolling through it). Paper all round, so it never looks like a box. */
-.beds { height: 300vh; position: relative; background: #f2e5cf; }
+/* Let the rooms hold briefly while the phones light up, then move straight into the calendar. */
+.beds { height: 165vh; height: 165svh; position: relative; background: #f2e5cf; }
 .beds-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
 .beds-art { position: absolute; inset: 0; width: 100%; height: 100%; }
 @media (prefers-reduced-motion: reduce) { .beds { height: auto; } .beds-stage { position: relative; } }
@@ -210,9 +209,7 @@ body { color-scheme: light; background: #f2e5cf; }
 /* No top bar anywhere: the page is one storybook, not a website with a header. */
 #wilder-press .wp-viewport .wp-header { display: none; }
 
-/* The storybook builds itself in parts (film/landing.js sets --build from 0 to 1 while the pinned
-   stage is assembled): the room, then the calendar strips, the title, the caption, the step line and
-   phone, and last the chapter bar. Until then the stage is plain paper, the page's own colour. */
+/* The calendar assembles as it enters below the four rooms. The chapter rail arrives last. */
 #wilder-press .wp-art { opacity: clamp(0, calc(var(--build, 1) / .4), 1);
   translate: 0 calc((1 - clamp(0, calc(var(--build, 1) / .4), 1)) * 28px); }
 #wilder-press .wp-art canvas[data-layer="calendars"] { filter: opacity(clamp(0, calc((var(--build, 1) - .25) / .3), 1));

@@ -65,7 +65,8 @@ body{margin:0}
 #wilder-press .wp-scene-tools button:disabled{opacity:.30}
 #wilder-press .wp-picker{max-width:173px;color:var(--ink);border:0;cursor:pointer;font:550 14px/1.1 WilderOutfit,sans-serif;background:transparent;padding:7px 2px}
 #wilder-press.wp-screening :is(.wp-header nav,.wp-transport,.wp-art-caption,.wp-controls){display:none!important}
-#wilder-press.wp-screening .wp-header{background:none}
+#wilder-press:is(.wp-screening,.wp-playing) .wp-phone{display:none}
+#wilder-press.wp-screening .wp-viewport .wp-header{display:flex;opacity:1;background:none;box-shadow:none}
 #wilder-press footer{padding:23px var(--gutter);display:flex;justify-content:space-between;gap:20px;align-items:center;background:var(--ink);color:var(--stock);font-size:13px}
 #wilder-press .wp-wordmark{font-size:22px}
 #wilder-press .wp-wordmark i{width:24px;height:20px}

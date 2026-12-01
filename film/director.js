@@ -31,35 +31,53 @@
       function room(place,alpha,drift=0,zoom=1,phase=0){
         paint(place,alpha,window.drawWilderRoom,[{place,t:.6,drift,phase,light:0}],zoom);
       }
-      function post(kind,progress,x=deskX,y=deskY,scale=deskS,alpha=1){
-        const info={kind,t:progress,x,y,scale,date:state.date,names:['You',...state.names],offer:state.offer,price:state.price,decision:state.decision};
+      function post(kind,progress,x=deskX,y=deskY,scale=deskS,alpha=1,motion){
+        const info={kind,t:progress,x,y,scale,date:state.date,names:['You',...state.names],offer:state.offer,price:state.price,decision:state.decision,...motion};
         paint('post',alpha,window.drawWilderPost,[info]);
       }
       function plane(x,y,scale,bank,progress,banner=false,alpha=1){
         paint('plane',alpha,window.drawWilderFlight,[progress,state.date,{centerX:x,centerY:y,scale,bank,banner}]);
       }
-      // Follow the fold across the landscape. The agency is always east of home.
-      function mailFlight(progress,outbound){
-        const sender=outbound?'flat':'agency',recipient=outbound?'agency':'flat';
-        const sign=outbound?1:-1;
-        const take=ease(.04,.32,progress),land=ease(.65,.94,progress);
-        const outside=take*(1-land),pass=ease(.12,.84,progress);
-        room('sky',1,outbound?pass:1-pass,1,0);
-        room(sender,1-take,0,1+.10*take);
-        room(recipient,land,0,1+.10*(1-land));
-        const scale=mix(deskS*.47,planeS*.80,outside);
-        const holdX=w*(tall?.52:.65)+sign*w*.10*(pass-.5);
-        const holdY=h*(tall?.62:.55)-Math.sin(pass*Math.PI)*h*.035;
-        const x=mix(deskX,holdX,outside),y=mix(deskY,holdY,outside);
-        const catchUp=ease(0,.18,progress),leave=ease(.84,1,progress);
-        const px=mix(mix(outbound?-190*scale:w+190*scale,x+sign*25*scale,catchUp),outbound?w+190*scale:-190*scale,leave);
-        const py=mix(deskY-h*.035,y-46*scale,catchUp)-leave*h*.14;
-        post('handoff',.5,x,y,mix(deskS,scale*.29,outside));
-        paint('plane',1,window.drawWilderFlight,[progress,'',{centerX:px,centerY:py,scale,bank:-.06+.04*Math.sin(progress*Math.PI*2),banner:false,direction:sign}]);
+      // Follow the same sealed envelope from one desk to the other. The sling eyelets are
+      // expressed on the envelope, so the load stays attached as the camera pulls back.
+      function mailFlight(t,outbound){
+        const sender=outbound?'flat':'agency', recipient=outbound?'agency':'flat';
+        const direction=outbound?1:-1;
+        const lift=ease(.10,.36,t), landing=ease(.62,.90,t);
+        const air=lift*(1-landing), travel=ease(.15,.83,t);
+        room('sky',1,outbound?travel:1-travel);
+        room(sender,1-lift,0,1+.07*lift);
+        room(recipient,landing,0,1+.07*(1-landing));
+
+        const glider=planeS*(tall?.72:.78);
+        const parcel=mix(deskS,glider*.42,air);
+        const angle=-.035+direction*air*(.054*Math.sin(2*Math.PI*travel)-.045);
+        const x=deskX+direction*air*w*.23*(travel-.5);
+        // A short second touch after the envelope meets the receiving desk.
+        const settle=Math.sin(Math.PI*ease(.88,.97,t))*(1-landing*.55);
+        const y=mix(deskY,h*(tall?.64:.56),air)-air*h*.032*Math.sin(Math.PI*travel)-h*.011*settle;
+        const grip=ease(0,.085,t)*(1-ease(.15,.29,t))+ease(.72,.86,t)*(1-ease(.91,1,t));
+        post('handoff',.5,x,y,parcel,1,{angle,grip});
+
+        if(air>0){
+          const cos=Math.cos(angle), sin=Math.sin(angle);
+          const pins=[-97,97].map(u=>[x+parcel*(u*cos+72*sin),y+parcel*(u*sin-72*cos)]);
+          const bank=-.045+.08*Math.sin(2*Math.PI*travel);
+          const sling=ease(.17,.33,t)*(1-ease(.67,.84,t));
+          const scale=glider*(.82+.18*air);
+          // The keel leads as the plane picks up speed. On descent the envelope swings forward.
+          const hookX=x+direction*scale*(2+17*Math.sin(2*Math.PI*travel));
+          const hookY=y-72*parcel-scale*(24+13*air);
+          const px=hookX-direction*scale*(-45*Math.cos(bank)-27*Math.sin(bank));
+          const py=hookY-scale*(-45*Math.sin(bank)+27*Math.cos(bank));
+          paint('plane',sling,window.drawWilderFlight,[t,'',{centerX:px,centerY:py,scale,bank,
+            direction,banner:false,mail:{pins,slack:1-air}}]);
+        }
       }
       function suitcase(progress,x=deskX,y=deskY,alpha=1){
-        const scale=Math.min(w*(tall?.96:.72)/764,h*.43/267,2.24);
-        paint('case',alpha,window.drawWilderValise,[0,'',frame(scale,456,349,x,y+progress*h*.035)]);
+        const scale=Math.min(w*(tall?.925:.70)/764,h*(short?.66:.57)/490,2.24);
+        const itinerary={names:['You',...state.names],offer:state.offer,price:state.price};
+        paint('case',alpha,window.drawWilderValise,[progress,state.date,frame(scale,tall?469:456,349,x,y+h*.01),itinerary]);
       }
       const wall=frame(calS,380,214,w*(short?.707:.5),h*(short?.51:.635));
       function calendars(progress,alpha=1,leave=0){
@@ -114,16 +132,12 @@
         post('shares',ease(0,.95,t));
       }else if(shotId==='tickets'){
         room('home',1);
-        suitcase(.3,deskX,deskY);
-        // A match cut from the green contribution slips to named green tickets.
-        // Tickets slide behind the suitcase in one movement before the plane lifts off.
-        const tuck=ease(.26,.89,t);
-        post('pack',1,deskX-tuck*w*.025,deskY-mix(h*.055,0,tuck),deskS*mix(.94,.32,tuck),1-ease(.53,.91,t));
+        suitcase(t);
       }else if(shot.art==='departure'){
         const launch=ease(.035,.41,t),ridge=ease(.28,.97,t),clear=ease(.77,1,t);
         journeyView('mountains',ridge,.13,1);
         room('home',1-launch,launch*.12,1+.53*launch);
-        suitcase(.3,deskX-w*.22*launch,deskY+h*.22*launch,1-launch);
+        suitcase(1,deskX-w*.22*launch,deskY+h*.22*launch,1-launch);
 
         const s=planeS*(tall?.67:.83);
         const x=mix(-s*164,w*(tall?.70:.69),launch)+clear*w*1.22;

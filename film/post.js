@@ -76,41 +76,59 @@
     polygon(c,[[x-r*.50,y],[x+r*.49,y-r*.32],[x+r*.01,y+r*.45],[x-r*.055,y+r*.05]],'#ffd2be');
   }
   const body=[[-180,-80],[177,-80],[180,-76],[179,82],[-177,82],[-180,78]];
+  // The flap pivots on the long top seam. Its wax stays on the outer face as the
+  // paper rolls through edge-on and exposes the printed lining on the other side.
+  function flap(c,open,inside){
+    const hinge=-79, angle=open*2.88, depth=Math.cos(angle), lift=Math.sin(angle);
+    const tip=hinge+108*depth, curl=lift*6, cx=-3*lift;
+    if((depth<0)!==inside)return;
+    const profile=(xOffset,yOffset)=>{
+      c.beginPath();c.moveTo(-178+xOffset,hinge+yOffset);
+      c.bezierCurveTo(-141+xOffset,hinge+26*depth-curl*.25+yOffset,-22+xOffset,tip-6*depth+yOffset,cx-7+xOffset,tip-1.6*depth+yOffset);
+      c.quadraticCurveTo(cx+xOffset,tip+2*depth+yOffset,cx+8+xOffset,tip-2*depth+yOffset);
+      c.bezierCurveTo(48+xOffset,tip-23*depth-curl*.2+yOffset,128+xOffset,hinge+34*depth+yOffset,177+xOffset,hinge+yOffset);
+      c.closePath();
+    };
+    c.save();
+    if(!inside){
+      profile(1+lift*1.5,2+lift*7);c.fillStyle='rgba(92,65,41,'+(.18-.06*lift)+')';c.fill();
+    }
+    const g=c.createLinearGradient(0,hinge,0,tip+(depth<0?-1:1));
+    g.addColorStop(0,inside?'#c5b899':'#e5d0ae');g.addColorStop(.24,inside?'#e7d8b8':'#f6e5c7');g.addColorStop(1,inside?'#f1e2c4':'#e5cdab');
+    profile(0,0);c.fillStyle=g;c.fill();c.strokeStyle=inside?'#ab9674':'#b59a74';c.lineWidth=1;c.stroke();
+    if(inside){
+      c.save();profile(0,0);c.clip();c.translate(0,hinge);c.transform(1,0,0,depth,0,0);
+      polygon(c,[[-167,3],[cx,100],[166,3]],'#aebda5');
+      for(let x=-210;x<200;x+=17)line(c,x,3,x+75,107,'#cad2ba',1.8);
+      c.restore();
+    }else if(depth>.015){
+      c.translate(cx,tip-depth*7);c.transform(1,0,-lift*.12,depth,0,0);wax(c,0,0,12.5);
+    }
+    c.restore();
+    line(c,-176,hinge,176,hinge,inside?'#9b8768':'#d7c09d',1.25);
+  }
   function back(c,open){
     polygon(c,body.map(([x,y])=>[x+1.5,y+3]),'#a58b69');
     polygon(c,body,kraft,'#aa916d');
-    polygon(c,[[-177,-78],[177,-78],[160,-41],[0,32],[-137,-28]],'#a68b69');
-    if(open>.5){
-      const tip=-79+108*Math.cos(Math.PI*open);
-      polygon(c,[[-179,-79],[-3,tip],[2,tip],[178,-79]],'#e8d9b6','#b19774');
-      // The lining is printed on the inside of the hinge.
-      polygon(c,[[-166,-81],[0,tip+6],[163,-81]],'#a4b8a0');
-      c.save();c.beginPath();c.moveTo(-166,-81);c.lineTo(0,tip+6);c.lineTo(163,-81);c.closePath();c.clip();
-      for(let i=-200;i<202;i+=16)line(c,i,-83,i+75,-184,'#c8d2b7',2);
-      c.restore();
-      line(c,-177,-79,177,-79,'#927b5c',1.5);
-    }
+    const lining=c.createLinearGradient(0,-80,0,20);
+    lining.addColorStop(0,'#c7af86');lining.addColorStop(.22,'#ac906b');lining.addColorStop(1,'#917554');
+    polygon(c,[[-177,-78],[177,-78],[160,-41],[0,32],[-137,-28]],lining);
+    flap(c,open,true);
   }
-  // Paper slipping into the pocket disappears behind its bottom seam.
   function clipToPocket(c){
-    c.beginPath();c.rect(-700,-500,1400,579);c.clip();
+    c.beginPath();c.rect(-6000,-4000,12000,4079);c.clip();
   }
   function pocket(c,open){
-    // The notch allows the card to visibly travel into the paper pocket.
-    polygon(c,[[-180,-78],[0,17],[178,-78],[179,81],[-178,81]],'#e6cca4','#ad9270');
-    polygon(c,[[-179,-78],[0,15],[-177,80]],'#e7cfa9');
-    polygon(c,[[178,-77],[179,81],[0,15]],'#d9bb94');
-    polygon(c,[[-177,81],[-19,-8],[-8,-13],[5,-14],[17,-9],[178,81]],'#f1dab3','#bca17e');
-    line(c,-174,79,-19,-7,'#fceaca',1.5);line(c,16,-7,176,79,'#f9e4c0',1.2);
+    // Separate folds in front of the sheet occlude it as it moves through the opening.
+    const paper=c.createLinearGradient(-165,-63,155,100);
+    paper.addColorStop(0,'#f1daba');paper.addColorStop(.55,'#e7cda6');paper.addColorStop(1,'#d7b992');
+    polygon(c,[[-180,-78],[0,17],[178,-78],[179,81],[-178,81]],paper,'#ad9270');
+    polygon(c,[[-179,-78],[0,15],[-177,80]],'#e7cda6');
+    polygon(c,[[178,-77],[179,81],[0,15]],'#dcc09a');
+    polygon(c,[[-177,81],[-19,-8],[-8,-13],[5,-14],[17,-9],[178,81]],paper,'#bca17e');
+    line(c,-174,79,-19,-7,'#fceaca',1.45);line(c,16,-7,176,79,'#f9e4c0',1.1);
     grain(c,-166,25,330,48);
-    if(open<.5){
-      const tip=-79+108*Math.cos(Math.PI*open);
-      polygon(c,[[-179,-80],[178,-80],[9,tip-4],[1,tip],[-7,tip-3]],'#d4b58d');
-      polygon(c,[[-179,-81],[178,-81],[9,tip-7],[1,tip-3],[-7,tip-6]],'#eddbbb','#b29a77');
-      if(open<.28){
-        c.save();c.globalAlpha*=1-ease(.05,.28,open);wax(c,1,tip-6,12.5);c.restore();
-      }
-    }
+    flap(c,open,false);
   }
   function address(c,recipients,date){
     polygon(c,body.map(([x,y])=>[x+1.5,y+3]),'#ab906f');
@@ -129,10 +147,23 @@
     line(c,-151,36,106,36,'#b7a68a',1);
     label(c,date,-150,53,15,forest,580);
   }
-  function letter(c,content,date,count){
-    c.fillStyle='#c3ab82';c.fillRect(-149,3,298,132);
-    c.fillStyle=cream;c.fillRect(-150,0,298,132);
-    polygon(c,[[129,0],[148,0],[148,19]],'#e4d6b7');line(c,129,0,148,19,'#c6b695',.75);
+  // A travelling sheet bows across its free top edge. The ink and the crease stay
+  // registered on the same stock while the lower portion is held by the envelope.
+  function stock(c,half,height,bend){
+    const path=(dx,dy)=>{
+      c.beginPath();c.moveTo(-half+dx,dy+bend*.28);
+      c.bezierCurveTo(-half*.42+dx,dy-bend,half*.48+dx,dy+bend*.8,half+dx,dy-bend*.22);
+      c.lineTo(half+dx,height+dy);c.quadraticCurveTo(dx,height+dy+bend*.24,-half+dx,height+dy);c.closePath();
+    };
+    path(1.4,2+Math.abs(bend)*.32);c.fillStyle='#755f4042';c.fill();
+    const paper=c.createLinearGradient(0,0,0,height);
+    paper.addColorStop(0,'#fff9e6');paper.addColorStop(.24,cream);paper.addColorStop(1,'#f1e3c2');
+    path(0,0);c.fillStyle=paper;c.fill();c.lineWidth=.85;c.strokeStyle='#c8b997';c.stroke();
+  }
+  function letter(c,content,date,count,bend=0){
+    stock(c,149,132,bend);
+    polygon(c,[[128,1],[148,-bend*.22],[148,19+Math.abs(bend)*.16]],'#e5d9bb');
+    line(c,128,1,148,19+Math.abs(bend)*.16,'#c6b695',.75);
     label(c,'Wilder',-130,17,13,forest,730);line(c,-129,30,128,30,'#c8b998');
     if(content==='brief'||content==='write'){
       label(c,'Group trip brief',-130,56,26,ink,650);
@@ -160,11 +191,14 @@
     }
     c.restore();
   }
-  function offerCard(c,title,coast,selected){
-    c.fillStyle='#b4a182';c.fillRect(-93,2,186,133);
-    c.fillStyle=cream;c.fillRect(-93,0,186,132);
+  function offerCard(c,title,coast,selected,bend=0){
+    stock(c,93,132,bend);
     c.fillStyle=coast?'#dce5d5':'#e5d8b1';c.fillRect(-90,3,180,24);
-    label(c,selected?'GROUP CHOICE':'SEALED OFFER',-81,15,10,forest,710);
+    label(c,'SEALED OFFER',-81,15,10,forest,710);
+    if(selected){
+      c.save();c.globalAlpha*=selected;c.fillStyle='#d2decd';c.fillRect(-89,4,176,21);
+      label(c,'GROUP CHOICE',-81,15,10,forest,710);c.restore();
+    }
     illustration(c,-82,36,164,43,coast);
     label(c,title,-82,97,20,ink,625,164);
     label(c,'Lofoten  ·  '+(coast?'€350':'€390')+' each',-82,117,13,forest,610,140);
@@ -183,6 +217,7 @@
     label(c,price,74,56,12,ink,620,48);
     for(let i=0,x=75;i<15;i++,x+=3)line(c,x,65,x,77,forest,i%3===0?1.7:.8);
   }
+  window.paintWilderTicket=(c,name,date,offer,price)=>printedTicket(c,name,date,offer,fareText(price));
   function bankNote(c,name,price,index){
     const variants=[['#d6dfb8','#628475'],['#bed5c0','#558678'],['#e2d4ac','#877b55']];
     const [face,print]=variants[index%variants.length];
@@ -203,56 +238,93 @@
     const guests=(Array.isArray(list)?list:['You','Ana','Leo']).filter(Boolean).map(String);
     return ['You',...guests.filter((v,i)=>v.toLowerCase()!=='you'&&guests.indexOf(v)===i)];
   }
+  function deskShadow(c,height){
+    c.save();c.translate(2+height*4,78+height*4);c.scale(184+height*13,12+height*7);
+    const shade=c.createRadialGradient(0,0,0,0,0,1);
+    shade.addColorStop(0,'rgba(75,53,35,'+(.21-height*.07)+')');
+    shade.addColorStop(.65,'rgba(75,53,35,.11)');shade.addColorStop(1,'rgba(75,53,35,0)');
+    c.fillStyle=shade;c.fillRect(-1,-1,2,2);c.restore();
+  }
+  function paperGrip(c,x,y,angle,edge,reach,travel,pose){
+    if(reach<=0)return;
+    const side=Math.sign(edge);
+    c.save();c.translate(x,y);c.rotate(angle);c.scale(side,1);
+    window.paintWilderHand(c,pose,Math.abs(edge)+travel*(1-reach),8+(1-reach)*34,.53,reach);
+    c.restore();
+  }
   function invitation(c,t,kind,data){
-    const brief=kind==='brief'||kind==='write';
-    const flip=brief?0:ease(0,.16,t);
-    const open=ease(brief?0:.14,.34,t)*(1-ease(.84,1,t));
-    const atAgency=kind==='brief';
-    const out=atAgency?ease(.04,.25,t):ease(.23,.47,t);
-    const returning=atAgency?ease(.78,.97,t):ease(.72,.935,t);
-    const pass=!brief&&data.decision==='pass';
-    if(!brief&&flip<.5){
-      c.save();c.scale(1-2*flip,1);address(c,data.to,data.date);c.restore();return;
+    const agency=kind==='brief', invite=kind==='invite';
+    const turn=invite?ease(0,.22,t):1;
+    const airborne=Math.sin(Math.PI*turn);
+    deskShadow(c,airborne);
+    if(turn<1){
+      // Turn the envelope over its long edge. Its full fore-edge and desk shadow
+      // remain visible at the instant the address rolls away from the viewer.
+      const depth=Math.cos(Math.PI*turn);
+      c.save();c.translate(5*airborne,-18*airborne);
+      c.transform(1,-.027*airborne,-.13*airborne,Math.max(.012,Math.abs(depth)),0,0);
+      if(depth>0)address(c,data.to,data.date);else{back(c,0);pocket(c,0);}
+      c.restore();
+      return;
     }
-    c.save();
-    if(!brief&&flip<1)c.scale(Math.max(.005,2*flip-1),1);
-    c.translate(0,41*open);back(c,open);
-    c.save();
-    clipToPocket(c);
-    const rise=out*(pass?1:1-returning);
-    c.translate(pass?-245*returning:0,mix(-26,-203,rise)-(pass?18*returning:0));
-    c.rotate(-.022*rise+(pass?-.32*returning:0));
-    c.globalAlpha*=1-(pass?returning:0);
-    if(rise>.002){
-      const turn=atAgency?ease(.40,.63,t):0;
-      c.scale(Math.max(.012,Math.abs(Math.cos(Math.PI*turn))),1);
-      if(turn<.5)letter(c,kind,data.date,data.names.length);
-      else{
-        c.scale(1.45,1);
-        offerCard(c,'Fjord & coast',true,false);
+    const open=ease(invite?.22:.02,invite?.41:.24,t)*(1-ease(.85,.995,t));
+    const out=ease(agency?.14:invite?.32:.17,agency?.36:invite?.55:.41,t);
+    const returning=ease(.70,.925,t), pass=invite&&data.decision==='pass';
+    const leave=agency?ease(.46,.69,t):pass?returning:0;
+    const lift=out*(agency||pass?1:1-returning);
+    const move=Math.sin(Math.PI*lift), slipping=Math.sin(Math.PI*leave);
+    const transform=c.getTransform(), unit=Math.hypot(transform.a,transform.b);
+    const leftOfDesk=-transform.e/unit-180, rightOfDesk=(c.canvas.width-transform.e)/unit+160;
+
+    const sheetX=-3*move+(agency?leftOfDesk:rightOfDesk)*leave;
+    const sheetY=mix(-52,-221,lift)-8*move-9*slipping;
+    const sheetAngle=-.021*lift-.024*move-(agency?1:-1)*.085*slipping;
+    const reach=ease(agency?.055:invite?.22:.07,agency?.145:invite?.325:.17,t)
+      *(agency||pass?1:1-ease(.85,.96,t));
+    let quoteGrip;
+    c.save();c.translate(0,10*open);back(c,open);
+    c.save();clipToPocket(c);
+    // The brief leaves the desk as one piece of paper. The agency's two separately
+    // illustrated quotations then arrive from the right and go into its open envelope.
+    if(leave<1){
+      c.save();c.translate(sheetX,sheetY);c.rotate(sheetAngle);
+      letter(c,kind,data.date,data.names.length,6*move-4*slipping);c.restore();
+    }
+    if(agency && t>.47){
+      for(const i of [1,0]){
+        const arrive=ease(.47+i*.035,.695+i*.025,t);
+        const insert=ease(.66+i*.027,.87+i*.018,t);
+        const movement=Math.sin(Math.PI*arrive)+Math.sin(Math.PI*insert);
+        const x=mix(rightOfDesk,(i-.5)*25,arrive)*(1-insert)+(i-.5)*7*insert;
+        const y=mix(-225+i*9,-53+i*2,insert)-7*movement;
+        const angle=(i?.07:-.05)*(1-insert)+.10*(1-arrive);
+        c.save();c.translate(x,y);c.rotate(angle);
+        offerCard(c,i?'Cabins & trails':'Fjord & coast',!i,0,4*movement);c.restore();
+        if(i===0)quoteGrip=[x,y,angle];
       }
     }
-    c.restore();pocket(c,open);c.restore();
+    c.restore();pocket(c,open);
+    paperGrip(c,sheetX,sheetY,sheetAngle,agency?-146:146,reach,agency?-leftOfDesk:rightOfDesk,agency?'share':'ticket');
+    if(quoteGrip)paperGrip(c,...quoteGrip,90,1-ease(.81,.928,t),rightOfDesk,'ticket');
+    c.restore();
   }
   function ballot(c,t,data){
-    const open=ease(0,.16,t)*(1-ease(.94,1,t));
-    const reveal=ease(.08,.32,t);
-    const decision=ease(.60,.77,t);
-    const closing=ease(.90,.985,t);
-    c.save();c.translate(0,41*open);back(c,open);
-    c.save();clipToPocket(c);
+    const open=ease(.01,.19,t)*(1-ease(.91,.995,t));
+    const decision=ease(.60,.78,t),closing=ease(.87,.982,t);
     const best=data.trails?1:0;
-    // Both offers are readable side by side before the group's pick rises above the pocket.
+    deskShadow(c,0);
+    c.save();c.translate(0,10*open);back(c,open);
+    c.save();clipToPocket(c);
     for(const i of [1-best,best]){
       const chosen=i===best,side=i?1:-1;
+      const reveal=ease(.13+i*.026,.41+i*.03,t);
       const lift=reveal*(1-closing)*(chosen?1:1-decision);
-      if(lift<.001)continue;
+      const spread=ease(.24,.96,lift)*(1-decision);
+      const curl=Math.sin(Math.PI*lift), stamp=chosen?ease(.64,.76,t):0;
       c.save();
-      const offset=side*mix(18,101,reveal)*(chosen?1-decision:1);
-      c.translate(offset,mix(-20,i?-185:-194,lift)-8*decision*Number(chosen));
-      c.rotate(side*.074*lift*(1-decision));
-      if(chosen)c.scale(1+.16*decision,1+.06*decision);
-      offerCard(c,i?'Cabins & trails':'Fjord & coast',!i,chosen&&decision>.58);
+      c.translate(side*(4+97*spread),mix(-52,-203-i*5,lift)-7*curl-(chosen?9*decision*(1-closing):0));
+      c.rotate(side*(.055*spread+.014*curl));
+      offerCard(c,i?'Cabins & trails':'Fjord & coast',!i,stamp,side*4.5*curl);
       c.restore();
     }
     c.restore();pocket(c,open);c.restore();
@@ -317,13 +389,17 @@
     const offer=String(typeof state.offer==='string'?state.offer:state.offer?.title||'Fjord & coast');
     const data={names,to:names.slice(1).join(' + ')||'Your friends',date:String(state.date||''),offer,
       price:fareText(state.price??state.offer?.price),trails:/trail|cabin/i.test(offer),decision:state.decision};
-    c.save();c.rotate(kind==='carry'?.025:-.035);
+    c.save();c.rotate(state.angle??(kind==='carry'?.025:-.035));
     if(kind==='address'){
       const arrives=ease(0,.48,t);c.translate(0,mix(24,0,arrives));c.rotate(-.055*(1-arrives));
       const size=mix(.81,1,arrives);c.scale(size,size);address(c,data.to,data.date);
     }else if(kind==='carry'||kind==='handoff'){
       if(kind==='carry')c.scale(.346,.346);
       back(c,0);pocket(c,0);
+      if(state.grip>0){
+        const away=1-state.grip;
+        window.paintWilderHand(c,'ticket',177+away*460,22+away*96,.83,state.grip);
+      }
     }else if(kind==='invite'||kind==='brief'||kind==='write')invitation(c,t,kind,data);
     else if(kind==='ballot')ballot(c,t,data);
     else if(kind==='shares')payments(c,t,data);
