@@ -182,13 +182,11 @@
   // Four homes, one per friend: they live apart and only meet on the trip. Laid out like the rooms of
   // the scene before (beds.js): one row on a wide screen, two by two on a tall one.
   const WALLS = [["#f3e3c8", "#e6cfa9"], ["#f4dccb", "#e8c6ad"], ["#e3ece0", "#cfdcc9"], ["#f3e6c0", "#e4d29f"]];
-  function doors(q) {
+  function doors(q, reach) {
     const wide = W / H > 1.05, cols = wide ? 4 : 2, rowsN = 4 / cols;
     const rw = Math.min(W * (wide ? 0.88 : 0.9) / (cols + (cols - 1) * 0.07), (H * (wide ? 0.5 : 0.56) / rowsN) / 0.87);
     const rh = rw * 0.8, gap = rw * 0.07;
     const x0 = (W - cols * rw - (cols - 1) * gap) / 2, y0 = H * 0.44 - (rowsN * rh + (rowsN - 1) * gap) / 2;
-    const finishedTrip = window.wilderFilmRail?.complete;
-    const reach = finishedTrip ? clamp((entrance(stage.getBoundingClientRect().top) - approach) / .62) : 0;
     c.save(); c.beginPath(); c.rect(0, 0, W, H * reach); c.clip();
     FRIENDS.forEach((col, k) => {
       const walk = walking(k, q), a = cordOpacity(walk);
@@ -212,7 +210,8 @@
       const o = ease(span(0.02 + k * 0.018, 0.09 + k * 0.018, q)), row = Math.floor(k / cols), u = rw / 100;
       c.save(); c.translate(x0 + (k % cols) * (rw + gap), y0 + row * (rh + gap)); c.scale(u, u);
       c.beginPath(); c.roundRect(0, 0, 100, 80, 2.4); c.save(); c.clip();
-      door(k, o, walking(k, q), row, u);
+      const inkHeight = Math.max(0, (H * reach - y0 - row * (rh + gap)) / u);
+      door(k, o, walking(k, q), row, u, inkHeight);
       c.shadowColor = "rgba(110,76,40,.4)"; c.shadowBlur = 5 * u * dpr; c.shadowOffsetY = 1.2 * u * dpr;
       c.lineWidth = 6; c.strokeStyle = "#f2e5cf"; c.beginPath(); c.roundRect(-3, -3, 106, 86, 4); c.stroke();
       c.restore(); c.restore();
@@ -220,7 +219,7 @@
   }
   // One home's wall and front door, in 100 x 80 units: the door swings open onto light and green
   // hills and the friend walks out through it, getting smaller as they go.
-  function door(k, o, p, row, u) {
+  function door(k, o, p, row, u, inkHeight) {
     const dw = 26, dh = 48, dx = 37, dy = 16;
     const wall = c.createLinearGradient(0, 0, 0, 80); wall.addColorStop(0, WALLS[k][0]); wall.addColorStop(1, WALLS[k][1]);
     box(0, 0, 100, 80, wall);
@@ -249,7 +248,8 @@
     if (p < 1) {
       const x = mix(50 + (k % 2 ? 6 : -6), 50, p), y = mix(78, dy + dh - 3, p), sc = mix(1.9, 1.05, p);
       const shoulder = y - sc * 8.3, edge = k % 2 ? 78 : 22;
-      c.save(); c.globalAlpha *= (window.wilderFilmRail?.complete ? cordOpacity(p) : 0); c.lineWidth = cordWidth(W) / u; c.strokeStyle = FRIENDS[k];
+      c.save(); c.beginPath(); c.rect(0, 0, 100, inkHeight); c.clip();
+      c.globalAlpha *= cordOpacity(p); c.lineWidth = cordWidth(W) / u; c.strokeStyle = FRIENDS[k];
       c.beginPath();
       if (row === 0) { c.moveTo(edge, 0); c.bezierCurveTo(edge, 26, edge, shoulder + 11, x, shoulder); }
       else { c.moveTo(k % 2 ? 100 : 0, 45); c.bezierCurveTo(edge, 45, edge, shoulder + 13, x, shoulder); }
@@ -265,7 +265,7 @@
     W = stage.clientWidth; H = stage.clientHeight;
     cv.width = W * dpr; cv.height = H * dpr;
   }
-  let visible = false, raf = 0, lastProgress = -1;
+  let visible = false, raf = 0, lastProgress = -1, lastReach = -1;
   function schedule() {
     if (visible && !raf) raf = requestAnimationFrame(frame);
   }
@@ -333,14 +333,16 @@
     if (!visible) return;
     const q = progress(sec.getBoundingClientRect()), t = q * 12;
     const resized = stage.clientWidth !== W || stage.clientHeight !== H || dpr !== Math.min(devicePixelRatio || 1, 2);
-    if (q === lastProgress && !resized) return;
+    const reach = q < .26 && window.wilderFilmRail?.complete
+      ? clamp((entrance(stage.getBoundingClientRect().top) - approach) / .62) : 0;
+    if (q === lastProgress && reach === lastReach && !resized) return;
     if (resized) layout();
-    lastProgress = q;
+    lastProgress = q; lastReach = reach;
     c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
     c.lineCap = "round"; c.lineJoin = "round";
     // 1. The door (fades as the first photo lands on it).
     const doorFade = 1 - span(0.2, 0.26, q);
-    if (doorFade > 0) { c.save(); c.globalAlpha = doorFade; c.fillStyle = "#f2e5cf"; c.fillRect(0, 0, W, H); doors(q); c.restore(); }
+    if (doorFade > 0) { c.save(); c.globalAlpha = doorFade; c.fillStyle = "#f2e5cf"; c.fillRect(0, 0, W, H); doors(q, reach); c.restore(); }
     // 2-4. The photos: dealt onto the pile, then flown up onto the strings.
     const wide = W > H * 1.1, big = Math.min(W * (wide ? 0.42 : 0.8), H * 0.62 / 0.88);
     const {small, lines} = garland(wide);
