@@ -101,6 +101,10 @@
     }
     seeOffer.addEventListener("click", openOffer);
     tripList.addEventListener("wilder:open-shared-offer", openOffer);
+    offer.querySelector("[data-offer-chat]").addEventListener("click", () => {
+      showOffer(false);
+      tripList.dispatchEvent(new Event("wilder:shared-chat"));
+    });
     offer.querySelector("[data-all-trips]").addEventListener("click", () => {
       showOffer(false);
       buttons[tripsIndex].focus({ preventScroll: true });

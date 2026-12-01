@@ -197,9 +197,12 @@ body { color-scheme: light; background: var(--site-paper); }
 
 /* The page hands the four cords to the film beneath its type and controls. */
 .threads { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 30; pointer-events: none; }
-#wilder-press .wp-threads { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+svg.bed-stitches, #wilder-press :is(.wp-threads, .wp-pin-threads) {
+  position: absolute; inset: 0; display: block; width: 100%; height: 100%;
+  overflow: hidden; z-index: 1; pointer-events: none;
+}
+#wilder-press.wp-screening :is(.wp-threads, .wp-pin-threads) { display: none; }
 #wilder-press .wp-art-caption { z-index: 2; }
-#wilder-press .wp-cord-lane:nth-child(-n+3)::after { transform: scaleX(calc(var(--cord-fill, 0) * var(--cord-joined, 1))); }
 
 /* The trip (film/landing.js sets .wp-trip from the departure on): the landscape builds up by itself with
    no title and no bars; the top bar and chapter bar fade out, the caption drifts in late and soft. */

@@ -4,7 +4,12 @@
   const catalog = window.wilderTripCatalog;
   if (!phone || !catalog) return;
   const {places} = catalog;
-  const trips = catalog.trips.map(trip => ({...trip}));
+  const trips = catalog.trips.map(trip => ({...trip, conversation: [...(trip.conversation || [])]}));
+  const sharedTrip = {
+    id: "shared-offer", place: "lofoten", title: "Fjord & coast", dates: "", people: ["Ana", "Lea"],
+    stage: "Offers", section: "planning", shared: true,
+    conversation: [["Ana", "Shall we take the coastal walk together?"], ["Lea", "Yes! I’d love a cabin by the harbour."]]
+  };
   const sections = {invites: "Invites", planning: "Planning", booked: "Booked", past: "Past"};
   const stages = ["Who & when", "Brief", "Questions", "Offers", "Vote", "Pay"];
   const friends = ["Ana", "Lea", "Marc", "Nour"];
@@ -18,9 +23,9 @@
   let section = "planning";
   let view = "list";
   let current = null;
+  let chatOrigin = "detail";
   let returnTo = null;
   let newId = 0;
-  let sharedDates = "";
 
   function picture(placeKey) {
     return placeKey === "lofoten" ? "img/preview-scenes/story-mountains.svg" : "img/trips/" + placeKey + ".svg";
@@ -49,6 +54,10 @@
       (names.length > 3 ? '<i aria-hidden="true">+' + (names.length - 3) + '</i>' : '') + '</span>';
   }
 
+  function hasGroupChat(trip) {
+    return trip.people.length > 0 && (trip.section === "planning" || trip.section === "booked");
+  }
+
   function makeCard(trip) {
     const place = places[trip.place];
     const card = document.createElement("button");
@@ -64,11 +73,22 @@
       '<span class="trip-state"></span></span>';
     card.querySelector(".trip-dates").textContent = trip.dates;
     card.querySelector(".trip-state").textContent = trip.shared ? "Offers · Fjord & coast" : status(trip);
-    return card;
+    if (!hasGroupChat(trip)) return card;
+    const row = document.createElement("div");
+    row.className = "trip-with-chat";
+    const chat = document.createElement("button");
+    chat.type = "button";
+    chat.className = "trip-chat-shortcut";
+    chat.dataset.chatTripId = trip.id;
+    chat.setAttribute("aria-label", "Chat with " + trip.people.join(", ") + " about " + trip.title);
+    chat.textContent = "Chat";
+    row.append(card, chat);
+    return row;
   }
 
   function layout(title, list) {
     heading.textContent = title;
+    body.classList.toggle("trip-chat", view === "chat");
     add.hidden = tabs.hidden = !list;
     back.hidden = list;
     body.scrollTop = 0;
@@ -81,7 +101,7 @@
     }
   }
 
-  function showList(which = section, focusId) {
+  function showList(which = section, focusId, focusChat = false) {
     if (view === "list") positions.set(section, body.scrollTop);
     section = which;
     view = "list";
@@ -93,9 +113,7 @@
       tab.tabIndex = active ? 0 : -1;
     }
     const items = trips.filter(trip => trip.section === section);
-    if (sharedDates && section === "planning") {
-      items.unshift({id: "shared-offer", place: "lofoten", title: "Fjord & coast", dates: sharedDates, people: ["Ana", "Lea"], stage: "Offers", section, shared: true});
-    }
+    if (sharedTrip.dates && section === "planning") items.unshift(sharedTrip);
     body.replaceChildren(...items.map(makeCard));
     if (!items.length) {
       const empty = document.createElement("p");
@@ -105,7 +123,8 @@
     }
     body.scrollTop = positions.get(section) || 0;
     if (focusId) {
-      const card = Array.from(body.children).find(button => button.dataset.tripId === focusId);
+      const card = Array.from(body.querySelectorAll(focusChat ? "[data-chat-trip-id]" : "[data-trip-id]"))
+        .find(button => (focusChat ? button.dataset.chatTripId : button.dataset.tripId) === focusId);
       if (card) {
         card.focus({preventScroll: true});
         const bounds = body.getBoundingClientRect();
@@ -142,7 +161,7 @@
       '<button class="trip-primary" type="button" tabindex="0" data-trip-repeat>Plan a return trip</button>';
   }
 
-  function showTrip(trip) {
+  function showTrip(trip, fromChat = false) {
     if (view === "list") positions.set(section, body.scrollTop);
     view = "detail";
     section = trip.section;
@@ -154,8 +173,69 @@
       '<div class="trip-detail-copy"><p class="trip-place">' + place.place + ' · ' + place.country +
       '</p><h5 class="trip-title" tabindex="-1">' + trip.title + '</h5><p class="trip-dates">' + trip.dates + '</p>' +
       '<p class="trip-people">' + (trip.people.length ? 'You, ' + trip.people.join(', ') : 'Just you') +
-      '</p><p class="trip-intro">' + place.description + '</p>' + actions(trip, place) + '</div></article>';
-    body.querySelector(".trip-title").focus({preventScroll: true});
+      '</p>' + (hasGroupChat(trip)
+        ? '<button type="button" class="trip-chat-entry" data-trip-chat>Chat with the group</button>' : '') +
+      '<p class="trip-intro">' + place.description + '</p>' + actions(trip, place) + '</div></article>';
+    body.querySelector(fromChat ? "[data-trip-chat]" : ".trip-title").focus({preventScroll: true});
+  }
+
+  function appendMessage(log, author, words) {
+    const bubble = document.createElement("li");
+    bubble.className = author === "You" ? "chat-message from-you" : "chat-message";
+    const sender = document.createElement("strong");
+    sender.textContent = author;
+    const text = document.createElement("span");
+    text.textContent = words;
+    bubble.append(sender, text);
+    log.append(bubble);
+  }
+
+  function showChat(trip, from = "detail") {
+    if (from === "list") positions.set(section, body.scrollTop);
+    current = trip;
+    chatOrigin = from;
+    section = trip.section;
+    view = "chat";
+    layout("Group chat", false);
+    back.textContent = from === "list" ? "← Trips" : from === "offer" ? "← Offer" : "← Trip";
+    body.innerHTML = '<header class="chat-summary"><h5></h5><p></p></header>' +
+      '<div class="chat-history" role="log" aria-label="Group messages" tabindex="0"><ul></ul></div>' +
+      '<form class="chat-composer"><label class="trip-announce" for="sample-chat-message">Message to the group</label>' +
+      '<input id="sample-chat-message" name="message" placeholder="Write a message…" autocomplete="off">' +
+      '<button class="trip-primary" type="submit">Send</button></form>';
+    body.querySelector(".chat-summary h5").textContent = trip.title;
+    body.querySelector(".chat-summary p").textContent = ["You", ...trip.people].join(" · ");
+    const log = body.querySelector(".chat-history ul");
+    for (const [author, words] of trip.conversation) appendMessage(log, author, words);
+    if (!trip.conversation.length) {
+      const empty = document.createElement("p");
+      empty.className = "chat-empty";
+      empty.textContent = "Say hello to your trip group.";
+      log.before(empty);
+    }
+    const history = log.parentElement;
+    history.scrollTop = history.scrollHeight;
+    const input = body.querySelector("[name=message]");
+    input.value = trip.draft || "";
+    const send = body.querySelector(".chat-composer button");
+    send.disabled = !input.value.trim();
+    input.addEventListener("input", () => {
+      trip.draft = input.value;
+      send.disabled = !trip.draft.trim();
+    });
+    input.form.addEventListener("submit", event => {
+      event.preventDefault();
+      const words = input.value.trim();
+      if (!words) return;
+      trip.conversation.push(["You", words]);
+      history.querySelector(".chat-empty")?.remove();
+      appendMessage(log, "You", words);
+      history.scrollTop = history.scrollHeight;
+      trip.draft = input.value = "";
+      send.disabled = true;
+      input.focus({preventScroll: true});
+    });
+    heading.focus({preventScroll: true});
   }
 
   function newTrip(fromTrip = null) {
@@ -198,6 +278,16 @@
   });
 
   function goBack() {
+    if (view === "chat") {
+      if (chatOrigin === "list") {
+        showList(section, current.id, true);
+      } else if (current.shared && sharedTrip.dates) {
+        phone.dispatchEvent(new Event("wilder:open-shared-offer"));
+      } else if (current.shared) {
+        showList("planning");
+      } else showTrip(current, true);
+      return;
+    }
     if (view === "new" && returnTo) { showTrip(returnTo); return; }
     const id = current?.id;
     showList(section, id);
@@ -212,10 +302,16 @@
   body.addEventListener("click", event => {
     const button = event.target.closest("button");
     if (!button) return;
-    if (button.dataset.tripId === "shared-offer") {
+    if (button.dataset.chatTripId) {
+      const trip = button.dataset.chatTripId === sharedTrip.id ? sharedTrip :
+        trips.find(item => item.id === button.dataset.chatTripId);
+      showChat(trip, "list");
+    } else if (button.dataset.tripId === "shared-offer") {
       phone.dispatchEvent(new Event("wilder:open-shared-offer"));
     } else if (button.dataset.tripId) {
       showTrip(trips.find(trip => trip.id === button.dataset.tripId));
+    } else if (button.hasAttribute("data-trip-chat")) {
+      showChat(current);
     } else if (button.hasAttribute("data-trip-join")) {
       current.section = "planning";
       current.stage = "Brief";
@@ -250,15 +346,18 @@
     const members = Array.from(new Set([...friends, ...(returnTo?.people || [])])).filter(name => selectedFriends.includes(name));
     const suggested = catalog.trips.find(trip => trip.place === key && trip.section !== "past").dates;
     const trip = {id: "new-" + ++newId, place: key, title: places[key].place + " trip", dates: "Dates to decide",
-      people: members, section: "planning", stage: "Who & when", question: "What dates would you suggest?", choices: [suggested, "Keep the dates flexible"]};
+      people: members, section: "planning", stage: "Who & when", conversation: [],
+      question: "What dates would you suggest?", choices: [suggested, "Keep the dates flexible"]};
     trips.unshift(trip);
     showList("planning", trip.id);
     announcement.textContent = "Sample trip added to Planning.";
   });
   phone.addEventListener("wilder:shared-dates", event => {
-    sharedDates = event.detail;
-    if (view === "list" && section === "planning") showList(section);
+    sharedTrip.dates = event.detail;
+    if (!sharedTrip.dates && view === "chat" && current.shared) showList("planning");
+    else if (view === "list" && section === "planning") showList(section);
   });
+  phone.addEventListener("wilder:shared-chat", () => showChat(sharedTrip, "offer"));
   phone.addEventListener("wilder:show-shared-trip", () => showList("planning", "shared-offer"));
   showList();
 })();

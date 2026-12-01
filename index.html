@@ -13,15 +13,15 @@
   <meta property="og:title" content="Wilder: trips, friends, no hassle">
   <meta property="og:description" content="Help shape Wilder. Tell our KTH student team how you plan trips with friends in a seven-minute survey.">
   <meta property="og:image" content="https://landingpage.wildertrips.app/img/steps/6.jpg?v=4848d60a6">
-  <link rel="stylesheet" href="style.css?v=7d5160ac7">
+  <link rel="stylesheet" href="style.css?v=3f9a70f06">
 <link rel="stylesheet" href="site-header.css?v=b8d2faacb">
 <link rel="icon" href="film/wilder.svg" type="image/svg+xml">
   <link rel="stylesheet" href="app-preview.css?v=b838d038c">
-  <link rel="stylesheet" href="preview-trips.css?v=8789cbda6">
+  <link rel="stylesheet" href="preview-trips.css?v=fef47d550">
   <link rel="stylesheet" href="preview-feed.css?v=30a5c6b50">
   <link rel="stylesheet" href="preview-prefs.css?v=dff4c2ce4">
   <link rel="stylesheet" href="preview-profile.css?v=7d32dab11">
-  <link rel="stylesheet" href="preview-calendar.css?v=c8dc8f4ac">
+  <link rel="stylesheet" href="preview-calendar.css?v=034ec10ce">
   <link rel="stylesheet" href="survey.css?v=bb71e14fa">
   <link rel="stylesheet" href="home.css?v=a1a1bb047">
 <script>
@@ -70,6 +70,7 @@
                 <p class="demo-offer-dates">Lofoten · <span data-offer-dates></span></p>
                 <p class="demo-includes">A cabin by the fjord, transfers and a guided coastal walk.</p>
                 <p class="demo-price"><strong>€350</strong> per person</p>
+                <button class="trip-chat-entry" type="button" data-offer-chat>Chat with Ana and Lea</button>
                 <a class="demo-survey" data-survey="travellers" href="https://forms.office.com/Pages/ResponsePage.aspx?id=DQSIkWdsW0yxEjajBLZtrQAAAAAAAAAAAAO__SHEHmpUQ0FKQThCUUE1QkdXQldTUzNKSlI3VlZETy4u">Take the traveller survey →</a>
               </div>
             </div>
@@ -96,10 +97,26 @@
           </li>
           <li style="--i:1"><div class="tb-phone demo-phone" data-demo-calendar hidden>
               <div class="demo-screen cal-screen">
-                <div class="cal-switch" aria-hidden="true"><span class="on">Availability</span><span>Where I’ll be</span></div>
+                <div class="cal-switch" role="group" aria-label="Calendar view">
+                  <button type="button" data-cal-view="availability" aria-pressed="true">Availability</button>
+                  <button type="button" data-cal-view="places" aria-pressed="false">Where I’ll be</button>
+                </div>
                 <p class="cal-month" id="cal-month">July 2027</p>
+                <div class="cal-place-tools" data-place-tools hidden>
+                  <button type="button" class="cal-add" data-place-add>+ Add a place</button>
+                  <div class="cal-place-layout" role="group" aria-label="Planned places layout">
+                    <button type="button" data-place-layout="calendar" aria-label="Show calendar" title="Calendar" aria-pressed="true">
+                      <svg aria-hidden="true" viewBox="0 0 20 20"><rect x="3" y="4.5" width="14" height="12.5" rx="2"/><path d="M3 8h14M7 3v3m6-3v3M6.5 11h2m3 0h2m-7 3h2"/></svg>
+                    </button>
+                    <button type="button" data-place-layout="list" aria-label="Show list" title="List" aria-pressed="false">
+                      <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M7.5 5h9m-9 5h9m-9 5h9M3.5 5h.5m-.5 5h.5m-.5 5h.5"/></svg>
+                    </button>
+                  </div>
+                </div>
                 <div class="cal-grid" role="group" aria-labelledby="cal-month" aria-describedby="cal-help" data-cal-grid></div>
+                <ul class="cal-place-list" aria-label="Planned places" data-place-list hidden></ul>
                 <p class="cal-help" id="cal-help">Tap a day, or drag across a few, to say when you could travel.</p>
+                <p class="cal-receipt" role="status" data-place-receipt hidden></p>
                 <p class="cal-receipt" role="status" aria-live="polite" data-cal-receipt></p>
                 <div class="demo-result" data-state="waiting" hidden>
                   <div class="demo-illustration" aria-hidden="true"></div>
@@ -112,13 +129,31 @@
                 <div class="cal-sheet" role="dialog" aria-labelledby="cal-sheet-title" data-cal-sheet hidden>
                   <p id="cal-sheet-title" data-cal-sheet-title></p>
                   <div class="cal-choices">
-                    <button type="button" data-status="can"><i style="background:#1C9C71"></i>Can travel</button>
-                    <button type="button" data-status="maybe"><i style="background:#B87A00"></i>Maybe</button>
-                    <button type="button" data-status="busy"><i style="background:#A8140E"></i>Busy</button>
-                    <button type="button" data-status="travelling"><i style="background:#1F4FB0"></i>Travelling</button>
+                    <button type="button" data-status="can"><i aria-hidden="true"></i>Can travel</button>
+                    <button type="button" data-status="maybe"><i aria-hidden="true"></i>Maybe</button>
+                    <button type="button" data-status="busy"><i aria-hidden="true"></i>Busy</button>
+                    <button type="button" data-status="travelling"><i aria-hidden="true"></i>Travelling</button>
                     <button type="button" data-status="clear">Clear</button>
                   </div>
                 </div>
+                <form class="cal-sheet cal-place-sheet" aria-labelledby="cal-place-title" data-place-sheet hidden>
+                  <p id="cal-place-title">Planned place</p>
+                  <label>City and country
+                    <select name="place" required>
+                      <option value="">Choose a place</option>
+                      <option>Åre, Sweden</option><option>Barcelona, Spain</option><option>Beirut, Lebanon</option>
+                      <option>Byron Bay, Australia</option><option>Copenhagen, Denmark</option><option>Gothenburg, Sweden</option>
+                      <option>Ibiza, Spain</option><option>Oslo, Norway</option><option>Stockholm, Sweden</option><option>Svolvær, Norway</option>
+                    </select>
+                  </label>
+                  <div class="cal-place-dates">
+                    <label>First day<input type="date" name="first" min="2027-07-01" max="2027-07-31" required></label>
+                    <label>Last day<input type="date" name="last" min="2027-07-01" max="2027-07-31" required></label>
+                  </div>
+                  <p class="cal-place-error" role="alert" data-place-error></p>
+                  <div class="cal-place-actions"><button type="submit">Save place</button><button type="button" data-place-cancel>Cancel</button></div>
+                  <button type="button" class="cal-remove" data-place-remove hidden>Remove this place</button>
+                </form>
               </div>
             </div><div class="tb-phone" role="img" aria-label="The Calendar marks 12–19 October as available and shows an upcoming trip to Lofoten."><div class="tb-screen"><div class="tb-top"><b>Calendar</b></div><p class="tb-seg"><span class=on>Availability</span><span>Where I’ll be</span><span>Want to go</span></p>
 <p class="tb-note">Days marked until 15 November</p><p class="tb-row">Proposed · Marc, Joan · 12–19 October ›</p>
@@ -322,10 +357,10 @@
   </div>
 </div>
 </main>
-<script src="preview-calendar.js?v=18e8fbb4d"></script>
-<script src="tabs.js?v=97a2bcc7e"></script>
-<script src="preview-trip-catalog.js?v=8b15d7b78"></script>
-<script src="preview-trips.js?v=7517fe7f2"></script>
+<script src="preview-calendar.js?v=a095c3cf9"></script>
+<script src="tabs.js?v=22ffa5fd3"></script>
+<script src="preview-trip-catalog.js?v=d1b1aaad9"></script>
+<script src="preview-trips.js?v=73baeee61"></script>
 <script src="data/reel-catalog.js?v=4dc46cf50"></script>
 <script src="preview-feed.js?v=437021734"></script>
 <script src="preview-prefs.js?v=da0181219"></script>

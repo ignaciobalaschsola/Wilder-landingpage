@@ -14,14 +14,35 @@
 
   const colors = ["#648DE2", "#F59A6B", "#6BC4C0", "#C8A52E"];
   const still = matchMedia("(prefers-reduced-motion: reduce)");
-  function threadLayer(parent, className) {
-    const canvas = document.createElement("canvas");
-    canvas.className = className; canvas.setAttribute("aria-hidden", "true");
-    parent.appendChild(canvas);
-    return canvas.getContext("2d");
+  const openingCanvas = document.createElement('canvas');
+  openingCanvas.className = 'threads';
+  openingCanvas.setAttribute('aria-hidden', 'true');
+  document.body.append(openingCanvas);
+  const pageInk = openingCanvas.getContext('2d');
+
+  // Each set of paths travels with its own sheet of paper, including between scroll events.
+  // Their coordinates are CSS pixels. Browser zoom and display density cannot separate the ends.
+  function stitches(parent, name, reveal = false) {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.classList.add(name); svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('fill', 'none'); svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round'); parent.append(svg);
+    return colors.map(color => {
+      const path = document.createElementNS(ns, 'path');
+      path.setAttribute('stroke', color);
+      if (reveal) {
+        path.setAttribute('pathLength', 1);
+        path.setAttribute('stroke-dasharray', 1);
+      }
+      svg.append(path);
+      return path;
+    });
   }
-  const pageInk = threadLayer(document.body, "threads");
-  const filmInk = threadLayer(film, "wp-threads");
+  const bedrooms = beds.querySelector('.beds-stage');
+  const bedPaths = stitches(bedrooms, 'bed-stitches', true);
+  const filmPaths = stitches(film, 'wp-threads');
+  const pinPaths = stitches(film, 'wp-pin-threads');
   const clamp = n => Math.max(0, Math.min(1, n));
   const mix = (a, b, t) => a + (b - a) * t;
   const smooth = t => { t = clamp(t); return t * t * (3 - 2 * t); };
@@ -140,78 +161,99 @@
     draw(pageInk, [right, turned], curves, tip, colors[k], pen);
   }
 
-  function toFilm(ctx, k, room, all, lane, section, stage, build, knot, transfer, captionBottom, pen) {
-    if (!room.onward) return;
-    const start = room.exit, [sx, sy] = start;
-    const floor = Math.max(...all.map(r => r.rect.bottom));
-    const gap = Math.min(5, (lane.left - 4) / 5);
-    // Blue peels off closest to the board. The other three stay to its left until their own turn.
-    const seam = Math.max(2, Math.min(lane.left * .21, 12)) + (3 - k) * gap;
-    const collect = floor + H * .135 + k * 3;
-    const curves = [];
-    let x = sx, y = sy;
-    const sideExit = Math.abs(sx - room.rect.left) < 1 || Math.abs(sx - room.rect.right) < 1;
-    if (sideExit) {
-      x = sx + (sx < W / 2 ? -1 : 1) * Math.min(W * .04, 25);
-      y = floor + H * .037;
-      curves.push([x, sy, x, y - H * .09, x, y]);
-    }
-    const bundle = W * .37 - (k - 1.5) * Math.min(6, W * .012);
-    const bend = Math.max(collect + H * .12, section.top - H * .08);
-    curves.push([x, mix(y, collect, .45), bundle, mix(y, collect, .73), bundle, collect],
-      [bundle, mix(collect, bend, .41), seam, mix(collect, bend, .48), seam, bend]);
-
-    const railY = lane.top + lane.height / 2;
-    if (knot && stage.height < 560 && stage.width / stage.height > 1.45) {
-      // In landscape the title sits left of the board. Route below the copy and
-      // return up the margin of the tickets instead of stringing through the letters.
-      const dock = smooth((transfer - .86) / .14);
-      const baseline = Math.max(captionBottom + 18, stage.top + stage.height * .80) + k * gap;
-      const base = mix(baseline, railY, dock);
-      const riser = Math.max(seam + 4, knot.restX - (4 - k) * gap - 10);
-      const tipX = mix(mix(knot.restX, riser, smooth(transfer / .23)), seam + pen, smooth((transfer - .52) / .34));
-      const endX = mix(tipX, lane.left, dock);
-      const endY = mix(knot.y, base, smooth((transfer - .15) / .42));
-      const riseX = Math.min(endX, riser), turn = Math.min(20, (riseX - seam) * .5, (base - bend) * .5);
-      if (turn < 0) return;
-      const visibleTip = mix(sy, base + pen, room.onward);
-      curves.push([seam, bend, seam, base - turn, seam, base - turn]);
-      draw(ctx, start, curves, visibleTip, colors[k], pen);
-      if (visibleTip < base - turn) return;
-      ctx.beginPath(); ctx.moveTo(seam, base - turn);
-      ctx.arcTo(seam, base, riseX, base, turn);
-      const up = Math.max(0, base - endY);
-      ctx.arcTo(riseX, base, riseX, endY, Math.min(turn, up * .45));
-      ctx.arcTo(riseX, endY, endX, endY, Math.min(10, up * .4, (endX - riseX) * .7));
-      ctx.lineTo(endX, endY);
-      ctx.lineWidth = pen; ctx.strokeStyle = colors[k]; ctx.stroke();
-      return;
-    }
-    const lift = smooth(transfer / .53), lower = smooth((transfer - .45) / .55);
-    const eyeX = knot ? mix(knot.x, seam + pen, lift) : lane.left;
-    const endX = knot ? mix(eyeX, lane.left, lower) : lane.left;
-    const endY = knot ? mix(knot.y, railY, lower) : railY;
-    if (endY <= bend) return;
-    const radius = Math.max(0, Math.min(H * .05, endX - seam, (endY - bend) * .5));
-    const turnY = endY - radius, shoulder = seam + radius;
-    curves.push([seam, bend, seam, turnY, seam, turnY],
-      [seam, turnY + .5523 * radius, shoulder - .5523 * radius, endY, shoulder, endY],
-      [shoulder, endY, endX, endY, endX, endY]);
-    const lead = knot ? endY + 1 : Math.max(sy, H * .84, stage.top + H * (.16 + build * .89));
-    const tip = mix(sy, stage.top > H ? Math.max(sy, H * .86) : lead, room.onward);
-    draw(ctx, start, curves, tip, colors[k], pen);
+  // The gutter follows the order in which the strands leave the rooms. On a
+  // phone, the two upper rooms feed around the outside of the two lower prints.
+  function layout() {
+    const rect = film.getBoundingClientRect();
+    const wide = rect.width / rect.height > 1.05;
+    const ranks = wide ? [0, 1, 2, 3] : [0, 3, 1, 2];
+    const rail = film.querySelector('.wp-cord-rail');
+    const strip = rail?.getBoundingClientRect();
+    const pen = rail?.firstElementChild?.getBoundingClientRect().height
+      || Math.max(2.4, Math.min(4, rect.width * .0032));
+    const gap = pen + 1;
+    const hasRail = strip && strip.width > 0;
+    const x = hasRail ? strip.left - rect.left : rect.width * .04;
+    const end = hasRail ? strip.right - rect.left : rect.width * .79;
+    const top = hasRail ? strip.top - rect.top + pen / 2 : rect.height * .93;
+    // Leave room for all four concentric bends, including on narrow screens.
+    const outer = Math.min(38, rect.width - end - pen, rect.height - top - pen);
+    return ranks.map((rank, k) => ({
+      gutter: Math.min(12, rect.width * .009) + rank * gap,
+      railY: top + (3 - rank) * gap,
+      start: Math.max(x, Math.min(12, rect.width * .009) + 3 * gap + 8),
+      end, radius: Math.max(pen / 2, outer - (3 - rank) * gap), pen,
+      slot: wide ? k : [2, 0, 1, 3][rank]
+    }));
   }
 
-  function fromFilm(ctx, k, lane, entry, tip) {
-    const y = lane.top + lane.height / 2, x = lane.right;
-    if (!entry || entry.y <= y || y >= H) return;
-    // A quarter-circle turns into the exact vertical strand that enters the next canvas.
-    const radius = Math.min(entry.x - x, entry.y - y);
-    const turnY = y + radius;
-    draw(ctx, [x, y], [
-      [x + radius * .5523, y, entry.x, turnY - radius * .5523, entry.x, turnY],
-      [entry.x, turnY, entry.x, entry.y, entry.x, entry.y],
-    ], tip, colors[k], lane.height);
+  window.wilderMissionCordEntry = () => {
+    const stage = film.getBoundingClientRect(), paper = mission.getBoundingClientRect();
+    return layout().map(lane => ({x: stage.left + lane.end + lane.radius,
+      y: Math.max(0, paper.top), width: lane.pen, slot: lane.slot}));
+  };
+
+  function stroke(path, d, width) {
+    if (path.getAttribute('d') !== d) path.setAttribute('d', d);
+    if (+path.getAttribute('stroke-width') !== width) path.setAttribute('stroke-width', width);
+  }
+
+  function fromBedroom(path, room, all, rect, lane) {
+    const [ex, ey] = room.exit;
+    const startX = ex - rect.left, startY = ey - rect.top;
+    const floor = Math.max(...all.map(r => r.rect.bottom)) - rect.top;
+    const side = Math.abs(ex - room.rect.left) < 1 || Math.abs(ex - room.rect.right) < 1;
+    let x = startX, y = startY;
+    let d = 'M ' + x + ' ' + y;
+    if (side) {
+      const sign = startX < rect.width / 2 ? -1 : 1;
+      x += sign * Math.min(rect.width * .032, 18);
+      y = floor + 4;
+      d += ' Q ' + x + ' ' + startY + ' ' + x + ' ' + (startY + 18) + ' V ' + y;
+    }
+    const finish = Math.max(y + 1, rect.height * .95);
+    const fall = finish - y;
+    d += ' C ' + x + ' ' + (y + fall * .49) + ' ' + lane.gutter + ' ' +
+      (finish - fall * .45) + ' ' + lane.gutter + ' ' + finish + ' V ' + (rect.height + 1);
+    stroke(path, d, lane.pen);
+    path.setAttribute('stroke-dashoffset', 1 - room.onward);
+    path.style.visibility = room.onward > 0 ? 'visible' : 'hidden';
+  }
+
+  function throughFilm(path, lane, height, progress, nextOnScreen) {
+    const turnAt = window.WilderFilm?.railTurnAt || 1;
+    const along = nextOnScreen ? 1 : clamp(progress / turnAt);
+    const r = lane.start - lane.gutter;
+    let d = 'M ' + lane.gutter + ' -1 V ' + (lane.railY - r) +
+      ' Q ' + lane.gutter + ' ' + lane.railY + ' ' + lane.start + ' ' + lane.railY +
+      ' H ' + mix(lane.start, lane.end, along);
+    if (along === 1) {
+      // Draw the far corner and the rail in a single stroke, all the way to
+      // the lower edge. The door scene begins at exactly this x and thickness.
+      const exit = lane.end + lane.radius;
+      d += ' Q ' + exit + ' ' + lane.railY + ' ' + exit + ' ' +
+        (lane.railY + lane.radius) + ' V ' + (height + 1);
+    }
+    stroke(path, d, lane.pen);
+  }
+
+  function toPin(path, lane, point, stage, copy, k) {
+    if (!point) { path.removeAttribute('d'); return; }
+    const x = point.x - stage.left, y = point.y - stage.top;
+    if (x < 0 || y < 0 || y > stage.height) { path.removeAttribute('d'); return; }
+    const clearY = copy.bottom - stage.top + 10;
+    const startY = Math.max(clearY + k * lane.pen, y - 21 * point.scale);
+    const dx = x - lane.gutter;
+    // Keep both ends fastened while the camera moves. When the pin is above the
+    // controls' lower edge, stay below the copy and turn up beside the board.
+    const rise = Math.max(0, startY - y);
+    const bend = Math.min(Math.abs(dx) * .25, 16 * point.scale);
+    const start = `M ${lane.gutter} ${startY}`;
+    const d = rise > 0
+      ? `${start} C ${lane.gutter + dx * .2} ${startY} ${x - bend} ${startY} ${x - bend} ${startY - rise * .5} Q ${x - bend} ${y} ${x} ${y}`
+      : `${start} C ${lane.gutter + dx * .25} ${startY} ${x - dx * .25} ${y} ${x} ${y}`;
+    stroke(path, d, Math.max(.8, Math.min(lane.pen * .83, 3 * point.scale)));
+    path.setAttribute('stroke-opacity', point.opacity);
   }
 
   function prepare(ctx, width, height, density) {
@@ -230,65 +272,41 @@
   }
   function frame() {
     raf = 0;
-    const opening = intro.getBoundingClientRect(), end = mission.getBoundingClientRect();
-    if (still.matches || opening.top > 0 || end.top < -1) { sleep(pageInk); sleep(filmInk); return; }
-    const w = document.documentElement.clientWidth, h = innerHeight, scale = window.WilderPaper.density(w, h);
-    W = w; H = h;
+    const opening = intro.getBoundingClientRect(), stage = film.getBoundingClientRect();
+    W = document.documentElement.clientWidth; H = innerHeight;
+    const bed = window.wilderBedCords?.();
+    if (!bed || !W || !H) return;
+    const rooms = bed.rooms, bedroom = bedrooms.getBoundingClientRect();
     const p = clamp(-opening.top / Math.max(1, opening.height - H));
     const unspool = smooth((p - .81) / .19);
-    if (!unspool) { sleep(pageInk); sleep(filmInk); return; }
-    const bed = window.wilderBedCords?.();
-    if (!bed) { sleep(pageInk); sleep(filmInk); return; }
-    const section = track.getBoundingClientRect(), stage = film.getBoundingClientRect();
-    const rail = window.wilderFilmRail;
-    const progress = rail?.progress || 0;
-    const pen = bed.width;
-    const b = brand.getBoundingClientRect(), tag = tagline.getBoundingClientRect();
-    const rooms = bed.rooms;
-    const arrival = Math.max(...rooms.map(r => r.entry[1])) > -pen;
-    const textLeft = arrival ? Math.min(...Array.from(tagline.querySelectorAll(".intro-head span"), el => el.getBoundingClientRect().left)) : 0;
-    const outgoing = rooms[0].onward > 0 && stage.top < H * 3 && stage.bottom > 0;
-    const build = window.wilderBuild || 0;
-    const turnAt = window.WilderFilm?.railTurnAt ?? 1;
-    const leaving = progress > turnAt && stage.top < H && stage.bottom > 0;
-    if (!arrival && !outgoing && !leaving) { sleep(pageInk); sleep(filmInk); return; }
-    const lanes = outgoing || leaving ? Array.from(film.querySelectorAll(".wp-cord-lane"), el => el.getBoundingClientRect()) : [];
-    const entries = leaving ? window.wilderMissionCordEntry?.() : null;
-    const knots = outgoing ? window.wilderCalendarKnots?.() : null;
-    const transfer = film.wilderCordTransfer ?? 0;
-    const captionBottom = knots && stage.height < 560 ? film.querySelector(".wp-copy").getBoundingClientRect().bottom : 0;
-    function filmLengths(ctx) {
-      rooms.forEach((room, k) => {
-        const lane = lanes[k];
-        if (!lane?.width) return;
-        if (outgoing) toFilm(ctx, k, room, rooms, lane, section, stage, build, knots?.[k], transfer, captionBottom, pen);
-        if (entries) {
-          const exit = clamp((progress - turnAt) / (1 - turnAt));
-          const tip = mix(lane.top + lane.height / 2, entries[k].y + 1, exit);
-          fromFilm(ctx, k, lane, entries[k], tip);
-        }
-      });
-    }
-
-    if (arrival || stage.top > 0) {
-      prepare(pageInk, W, H, scale);
+    const arrival = Math.max(...rooms.map(room => room.rect.bottom)) > -bed.width;
+    if (!still.matches && unspool && arrival && opening.top <= 0) {
+      prepare(pageInk, W, H, window.WilderPaper.density(W, H));
       pageInk.save();
-      // The room paintings own their cords. The page renderer stops at the film's upper edge.
-      pageInk.beginPath(); pageInk.rect(0, 0, W, Math.min(H, Math.max(0, stage.top))); pageInk.clip();
       pageInk.beginPath(); pageInk.rect(0, 0, W, H);
       for (const {rect: r} of rooms) pageInk.rect(r.left, r.top, r.right - r.left, r.bottom - r.top);
-      pageInk.clip("evenodd");
-      if (arrival) rooms.forEach((room, k) => fromMark(k, room, rooms, b, tag, textLeft, unspool, bed.progress, pen));
-      filmLengths(pageInk);
+      pageInk.clip('evenodd');
+      const b = brand.getBoundingClientRect(), tag = tagline.getBoundingClientRect();
+      const left = Math.min(...Array.from(tagline.querySelectorAll('.intro-head span'), el => el.getBoundingClientRect().left));
+      rooms.forEach((room, k) => fromMark(k, room, rooms, b, tag, left, unspool, bed.progress, bed.width));
       pageInk.restore();
     } else sleep(pageInk);
 
-    if (stage.top < H && stage.bottom > 0 && (outgoing || leaving)) {
-      prepare(filmInk, stage.width, stage.height, scale);
-      filmInk.save(); filmInk.translate(-stage.left, -stage.top);
-      filmLengths(filmInk);
-      filmInk.restore();
-    } else sleep(filmInk);
+    const lanes = layout();
+    if (bedroom.bottom >= 0 && bedroom.top <= H) {
+      rooms.forEach((room, k) => fromBedroom(bedPaths[k], room, rooms, bedroom, lanes[k]));
+    }
+    if (stage.top <= H && stage.bottom >= 0) {
+      const rail = window.wilderFilmRail;
+      const nextOnScreen = mission.getBoundingClientRect().top <= H && film.dataset.scene === 'midnight';
+      const progress = rail?.progress || 0;
+      const points = window.wilderCalendarKnots?.();
+      const copy = film.querySelector('.wp-copy').getBoundingClientRect();
+      for (const [k, lane] of lanes.entries()) {
+        throughFilm(filmPaths[k], lane, stage.height, progress, nextOnScreen);
+        toPin(pinPaths[k], lane, points?.[k], stage, copy, k);
+      }
+    }
   }
 
   function schedule() { if (!raf) raf = requestAnimationFrame(frame); }

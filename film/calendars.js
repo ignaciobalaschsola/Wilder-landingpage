@@ -1,19 +1,20 @@
 (() => {
   'use strict';
-  const ink='#2B1219', pink='#EC4274';
+  const ink='#2B1219', pink='#d9a0a9';
   const weeks={
     weekend:{first:5, windows:[[2,6],[4,6],[3,6]]},
     midweek:{first:12, windows:[[0,3],[2,5],[1,4]]},
     apart:{first:19, windows:[[0,1],[2,4],[4,6]]}
   };
   window.wilderCalendarWeeks=weeks;
-  // The moving pins in viewport coordinates, including the board’s slide.
+  // Observers follow the exact rendered pin through the room camera and the stage entrance.
   window.wilderCalendarKnots=()=>{
     if(!knots||!knots.canvas.isConnected||knots.canvas.style.visibility==='hidden')return null;
     const r=knots.canvas.getBoundingClientRect();
     if(!r.width||r.bottom<0)return null;
-    const board=knots.canvas.parentElement.getBoundingClientRect();
-    return knots.points.map(p=>({x:r.left+p.x,restX:board.left+p.x,y:r.top+p.y}));
+    const sx=r.width/knots.canvas.clientWidth,sy=r.height/knots.canvas.clientHeight;
+    return knots.points.map(p=>({x:r.left+p.x*sx,y:r.top+p.y*sy,
+      scale:knots.scale*sx,opacity:Number(knots.canvas.style.opacity||1)}));
   };
   const days=['Mo','Tu','We','Th','Fr','Sa','Su'];
   const papers=[
@@ -36,6 +37,35 @@
   function line(c,x,y,x2,y2,color,width=1,dash=[]){
     c.beginPath();c.moveTo(x,y);c.lineTo(x2,y2);c.lineWidth=width;
     c.strokeStyle=color;c.setLineDash(dash);c.stroke();c.setLineDash([]);
+  }
+  // Small stable flecks in the pressed cork remain in the same position throughout the zoom.
+  const flecks=Array.from({length:390},(_,i)=>{
+    const noise=n=>{const v=Math.sin(n*61.37+3.8)*12471.45;return v-Math.floor(v);};
+    return [65+noise(i*3)*630,43+noise(i*3+1)*341,.65+noise(i*3+2)*1.45];
+  });
+  function pinboard(c){
+    function panel(x,y,w,h,corner,colour){
+      c.beginPath();c.roundRect(x,y,w,h,corner);c.fillStyle=colour;c.fill();
+    }
+    panel(56,36,654,368,5,'#5e422c23');
+    panel(55,33,654,368,4,'#7c5e4869');
+    const wood=c.createLinearGradient(64,29,531,434);
+    wood.addColorStop(0,'#c7a17f');wood.addColorStop(.5,'#aa8163');wood.addColorStop(1,'#946d55');
+    panel(53,30,654,368,4,wood);
+    line(c,57,32,703,32,'#e1bd96',1.8);
+    line(c,55,34,55,392,'#d7ad87',1.3);
+    panel(60,37,640,354,2,'#94755b');
+    const cork=c.createLinearGradient(63,38,656,419);
+    cork.addColorStop(0,'#dfc4a0');cork.addColorStop(.61,'#d6b895');cork.addColorStop(1,'#c7a786');
+    panel(63,40,634,348,1,cork);
+    c.beginPath();
+    for (const [x,y,size] of flecks){
+      c.moveTo(x,y);c.lineTo(x+size,y-.48);c.lineTo(x+size*.7,y+.51);c.closePath();
+    }
+    c.fillStyle='#81644938';c.fill();
+    line(c,53,30,63,40,'#8e6e56',.85);line(c,707,30,697,40,'#8e6e56',.85);
+    line(c,53,398,63,388,'#8e6e56',.85);line(c,707,398,697,388,'#8e6e56',.85);
+    line(c,60,395,700,395,'#76584291',1);
   }
   // drop: 1 = the strip still hangs above the board, out of sight; 0 = it has arrived.
   function strip(c,index,record,firstShared,lastShared,progress,leave,drop=0){
@@ -123,8 +153,8 @@
       drawText(c,['You','Ana','Lea'][index],38.5,ys[0]-4,15,600,ink);
       // The knot where the friend's thread is tied to the tag.
       const pinY=ys[0]+10;
-      for(const [r,color] of [[4.2,'#2b121940'],[3.4,cords[index]]]){
-        c.beginPath();c.arc(9,pinY,r,0,Math.PI*2);c.fillStyle=color;c.fill();
+      for(const [dx,dy,r,color] of [[.7,1.5,4.7,'#5943325e'],[0,0,4.2,'#795d49'],[0,0,3.55,cords[index]],[-.75,-1.05,1,'#fff0c8']]){
+        c.beginPath();c.arc(9+dx,pinY+dy,r,0,Math.PI*2);c.fillStyle=color;c.fill();
       }
       c.restore();
     }
@@ -169,6 +199,7 @@
     const y=Number.isFinite(framing?.y)?framing.y:(heightPx-460*scale)/2;
     const pixelX=pixelsW/width,pixelY=pixelsH/heightPx;
     c.setTransform(scale*pixelX,0,0,scale*pixelY,x*pixelX,y*pixelY);
+    pinboard(c);
     const record=weeks[key]||weeks.weekend;
     const firstShared=Math.max(...record.windows.map(r=>r[0]));
     const lastShared=Math.min(...record.windows.map(r=>r[1]));
@@ -184,7 +215,7 @@
       // Page position, measured from the canvas's own place in the layout (ignoring CSS offsets).
       found.push({x:x+kx*scale,y:y+ky*scale});
     }
-    knots={canvas,points:found};
+    knots={canvas,points:found,scale};
     if(!band)return null;
     return {
       x:(band.left.x+band.right.x)/(2*pixelX)-width/2,

@@ -23,7 +23,7 @@
       const deskX=w*(tall?.5:.65),deskY=h*(tall?.70:short?.66:.70);
       const deskS=Math.min(w*(tall?.96:.67)/492,h*(tall?.44:short?.66:.56)/310,2.65);
       const planeS=Math.min(w*(tall?.77:.51)/268,h*.40/130,3.0);
-      const calS=short?Math.min(w*.54/660,h*.66/417):Math.min(w*.94/690,h*.49/417,1.92);
+      const calS=short?Math.min(w*.54/660,h*.66/417):Math.min(w*.94/690,h*.49/417);
       const shotId=shot.id;
       function paint(name,alpha,renderer,args,zoom=1){
         if(alpha<=.001)return;
@@ -35,8 +35,15 @@
         if(cache.get(name)===key)return;
         renderer(c,...args);cache.set(name,key);
       }
-      function room(place,alpha,drift=0,zoom=1,phase=0,pan=0){
-        paint(place,alpha,window.drawWilderRoom,[{place,t:.6,drift,phase,light:0,pan}],zoom);
+      function room(place,alpha,drift=0,zoom=1,phase=0,pan=0,camera=null,calendarProgress=1){
+        paint(place,alpha,window.drawWilderRoom,[{place,t:.6,drift,phase,light:0,pan,camera}],zoom);
+        if(place==='flat' && alpha>.001){
+          const mount=window.wilderWallBoard(w,h,pan);
+          const lens=camera?.scale??1;
+          const board=frame(mount.scale*lens,380,214,
+            mount.x*lens+(camera?.x??0),mount.y*lens+(camera?.y??0));
+          paint('calendars',alpha,window.drawWilderCalendars,[calendarProgress,state.week,0,board,1],zoom);
+        }
       }
       function post(kind,progress,x=deskX,y=deskY,scale=deskS,alpha=1,motion){
         const info={kind,t:progress,x,y,scale,date:state.date,names:['You',...state.names],offer:state.offer,price:state.price,decision:state.decision,...motion};
@@ -109,20 +116,13 @@
             names:['You',...state.names],price:state.price,offer:state.offer,organiser:state.organiser,date:state.date}]);
         }
       }
-      const wall=frame(calS,380,214,w*(short?.707:.5),h*(short?.51:.635));
-      function calendars(progress,exit=0){
-        // Slide the opaque calendar board off the desk after its threads come loose.
-        // The next room is revealed by the moving edge of the paper.
-        const slide=ease(.065,.205,exit);
-        if(slide===1)return;
-        const wallCanvas=layers['calendar-wall'];
-        const shift=slide*w;
-        paint('calendar-wall',1,window.drawWilderRoom,[{place:'calendar-wall',wall,t:.5,drift:0}]);
-        wallCanvas.style.background='var(--stock)';
-        wallCanvas.style.transform='translateX('+shift+'px)';
-        const arrive=ease(.02,.62,window.wilderBuild??1);
-        paint('calendars',1,window.drawWilderCalendars,[progress,state.week,0,wall,arrive]);
-        layers.calendars.style.transform=wallCanvas.style.transform;
+      function calendarCamera(pullback){
+        const mount=window.wilderWallBoard(w,h);
+        // A steady optical pullback. Both the plaster and the pinned paper are
+        // projected through the same lens before rasterisation at display density.
+        const zoom=Math.pow(calS/mount.scale,1-pullback);
+        return frame(zoom,mount.x,mount.y,
+          mix(w*(short?.707:.5),mount.x,pullback),mix(h*(short?.51:.635),mount.y,pullback));
       }
       function chat(t){
         const show=ease(0,.21,t)*(1-ease(.77,1,t));
@@ -151,20 +151,15 @@
           paint(id,alpha,window.drawWilderIsland,[{place:id,t:unfold,pan,count:state.count}]);
         }
       }
-      // Keep each thread in one place: it leaves its calendar pin, reaches the gutter,
-      // then pays out along the chapter rail. A seek in either direction uses the same pose.
-      const transfer=shotId==='idea'?0:shotId==='invitation'?ease(0,.15,t):1;
-      stage.wilderCordTransfer=transfer;
-      stage.style.setProperty('--cord-joined',ease(.96,1,transfer));
       if(shotId==='idea'){
-        calendars(ease(.04,.74,t));
+        room('flat',1,0,1,0,0,calendarCamera(0),ease(.04,.74,t));
       }else if(shotId==='invitation'){
-        room('flat',1);calendars(1,t);
-        const opening=state.names.length?clamp((t-.25)/.75):0;
-        const slide=ease(.125,.265,t);
+        room('flat',1,0,1,0,0,calendarCamera(ease(0,.42,t)));
+        const opening=state.names.length?clamp((t-.45)/.55):0;
+        const slide=ease(.30,.465,t);
         const leave=(1-slide)*(w-deskX+deskS*227);
-        const touchdown=Math.sin(Math.PI*ease(.22,.285,t));
-        post('invite',opening,deskX+leave,deskY-(1-slide)*h*.055-touchdown*h*.003,
+        const touchdown=Math.sin(Math.PI*ease(.425,.49,t));
+        if(slide>0)post('invite',opening,deskX+leave,deskY-(1-slide)*h*.055-touchdown*h*.003,
           deskS,1,{deliveryGrip:state.names.length?1:1-ease(.25,.36,t)});
       }else if(shotId==='group-chat'){
         room('flat',1);

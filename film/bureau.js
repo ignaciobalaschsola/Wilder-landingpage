@@ -621,27 +621,42 @@
     rect(c,0,edge+4*u,w,h-edge,'#bc9874');
     line(c,[[0,edge-4*u],[w,edge-4*u]],'#e0bc94',2*u);
   }
+  // The calendar, photograph and ferry note are hung on the same plaster wall.
+  // Coordinates are centres in the wide room, before the close-up camera is applied.
+  function flatHangings(w,h,pan=0){
+    const portrait=w/h<.92;
+    const u=Math.min(w/(portrait?450:1150),h/(portrait?760:730));
+    const wallTop=Math.max(h*.31,Math.min(h*.445,254));
+    // The camera tracks the nearby tabletop. Keep the distant wall in the
+    // composition so the mounted calendar stays beside the desktop narration.
+    const panX=-pan*(portrait?.42:.012);
+    const artX=panX+(portrait?0:w*.14);
+    const family={x:artX+w*(portrait?.466:.482),y:portrait?wallTop+70*u:h*.31};
+    const note={x:artX+w*(portrait?.72:.593),y:portrait?wallTop+82*u:h*.293};
+    const board={
+      x:family.x-w*(portrait?.275:h<560&&w/h>1.45?.106:.162),
+      y:portrait?family.y+u*24:h*.368,
+      scale:Math.min(w*(portrait?.305:.119)/650,h*(portrait?.145:.17)/380)
+    };
+    return {portrait,u,wallTop,panX,artX,family,note,board};
+  }
+  window.wilderWallBoard=(w,h,pan=0)=>flatHangings(w,h,pan).board;
   function flat(c,w,h,t,pan) {
-    const p=w/h<.92,u=Math.min(w/(p?450:1150),h/(p?760:730));
+    const {portrait:p,u,wallTop,panX,artX,family,note}=flatHangings(w,h,pan);
     // This is one long room. Track past the window to the packing end of the oak table.
     // The distant wall travels less than the tabletop in the foreground.
-    c.save();c.translate(-pan*(p?.42:.105),0);
+    c.save();c.translate(panX,0);
     flatWall(c,w*1.56,h);
-    // Hang the prints and curtains beyond the desktop caption, even at the packing end.
-    // The oak table and sofa still pass much closer to the moving camera.
-    if(!p)c.translate(w*.14,0);
+    c.restore();
     // In portrait the top of the set is bare plaster, including on shorter phones
     // where the title and two lines of choices take up more of the frame.
-    const wallTop=Math.max(h*.31,Math.min(h*.445,254));
     const yWin=p?Math.max(wallTop+34*u,h*.355):h*.09;
     const heightWin=p?Math.min(h*.22,h*.624-yWin):h*.34;
-    apartmentWindow(c,w*(p?.626:.70),yWin,w*(p?.34:.24),heightWin,u);
-    // A small cluster of framed people and personal travel prints recurs in the calendar close-up.
-    familyPrint(c,w*(p?.19:.482),p?wallTop+70*u:h*.31,u*(p?.63:1.08),-.035);
-    pinnedNote(c,w*(p?.405:.593),p?wallTop+82*u:h*.293,u*(p?.58:1),.048,wallNotes.ferry);
-    atlas(c,w*1.28,h*(p?.46:.34),u*(p?.57:.84),0);
-    pinnedNote(c,w*(p?1.12:1.115),h*(p?.415:.303),u*(p?.69:.96),-.055,wallNotes.café);
-    c.restore();
+    apartmentWindow(c,artX+w*(p?.92:.70),yWin,w*(p?.34:.24),heightWin,u);
+    familyPrint(c,family.x,family.y,u*(p?.63:1.08),-.035);
+    pinnedNote(c,note.x,note.y,u*(p?.57:1),.048,wallNotes.ferry);
+    atlas(c,artX+w*1.28,h*(p?.46:.34),u*(p?.57:.84),0);
+    pinnedNote(c,artX+w*(p?1.42:1.115),h*(p?.415:.303),u*(p?.69:.96),-.055,wallNotes.café);
     shape(c,[[0,h*.708],[w,h*.708],[w,h],[0,h]],'#bc9f80');
     rect(c,0,h*.701,w,5*u,'#d2b593');
     c.save();c.translate(-pan*.59,0);
@@ -753,13 +768,7 @@
     stamp(c,w*(p?.937:.875),h*.884,u*(p?.75:.92));
     pot(c,w*(p?.002:.02),counter+h*.048,u*.63);
   }
-  // Behind the calendars there is no room: nobody's home is the meeting place. The layer stays
-  // empty, so the page's own paper shows through and the rooms above flow into the board with no edge.
-  // (Until 1 Dec 2026 this drew a living room with a cork board, a sofa and a window.)
-  function calendarWall(c,w,h) {
-    c.clearRect(0,0,w,h);
-  }
-  function drawWilderRoom(canvas,{place='office',t=0,drift=0,light=.5,phase=0,wall,pan=0}={}) {
+  function drawWilderRoom(canvas,{place='office',t=0,drift=0,light=.5,phase=0,camera,pan=0}={}) {
     const w=canvas.clientWidth,h=canvas.clientHeight;
     if(!w||!h)return;
     const dpr=window.WilderPaper.density(w, h, canvas.wilderMagnification);
@@ -772,8 +781,12 @@
     c.lineCap='round';c.lineJoin='round';
     if(place==='sky')landscape(c,w,h,drift,false,Math.max(0,Math.min(3,Math.round(phase)||0)));
     else if(place==='home')home(c,w,h,t,drift,light);
-    else if(place==='flat')flat(c,w,h,t,pan);
-    else if(place==='calendar-wall')calendarWall(c,w,h,wall,t);
+    else if(place==='flat'){
+      c.save();
+      if(camera)c.transform(camera.scale,0,0,camera.scale,camera.x,camera.y);
+      flat(c,w,h,t,pan);
+      c.restore();
+    }
     else if(place==='agency')agency(c,w,h,t,drift);
     else office(c,w,h,t,drift,light);
   }

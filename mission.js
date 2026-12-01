@@ -31,19 +31,6 @@
   const doorShut = .167;
   const progress = r => still.matches ? 1 : clamp(-r.top / Math.max(1, r.height - innerHeight));
 
-  // Measure the rail in both scenes' coordinate system. Concentric turns preserve
-  // the colour order and deliver four parallel vertical tangents at the paper seam.
-  window.wilderMissionCordEntry = () => {
-    const paper = stage.getBoundingClientRect();
-    const lanes = Array.from(document.querySelectorAll(".wp-cord-lane"), lane => lane.getBoundingClientRect());
-    const live = lanes.length === 4 && lanes[0].width > 0;
-    const edge = live ? lanes[0].right : paper.left + paper.width * .84;
-    const gap = live ? lanes[1].top - lanes[0].top : 3;
-    const outer = Math.min(37, paper.right - edge - 2);
-    return FRIENDS.map((_, k) => ({x:edge + outer - k * gap, y:paper.top,
-      width:live ? lanes[k].height : 2}));
-  };
-
   // ---- drawing helpers -------------------------------------------------------------------------
   function shape(pts, fill) {
     c.beginPath(); c.moveTo(pts[0][0], pts[0][1]);
@@ -332,10 +319,9 @@
     const x0 = (W - cols * rw - (cols - 1) * gap) / 2, y0 = H * .44 - (rows * rh + (rows - 1) * gap) / 2;
     const entries = window.wilderMissionCordEntry(), stageLeft = stage.getBoundingClientRect().left;
     const connected = window.wilderFilmRail?.complete;
-    // The top rail lane makes the outside turn on the right. Give its traveller the
-    // right-hand doorway so the four strands never weave through one another.
+    // Keep each traveller in the order of the four physical strands at the seam.
     const homes = FRIENDS.map((_, k) => {
-      const slot = wide ? 3 - k : [3, 1, 0, 2][k];
+      const slot = entries[k].slot;
       const row = Math.floor(slot / cols), col = slot % cols;
       return {...crossing(k, q), row, entrySide:col ? 1 : -1, u,
         threadX:entries[k].x - stageLeft, threadWidth:entries[k].width,
@@ -461,7 +447,8 @@
     const {k, row, u, left, top, side, takeUp, walk, ringX, ringY} = h;
     const x = (h.threadX - left) / u, y = -top / u, edge = side > 0 ? 78 : 22;
     const pen = h.threadWidth / u;
-    const points = [[x, y - pen, 0]];
+    // Continue the film's vertical seam through the paper edge before the four strands fan out.
+    const points = [[x, y - pen, 0], [x, y + pen, 2 * pen]];
     function curve(ax, ay, bx, by, ex, ey) {
       const [sx, sy] = points[points.length - 1];
       const length = Math.hypot(ax - sx, ay - sy) + Math.hypot(bx - ax, by - ay) + Math.hypot(ex - bx, ey - by);
@@ -474,11 +461,12 @@
         points.push([px, py, length + Math.hypot(px - lx, py - ly)]);
       }
     }
+    const firstDrop = topRowY / u;
     if (!row) {
-      curve(x, y * .74, edge, y * .60, edge, 0);
+      curve(x, y + firstDrop * .48, edge, y + firstDrop * .52, edge, 0);
     } else {
       const entry = h.entrySide > 0 ? 100 : 0, lane = entry + h.entrySide * 4.9, upper = (topRowY - top) / u;
-      curve(x, y + topRowY / u * .27, lane, y + topRowY / u * .25, lane, upper);
+      curve(x, y + firstDrop * .48, lane, y + firstDrop * .52, lane, upper);
       curve(lane, 40, lane, 45, entry, 45);
     }
     // The cord rounds the jamb at floor level. Its last bit of slack lies behind the walker outside.

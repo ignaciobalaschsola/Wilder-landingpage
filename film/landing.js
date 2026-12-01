@@ -52,17 +52,15 @@
   const rail=document.createElement('div');
   rail.className='wp-cord-rail';
   rail.setAttribute('aria-hidden','true');
-  for(const color of ['#648DE2','#F59A6B','#6BC4C0','#C8A52E']){
+  for(let i=0;i<4;i++){
     const lane=document.createElement('i');
     lane.className='wp-cord-lane';
-    lane.style.setProperty('--cord-color',color);
     rail.append(lane);
   }
   chapters.append(rail);
   const railState=window.wilderFilmRail={progress:0,complete:false};
   function setRail(progress,complete){
     if(progress===railState.progress&&complete===railState.complete)return;
-    rail.style.setProperty('--cord-fill', Math.min(1, progress / shotBook.railTurnAt));
     railState.progress=progress;
     railState.complete=complete;
     window.dispatchEvent(new Event('wilder:railchange'));
@@ -96,10 +94,18 @@
   let pinAt=0;
   function lead(){return embedded||reduced.matches?0:Math.round(stage.clientHeight*.14);}
   function build(){
-    const approach=stage.clientHeight*.84;
-    const b=embedded||reduced.matches?1:clamp((scrollY()-pinAt+approach)/(approach+lead()));
+    const height=stage.clientHeight, approach=height*.84;
+    const edge=pinAt-scrollY();
+    const b=embedded||reduced.matches?1:clamp((approach-edge)/(approach+lead()));
     if(window.wilderBuild!==b){
       stage.style.setProperty('--build',b.toFixed(3));
+      const entering=!screening && !embedded && !reduced.matches && edge>0;
+      stage.classList.toggle('wp-board-entering',entering);
+      if(entering){
+        // Close only the paper edge approaching the top of the viewport.
+        const feather=Math.min(96,height*.09,Math.sqrt(edge*height/8));
+        stage.style.setProperty('--entry-feather',feather.toFixed(2)+'px');
+      }
       window.wilderBuild=b;
       window.dispatchEvent(new Event('wilder:buildchange'));
     }
@@ -257,6 +263,7 @@
     if(s.id==='shares')ink*=1-smooth(.90,1,t);
     if(s.id==='tickets')ink*=smooth(.015,.16,t);
     stage.style.setProperty('--shot-ink',still?1:ink);
+    if(s.id==='midnight')stage.style.setProperty('--shore-feather',stage.clientHeight*.125*smooth(.42,.93,t)+'px');
     const range=chapterRanges[s.group];
     const atEnd=s===route.at(-1)&&(1-position)*distance<=1;
     const withinChapter=atEnd?1:clamp((position*total-range.start)/(range.end-range.start));
