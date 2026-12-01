@@ -3,7 +3,7 @@
 .welcome-actions { display: grid; gap: 12px; width: min(100%, 25rem); margin-top: clamp(22px, 2.7vw, 38px); }
 .welcome-actions .welcome-cta { display: flex; justify-content: space-between; }
 
-/* The harbour runs to the right edge of the window and fills the first screen from the header down,
+/* The scenery runs to the right edge of the window and fills the first screen from the header down,
    with the phone large in it. The words keep the calm paper on the left, so they stay easy to read. */
 @media (min-width: 721px) {
   .welcome-grid {
@@ -24,44 +24,33 @@
   #app-preview .app-frame { width: min(100%, 330px); --phone-height: min(172cqi, 600px); }
 }
 
-/* The landscape and its reflection share one print so the moving water stays registered to the shore. */
-#app-preview { container: harbour / inline-size; }
-#app-preview .preview-harbour { container-type: size; overflow: hidden; max-height: max(1100px, 100svh); }
-.harbour-print {
-  --print-ratio: calc(1122 / 1402);
-  position: absolute;
-  top: 32%; left: 50%; translate: -50% -32%;
-  width: max(100cqw, calc(100cqh * var(--print-ratio))); aspect-ratio: var(--print-ratio);
-  background: url("img/lofoten-evening.webp") center / cover no-repeat;
+/* A light paper wash keeps all twenty illustrations in the background. */
+#app-preview { container: scenery / inline-size; }
+.preview-scenery {
+  position: absolute; inset: 0; overflow: hidden; border-radius: inherit;
+  pointer-events: none;
 }
-.harbour-water {
-  position: absolute; inset: 0; opacity: 0;
-  background: inherit;
-  mask-image: radial-gradient(ellipse 34% 9% at 17% 69%, black 45%, transparent),
-              radial-gradient(ellipse 45% 21% at 79% 85%, black 55%, transparent);
+.preview-scenery img {
+  width: 100%; height: 100%; display: block; object-fit: cover;
+  opacity: .73; filter: saturate(.8);
+  mask-image: linear-gradient(to bottom, transparent, #0003 14%, #000 40%, #000 100%);
 }
 #app-preview #how { background: none; }
-#app-preview #tabs-heading { font-size: clamp(1.35rem, 3.8cqi, 1.65rem); margin: 0 0 5px; }
+#app-preview #tabs-heading { font-size: clamp(1.25rem, 3cqi, 1.45rem); margin: 0 0 6px; }
 #app-preview .preview-intro { margin: 0 auto 18px; }
 #app-preview .mockup-note {
   max-width: 23rem; margin: 0 auto; color: #38252d;
   font-size: .9375rem; line-height: 1.4; text-wrap: balance;
 }
 
-/* A narrow panel shows the whole harbour above the phone, even when it sits beside the headline on a tablet. */
-@container harbour (max-width: 500px) {
-  .harbour-print {
-    top: 0; translate: -50% 0;
-    --print-ratio: calc(780 / 1820);
-    background-image: url("img/lofoten-evening-narrow.webp");
+/* On narrow panels the art reads as a small landscape behind the top of the phone. */
+@container scenery (max-width: 500px) {
+  .preview-scenery img {
+    height: clamp(16rem, 78cqi, 22rem); object-position: center 50%;
+    mask-image: linear-gradient(to bottom, transparent, #0004 24%, #000 48%, #000 72%, transparent);
   }
-  .harbour-water {
-    mask-image: radial-gradient(ellipse 67% 12% at 50% 46%, black 65%, transparent),
-                radial-gradient(ellipse 37% 21% at 57% 70%, black 55%, transparent);
-  }
-  #app-preview #how { align-self: stretch; padding-block: 18px 26px; }
-  #app-preview .preview-intro { min-height: clamp(170px, 76cqi, 355px); margin-bottom: 0; }
-  #app-preview .mockup-note { max-width: 22rem; }
+  #app-preview #how { align-self: start; padding-block: 18px 22px; }
+  #app-preview .preview-intro { min-height: clamp(9rem, 43cqi, 12.5rem); margin-bottom: 0; }
 }
 @media (max-width: 500px) {
   #app-preview { margin-inline: -8px; }

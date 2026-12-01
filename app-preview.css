@@ -1,12 +1,4 @@
 /* The five examples share a phone frame. The working controls occupy its tab bar. */
-#app-preview .preview-harbour {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  border-radius: inherit;
-  pointer-events: none;
-}
 #app-preview #how {
   position: relative;
   padding: 17px 12px 14px;

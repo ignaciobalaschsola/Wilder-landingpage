@@ -381,7 +381,7 @@ body { background-color: #f4eee2; }
 .welcome-agency { display: inline-block; margin-top: 14px; color: #34202a; font-size: 16px; font-weight: 550; text-decoration: underline; text-underline-offset: .25em; text-decoration-color: #EC4274; }
 .welcome-agency:hover { color: #5b2b40; }
 .welcome-grid :is(button,a):focus-visible, .welcome-nav a:focus-visible { outline: 3px solid #2b7051; outline-offset: 3px; }
-#app-preview { position: relative; isolation: isolate; min-width: 0; border-radius: 24px; background: linear-gradient(#fbd0ac 0% 26%, #86989a 50%, #174e54 78%); }
+#app-preview { position: relative; isolation: isolate; min-width: 0; border-radius: 24px; background: #f0eadc; }
 #app-preview .tabs5 { --stock: #f4eee2; }
 #app-preview [hidden] { display: none !important; }
 #app-preview :is(h3,h4,p,ol) { margin: 0; }
