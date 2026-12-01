@@ -10,39 +10,132 @@
   const budgetKind = phone.querySelector("[data-budget-kind]");
   const budgetAmount = phone.querySelector("[data-budget-amount]");
   const budgetFeedback = phone.querySelector("[data-budget-feedback]");
+  const budgetName = phone.querySelector("#prefs-budget-current");
+  const picker = phone.querySelector(".prefs-picker");
+  const menu = picker.querySelector(".prefs-answers");
+  const menuTitle = picker.querySelector("h4");
+  const budgetOptions = [];
   const budgets = new Map();
   const choices = [
     ["neutral", "No preference"],
     ["like", "I’d like this"],
     ["skip", "Not for me"]
   ];
+  let opener = null;
+
+  function closeChoices(returnFocus) {
+    if (!opener) return;
+    const previous = opener;
+    opener = null;
+    picker.hidden = true;
+    previous.setAttribute("aria-expanded", "false");
+    if (returnFocus) previous.focus({preventScroll: true});
+  }
+
+  function openChoices(button, label, options, current, onChoose) {
+    opener = button;
+    menuTitle.textContent = label;
+    menu.replaceChildren();
+    for (const [value, text] of options) {
+      const option = document.createElement("button");
+      option.type = "button";
+      option.tabIndex = -1;
+      option.setAttribute("role", "menuitemradio");
+      option.setAttribute("aria-checked", String(value === current));
+      option.textContent = text;
+      option.addEventListener("click", () => {
+        onChoose(value, text);
+        closeChoices(true);
+      });
+      menu.append(option);
+    }
+    picker.hidden = false;
+    button.setAttribute("aria-expanded", "true");
+    const selected = menu.querySelector('[aria-checked="true"]');
+    selected.focus({preventScroll: true});
+    menu.scrollTop = selected.offsetTop - (menu.clientHeight - selected.offsetHeight) / 2;
+  }
+
+  function bindPicker(button, show) {
+    button.tabIndex = 0;
+    button.setAttribute("aria-haspopup", "menu");
+    button.setAttribute("aria-controls", menu.id);
+    button.setAttribute("aria-expanded", "false");
+    button.addEventListener("click", show);
+    button.addEventListener("keydown", event => {
+      if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+      event.preventDefault();
+      show();
+    });
+  }
+
+  picker.addEventListener("keydown", event => {
+    if (event.key === "Escape" || event.key === "Tab") {
+      if (event.key === "Escape") event.preventDefault();
+      closeChoices(true);
+      return;
+    }
+    const items = Array.from(menu.children);
+    const active = items.indexOf(document.activeElement);
+    let next;
+    switch (event.key) {
+      case "ArrowDown": next = (active + 1) % items.length; break;
+      case "ArrowUp": next = (active - 1 + items.length) % items.length; break;
+      case "Home": next = 0; break;
+      case "End": next = items.length - 1; break;
+      default: return;
+    }
+    event.preventDefault();
+    items[next].focus({preventScroll: true});
+    const top = items[next].offsetTop;
+    const bottom = top + items[next].offsetHeight;
+    // Keep the focus ring inside the scrollable sheet at either end of the list.
+    if (top - 3 < menu.scrollTop) menu.scrollTop = top - 3;
+    else if (bottom + 3 > menu.scrollTop + menu.clientHeight) menu.scrollTop = bottom + 3 - menu.clientHeight;
+  });
+  picker.querySelector(".prefs-dismiss").addEventListener("click", () => closeChoices(true));
+  picker.addEventListener("click", event => {
+    if (event.target === picker) closeChoices(true);
+  });
+  document.addEventListener("pointerdown", event => {
+    if (opener && !picker.contains(event.target)) closeChoices(false);
+  });
+  document.addEventListener("focusin", event => {
+    if (opener && !picker.contains(event.target)) closeChoices(false);
+  });
 
   for (const kind of kinds) {
     const { dataset } = kind;
     const title = kind.querySelector("b");
     const status = kind.querySelector("small");
-    const field = document.createElement("select");
+    const field = document.createElement("button");
+    field.type = "button";
     title.id = "prefs-kind-" + dataset.kind;
-    field.setAttribute("aria-labelledby", title.id);
-    for (const [value, label] of choices) field.add(new Option(label, value));
-    field.value = dataset.choice || "neutral";
-    field.addEventListener("change", () => {
-      dataset.choice = field.value;
-      status.textContent = field.selectedOptions[0].textContent;
+    status.id = title.id + "-answer";
+    field.setAttribute("aria-labelledby", title.id + " " + status.id);
+    bindPicker(field, () => {
+      openChoices(field, title.textContent, choices, dataset.choice || "neutral", (value, text) => {
+        dataset.choice = value;
+        status.textContent = text;
+      });
     });
     kind.append(field);
 
-    budgetKind.add(new Option(title.textContent, dataset.kind));
+    budgetOptions.push([dataset.kind, title.textContent]);
     if (dataset.budget) budgets.set(dataset.kind, dataset.budget);
   }
 
-  function showAmount() {
-    budgetAmount.value = budgets.get(budgetKind.value) || "";
+  function selectBudgetKind(value, text) {
+    budgetKind.value = value;
+    budgetName.textContent = text;
+    budgetAmount.value = budgets.get(value) || "";
     budgetFeedback.textContent = "";
     budgetAmount.removeAttribute("aria-invalid");
   }
 
-  budgetKind.addEventListener("change", showAmount);
+  bindPicker(budgetKind, () => {
+    openChoices(budgetKind, "Kind of trip", budgetOptions, budgetKind.value, selectBudgetKind);
+  });
   budgetAmount.addEventListener("input", () => {
     const valid = budgetAmount.validity.valid;
     budgetAmount.setAttribute("aria-invalid", String(!valid));
@@ -51,12 +144,10 @@
   });
   budgetAmount.addEventListener("change", () => {
     if (!budgetAmount.validity.valid) return;
-    const type = budgetKind.selectedOptions[0].textContent;
+    const type = budgetName.textContent;
     budgetFeedback.textContent = type + (budgetAmount.value ? " budget updated." : " budget cleared.");
   });
-  budgetAmount.setAttribute("aria-describedby", "prefs-budget-feedback");
-  budgetFeedback.id = "prefs-budget-feedback";
-  showAmount();
+  selectBudgetKind(...budgetOptions[0]);
   phone.querySelector(".prefs-money").hidden = false;
 
   function select(index) {

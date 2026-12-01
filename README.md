@@ -63,6 +63,7 @@ page within about a minute.
 | `film/` | Scroll-driven scenes, locally served typeface and downloadable movie |
 | `style.css` | Entry screen, research board and illustrated trip layout |
 | `tabs.js` + `app-preview.css` | The five example screens and the date-matching demo, using the same sample calendars as the film |
+| `preview-trips.*` + `preview-trip-catalog.js` | The sample trip lists, destinations, invitations, group votes, and booked itineraries. Changes last for the current visit. |
 | `preview-feed.*`, `preview-prefs.*`, `preview-profile.*` | Scrollable reels and wishlist, editable preferences, and the sample traveller’s profile and private reviews |
 | `survey.js` + `survey.css` | Opens the two Microsoft research surveys and the separate feedback box in a shared dialog |
 | `feedback.js` | Sends the visitor’s thought through FormSubmit to marketingwilderapp@gmail.com, independently of the research totals. On first use, FormSubmit emails the mailbox an activation link. |

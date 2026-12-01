@@ -17,8 +17,9 @@
   <link rel="icon" href="film/wilder.svg" type="image/svg+xml">
   <link rel="stylesheet" href="film/landing.css?v=eb0560e53">
   <link rel="stylesheet" href="app-preview.css?v=6375f4b7b">
-  <link rel="stylesheet" href="preview-feed.css?v=c7621ea30">
-  <link rel="stylesheet" href="preview-prefs.css?v=861b3a6c9">
+  <link rel="stylesheet" href="preview-trips.css?v=8789cbda6">
+  <link rel="stylesheet" href="preview-feed.css?v=f5dd5c119">
+  <link rel="stylesheet" href="preview-prefs.css?v=dff4c2ce4">
   <link rel="stylesheet" href="preview-profile.css?v=d3ba8c302">
   <link rel="stylesheet" href="survey.css?v=bb71e14fa">
 </head>
@@ -70,10 +71,28 @@
                 <p class="demo-price"><strong>€350</strong> per person</p>
                 <a class="demo-survey" data-survey="travellers" href="https://forms.office.com/Pages/ResponsePage.aspx?id=DQSIkWdsW0yxEjajBLZtrQAAAAAAAAAAAAO__SHEHmpUQ0FKQThCUUE1QkdXQldTUzNKSlI3VlZETy4u">Take the traveller survey →</a>
               </div>
-            </div><div class="tb-phone" role="img" aria-label="In Trips, three offers are ready for Bodø and the Lofoten group has a payment deadline."><div class="tb-screen"><div class="tb-top"><b>Trips</b><span class="tb-plus">+</span></div><p class="tb-seg"><span>Invites</span><span class=on>Planning</span><span>Booked</span><span>Past</span></p>
-<div class="tb-trip"><div class="tb-pic a1"></div><h4>Simora</h4><p>Lofoten · Fri 6 to Fri 13 Nov</p><span class="tb-ppl"><b style="--c:#648DE2">M</b><b style="--c:#F59A6B">J</b><b style="--c:#6BC4C0">S</b></span><span class="tb-steps"><i class=on></i><i class=on></i><i class=on></i><i class=on></i><i class=on></i><i class=on></i></span><p class="tb-wait">Pay your share by Mon 2 Nov, 12:00</p></div>
-<div class="tb-trip"><div class="tb-pic a2"></div><h4>Halvoren</h4><p>Bodø · Fri 4 to Tue 8 Dec</p><span class="tb-ppl"><b style="--c:#648DE2">M</b><b style="--c:#F59A6B">J</b><b style="--c:#6BC4C0">B</b></span><span class="tb-steps"><i class=on></i><i class=on></i><i class=on></i><i class=on></i><i></i><i></i></span><p class="tb-wait">3 offers in</p></div>
-<div class="tb-trip"><div class="tb-pic a3"></div><h4>Valdren</h4><p>Finding a time</p><span class="tb-ppl"><b style="--c:#648DE2">M</b><b style="--c:#F59A6B">B</b></span><span class="tb-steps"><i class=on></i><i></i><i></i><i></i><i></i><i></i></span><p class="tb-wait"></p></div></div><nav class="tb-bar"><span class=on><i></i>Trips</span><span><i></i>Calendar</span><span><i></i>Feed</span><span><i></i>Prefs</span><span><i></i>Profile</span></nav></div><h3>Trips</h3><p>Every trip you are part of, from the first idea to the photos after.</p></li>
+            </div>
+            <div class="tb-phone" data-demo-trips>
+              <div class="trip-screen">
+                <header class="trip-head">
+                  <button type="button" class="trip-back" tabindex="0" data-trip-back hidden>← Trips</button>
+                  <h4 data-trip-heading tabindex="-1">Trips</h4>
+                  <button type="button" class="trip-add" tabindex="0" data-trip-new aria-label="Start a trip" hidden>+</button>
+                </header>
+                <div class="trip-tabs" role="tablist" aria-label="Your trips" hidden></div>
+                <div class="trip-scroll" data-trip-body tabindex="0">
+                  <noscript>
+                    <details open><summary>Planning</summary><p>Ski in Åre, surf in Byron Bay or hike in the Annapurna foothills.</p></details>
+                    <details><summary>Invites</summary><p>Nour invited you for live music in Beirut. Laia has a beach weekend in mind on the Costa Brava.</p></details>
+                    <details><summary>Booked</summary><p>A stay on the Costa Brava and a cabin trip in Lofoten.</p></details>
+                    <details><summary>Past</summary><p>Summer nights in Ibiza and early surf sessions in Byron Bay.</p></details>
+                  </noscript>
+                </div>
+                <span class="trip-announce" role="status" aria-live="polite"></span>
+              </div>
+            </div>
+            <h3>Trips</h3><p>Open a trip to see who’s going, answer an invite or explore the itinerary.</p>
+          </li>
           <li style="--i:1"><div class="tb-phone demo-phone" data-demo-calendar hidden>
               <div class="demo-screen">
                 <p class="demo-eyebrow">Calendar · July 2027</p>
@@ -127,8 +146,14 @@
                     </article>
                   </div>
                   <div class="reel-actions" aria-label="Current reel" role="group" hidden>
-                    <button type="button" data-reel-like aria-pressed="false"><span class="reel-heart" aria-hidden="true">♥</span><span>Like</span></button>
-                    <button type="button" data-reel-save aria-pressed="false"><span class="reel-bookmark" aria-hidden="true"></span><span>Save</span></button>
+                    <button type="button" data-reel-like aria-pressed="false">
+                      <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.25c-1.6-1.25-8.5-5.7-8.5-11.06a4.8 4.8 0 0 1 8.5-3.1 4.8 4.8 0 0 1 8.5 3.1c0 5.36-6.9 9.81-8.5 11.06Z"/></svg>
+                      <span>Like</span>
+                    </button>
+                    <button type="button" data-reel-save aria-pressed="false">
+                      <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M6 4.75A1.75 1.75 0 0 1 7.75 3h8.5A1.75 1.75 0 0 1 18 4.75V21l-6-4.25L6 21Z"/></svg>
+                      <span>Save</span>
+                    </button>
                   </div>
                 </div>
                 <div class="reel-navigator" hidden>
@@ -178,9 +203,12 @@
                     <h4>Your usual budget</h4>
                     <p class="prefs-hint">Your share of travel and a place to stay, by kind of trip.</p>
                     <div class="prefs-money" hidden>
-                      <label>Kind of trip<select data-budget-kind></select></label>
-                      <label>Your budget in SEK<input type="number" min="1" step="1" inputmode="numeric" placeholder="No budget set" data-budget-amount></label>
-                      <p class="prefs-feedback" aria-live="polite" data-budget-feedback></p>
+                      <div class="prefs-budget-kind">
+                        <span id="prefs-budget-kind-label">Kind of trip</span>
+                        <button type="button" data-budget-kind aria-labelledby="prefs-budget-kind-label prefs-budget-current"><span id="prefs-budget-current"></span></button>
+                      </div>
+                      <label>Your budget in SEK<input type="number" min="1" step="1" inputmode="numeric" placeholder="No budget set" aria-describedby="prefs-budget-feedback" data-budget-amount></label>
+                      <p class="prefs-feedback" id="prefs-budget-feedback" aria-live="polite" data-budget-feedback></p>
                     </div>
                     <noscript><p>Hiking · 4,000 SEK per person</p></noscript>
                   </section>
@@ -193,6 +221,12 @@
                       <label class="prefs-option"><input type="checkbox" name="sample-need" value="no-flying">Avoid flying</label>
                     </fieldset>
                   </section>
+                </div>
+                <div class="prefs-picker" hidden>
+                  <div class="prefs-sheet">
+                    <header><h4 id="prefs-picker-title"></h4><button type="button" class="prefs-dismiss" aria-label="Close choices">×</button></header>
+                    <div class="prefs-answers" id="prefs-answers" role="menu" aria-labelledby="prefs-picker-title"></div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -375,9 +409,11 @@
 <script src="threads.js?v=c21587e27"></script>
 <script src="mission.js?v=5a9a2a21a"></script>
 <script src="film/calendars.js?v=c9d4d0c22"></script>
-<script src="tabs.js?v=c81cb74c4"></script>
+<script src="tabs.js?v=7d94c43ba"></script>
+<script src="preview-trip-catalog.js?v=8b15d7b78"></script>
+<script src="preview-trips.js?v=c71700024"></script>
 <script src="preview-feed.js?v=d88e5bdfe"></script>
-<script src="preview-prefs.js?v=3d70de227"></script>
+<script src="preview-prefs.js?v=da0181219"></script>
 <script src="preview-profile.js?v=8d6e4bc89"></script>
 <script src="survey.js?v=5402d59fd"></script>
 <script src="feedback.js?v=a9d6e5652"></script>

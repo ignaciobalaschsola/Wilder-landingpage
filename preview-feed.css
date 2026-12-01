@@ -77,35 +77,52 @@
 #app-preview .reel-copy p:last-child { margin-top: 5px; }
 #app-preview .reel-actions {
   position: absolute;
-  top: 10px;
-  right: 8px;
+  top: 9px;
+  right: 9px;
   display: grid;
-  gap: 6px;
+  padding: 3px;
+  gap: 2px;
+  border: 1px solid #d5c6ad;
+  border-radius: 26px;
+  background: #fff8eb;
+  box-shadow: 0 2px 6px #39272624;
 }
 #app-preview .reel-actions button {
+  --mark: #a12150;
+  --selected-paper: #f9dce6;
   display: grid;
-  min-width: 46px;
-  min-height: 49px;
-  padding: 5px 3px;
+  width: 45px;
+  min-height: 47px;
+  padding: 4px 1px;
   align-content: center;
   justify-items: center;
-  gap: 1px;
-  border-radius: 13px;
-  background: rgb(39 28 35 / .83);
-  color: white;
+  gap: 2px;
+  border-radius: 22px;
+  background: transparent;
+  color: #422931;
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 620;
   line-height: 1.1;
 }
-#app-preview .reel-heart { font: 22px/1 Arial, sans-serif; }
-#app-preview .reel-bookmark {
-  width: 14px;
-  height: 18px;
-  margin: 2px 0;
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 77%, 0 100%);
-  background: currentColor;
+#app-preview .reel-actions [data-reel-save] { --mark: #286348; --selected-paper: #dcecd9; }
+#app-preview .reel-actions svg {
+  width: 22px;
+  height: 22px;
+  stroke: var(--mark);
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  fill: transparent;
 }
-#app-preview .reel-actions button[aria-pressed=true] { color: #fff; background: #9a2451; }
+#app-preview .reel-actions button[aria-pressed=true] { background: var(--selected-paper); color: var(--mark); }
+#app-preview .reel-actions [aria-pressed=true] svg { fill: var(--mark); }
+@media (hover: hover) {
+  #app-preview .reel-actions button[aria-pressed=false]:hover { background: #eee3cf; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #app-preview .reel-actions button { transition: background-color .14s; }
+  #app-preview .reel-actions svg { transition: transform .14s, fill .14s; }
+  #app-preview .reel-actions button:active svg { transform: scale(.88); }
+}
 #app-preview .reel-navigator { min-height: 45px; padding-inline: 8px 4px; gap: 2px; }
 #app-preview .reel-navigator button {
   display: inline-flex;

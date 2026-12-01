@@ -58,7 +58,7 @@
   if (calendar && offer && weeks) {
     const calendarIndex = panels.indexOf(calendar.closest("li"));
     const tripsIndex = panels.indexOf(offer.closest("li"));
-    const staticTrips = panels[tripsIndex].querySelector(".tb-phone[role=img]");
+    const tripList = panels[tripsIndex].querySelector("[data-demo-trips]");
     const tripCaption = panels[tripsIndex].querySelector(":scope > p");
     const originalCaption = tripCaption.textContent;
     const seeOffer = calendar.querySelector("[data-see-offer]");
@@ -75,7 +75,7 @@
 
     function showOffer(show) {
       offer.hidden = !show;
-      staticTrips.hidden = show;
+      tripList.hidden = show;
       tripCaption.textContent = show
         ? "Once the group agrees on dates, budget and wishes, agencies can respond with complete trips."
         : originalCaption;
@@ -98,17 +98,22 @@
         : "There’s no trip for the whole group on " + dateLabel + ". Try another date range.";
       seeOffer.hidden = !match;
       showOffer(false);
+      tripList.dispatchEvent(new CustomEvent("wilder:shared-dates", {detail: match ? dateLabel : ""}));
     });
 
-    seeOffer.addEventListener("click", () => {
+    function openOffer() {
+      if (seeOffer.hidden) return;
       offer.querySelector("[data-offer-dates]").textContent = dateLabel;
       showOffer(true);
       select(tripsIndex);
       offer.querySelector(".demo-screen").focus({ preventScroll: true });
-    });
+    }
+    seeOffer.addEventListener("click", openOffer);
+    tripList.addEventListener("wilder:open-shared-offer", openOffer);
     offer.querySelector("[data-all-trips]").addEventListener("click", () => {
       showOffer(false);
       buttons[tripsIndex].focus({ preventScroll: true });
+      tripList.dispatchEvent(new Event("wilder:show-shared-trip"));
     });
     document.querySelector("[data-try-dates]")?.addEventListener("click", event => {
       if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
