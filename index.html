@@ -13,7 +13,7 @@
   <meta property="og:title" content="Wilder: trips, friends, no hassle">
   <meta property="og:description" content="Help shape Wilder. Tell our KTH student team how you plan trips with friends in a seven-minute survey.">
   <meta property="og:image" content="https://landingpage.wildertrips.app/img/steps/6.jpg">
-  <link rel="stylesheet" href="style.css?v=9f3616d2e">
+  <link rel="stylesheet" href="style.css?v=a21f03be2">
 <link rel="stylesheet" href="site-header.css?v=20ace2b6a">
 <link rel="icon" href="film/wilder.svg" type="image/svg+xml">
   <link rel="stylesheet" href="app-preview.css?v=d32a7f8f3">
@@ -23,6 +23,7 @@
   <link rel="stylesheet" href="preview-profile.css?v=d3ba8c302">
   <link rel="stylesheet" href="preview-calendar.css?v=c8dc8f4ac">
   <link rel="stylesheet" href="survey.css?v=bb71e14fa">
+  <link rel="stylesheet" href="home.css?v=f53e7388b">
 <script>
 // Old links: send a visitor who opens an old address (like /#research) to the page where that part lives now.
 (function(){var to={"#research":"research.html","#idea":"story.html#idea","#friends-at-home":"story.html#friends-at-home","#four-doors":"story.html#four-doors"}[location.hash];if(to)location.replace(to);})();
@@ -38,22 +39,11 @@
   <section class="welcome-copy" aria-labelledby="welcome-title">
     <h1 id="welcome-title">Trips,<br class="welcome-break"> friends,<br class="welcome-last-break"> <s>hassle.</s></h1>
     <p class="welcome-about">Find dates your friends can make. Choose a trip together and let a travel agency plan the details.</p>
-    <div class="welcome-action">
-      <a class="welcome-cta" data-survey="travellers" href="https://forms.office.com/Pages/ResponsePage.aspx?id=DQSIkWdsW0yxEjajBLZtrQAAAAAAAAAAAAO__SHEHmpUQ0FKQThCUUE1QkdXQldTUzNKSlI3VlZETy4u">Take the traveller survey <span aria-hidden="true">→</span></a>
+    <div class="welcome-actions">
+      <a class="welcome-cta" data-survey="travellers" href="https://forms.office.com/Pages/ResponsePage.aspx?id=DQSIkWdsW0yxEjajBLZtrQAAAAAAAAAAAAO__SHEHmpUQ0FKQThCUUE1QkdXQldTUzNKSlI3VlZETy4u">Traveller survey <span aria-hidden="true">→</span></a>
+      <a class="welcome-cta" data-survey="agencies" href="https://forms.office.com/Pages/ResponsePage.aspx?id=DQSIkWdsW0yxEjajBLZtrQAAAAAAAAAAAAO__SHEHmpUMUQ2Uks2VVcySlBWV1U0OEVCNkRBOExHUy4u">Travel agency survey <span aria-hidden="true">→</span></a>
+      <a class="welcome-cta" data-survey="thought" href="https://forms.office.com/Pages/ResponsePage.aspx?id=DQSIkWdsW0yxEjajBLZtrQAAAAAAAAAAAAO__SHEHmpUNzU0S0oxVTM2SzdaMUVXMlpLN1IzWE9IRy4u">Leave a thought <span aria-hidden="true">→</span></a>
     </div>
-    <a class="welcome-agency" data-survey="agencies" href="https://forms.office.com/Pages/ResponsePage.aspx?id=DQSIkWdsW0yxEjajBLZtrQAAAAAAAAAAAAO__SHEHmpUMUQ2Uks2VVcySlBWV1U0OEVCNkRBOExHUy4u">Work in travel? Take the agency survey <span aria-hidden="true">→</span></a>
-    <details class="feedback-entry">
-      <summary class="feedback-trigger"><strong>Leave a thought?</strong></summary>
-      <form class="feedback-form" action="https://formsubmit.co/marketingwilderapp@gmail.com" method="post">
-        <label for="feedback-thought">What’s one thing you’d like us to know after trying Wilder?</label>
-        <textarea id="feedback-thought" name="message" rows="4" maxlength="2000" required></textarea>
-        <input type="hidden" name="_subject" value="Feedback from the Wilder landing page">
-        <input type="text" name="_honey" hidden tabindex="-1" autocomplete="off" aria-hidden="true">
-        <div class="feedback-send"><button type="submit">Send to Wilder <span aria-hidden="true">→</span></button></div>
-        <p class="feedback-status" role="status" aria-live="polite"></p>
-        <a class="feedback-email" href="mailto:marketingwilderapp@gmail.com" hidden>Open an email draft instead</a>
-      </form>
-    </details>
   </section>
   <div id="app-preview">
     <canvas class="preview-harbour" aria-hidden="true"></canvas>
@@ -322,11 +312,6 @@
   </div>
 </div>
 </main>
-<div class="wp-project">
-<footer>
-  <p class="small">Wilder · a student project at KTH Royal Institute of Technology, Stockholm · <a href="https://github.com/ignaciobalaschsola/Wilder-landingpage">source</a></p>
-</footer>
-</div>
 <script src="preview-calendar.js?v=18e8fbb4d"></script>
 <script src="tabs.js?v=97a2bcc7e"></script>
 <script src="preview-trip-catalog.js?v=8b15d7b78"></script>
@@ -335,8 +320,8 @@
 <script src="preview-feed.js?v=437021734"></script>
 <script src="preview-prefs.js?v=da0181219"></script>
 <script src="preview-profile.js?v=8d6e4bc89"></script>
-<script src="survey.js?v=5402d59fd"></script>
-<script src="feedback.js?v=a9d6e5652"></script>
+<script src="survey.js?v=db898c787"></script>
+<script src="film/islands.js?v=afc91ff54"></script>
 <script src="preview-harbour.js?v=1946479a3"></script>
 </body>
 </html>

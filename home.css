@@ -1,0 +1,25 @@
+/* Home's own layout, loaded after every other stylesheet so these rules win over the sample app's defaults. */
+/* Home, 1 Dec 2026. Three identical buttons in one column: the two surveys and "Leave a thought". */
+.welcome-actions { display: grid; gap: 12px; width: min(100%, 25rem); margin-top: clamp(22px, 2.7vw, 38px); }
+.welcome-actions .welcome-cta { display: flex; justify-content: space-between; }
+
+/* The harbour runs to the right edge of the window and fills the first screen from the header down,
+   with the phone large in it. The words keep the calm paper on the left, so they stay easy to read. */
+@media (min-width: 721px) {
+  .welcome-grid {
+    width: 100%; max-width: none; margin: 0;
+    padding: 0 0 0 max(clamp(20px, 4.5vw, 72px), calc((100vw - 1360px) / 2));
+    grid-template-columns: minmax(0, .82fr) minmax(0, 1fr);
+    min-height: calc(100svh - 77px);
+    align-items: stretch;
+  }
+  .welcome-copy { align-self: center; padding-block: 32px; }
+  #app-preview { border-radius: 0; display: grid; align-items: center; }
+  #app-preview #how { border-radius: 0; padding-block: 24px; background: none; }
+  #app-preview .app-frame { width: min(100%, 360px, calc((100svh - 220px) / 1.72)); --phone-height: min(172cqi, calc(100svh - 200px)); }
+  .site-header { border-bottom-color: transparent; }
+}
+/* On a phone the picture stays a rounded card under the words, and the phone fills the width. */
+@media (max-width: 720px) {
+  #app-preview .app-frame { width: min(100%, 330px); --phone-height: min(172cqi, 600px); }
+}

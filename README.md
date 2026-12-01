@@ -59,7 +59,7 @@ page within about a minute.
 | File | What it is |
 |---|---|
 | `site-header.css` | The one header every page shares: Home, Story, Research (Team comes once its photos and lines are agreed) |
-| `index.html` | Home: the headline, the survey button and the sample app on its harbour drawing |
+| `index.html` + `home.css` | Home: the headline, three identical buttons (traveller survey, agency survey, "Leave a thought") and the sample app on its harbour drawing, which runs to the right edge of the window. "Leave a thought" is a Microsoft Form in Ignacio's account ("Wilder: leave a thought", made 1 Dec 2026); answers arrive there, not by email |
 | `preview-calendar.js` + `.css` | The sample app's Calendar tab: a July grid in the app's four colours; mark 9–11 July and it finds the shared weekend |
 | `story.html` | Story: the W is drawn, four threads run to four friends' rooms, each friend's calendar comes down on their thread onto plain paper, then the trip film and the four doors |
 | `research.html` | Research: the two surveys' questions and totals |
