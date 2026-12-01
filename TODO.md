@@ -31,9 +31,12 @@ Take one item, do it, tick it here in the same commit. Since 1 Dec 2026 the site
   from 5 answers, never anyone's written answers.
 - [x] **5. The app’s five tabs.** The entry screen includes a selectable Trips, Calendar, Feed, Prefs and Profile preview. Desktop Chromium and phone-sized WebKit checks covered all five tabs, keyboard navigation and the JavaScript-disabled layout.
 
-- [ ] **6. Four friends, three calendars.** The rooms show four friends (blue, orange, teal, gold threads) but the
-  board and the film have three (You, Ana, Lea); the gold thread runs past the board. Either add a fourth calendar
-  and person to the film, or show three rooms.
+- [ ] **6. Four people on the trip, everywhere.** Ignacio decided, 1 Dec 2026: four people go on the trip, to match
+  the four rooms (blue, orange, teal, gold threads). Today the board and the film show only three (You, Ana, Lea), and
+  the gold thread runs past the board with no calendar to land on. Add a fourth person and a fourth calendar strip to
+  the film, so all four threads end in a calendar, and make every "you, Ana and Lea" say four people. Files that name
+  only three: film/calendars.js, film/landing.js, film/review.js, story.html, and on Home's sample app tabs.js,
+  preview-calendar.js, preview-trips.js and preview-trip-catalog.js.
 
 - [ ] **7. Work on the story's animation and polish it.** Ignacio, 1 Dec 2026: the story (story.html) should be
   worked on and polished as animation. Go scene by scene: the W, the threads to the four rooms, the calendars
