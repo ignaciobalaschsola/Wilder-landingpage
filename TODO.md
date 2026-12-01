@@ -47,6 +47,21 @@ Take one item, do it, tick it here in the same commit. Since 1 Dec 2026 the site
   working calendar in the sample app, so the likely answer is: remove the buttons and let the story play by
   scrolling alone. Check first which later scenes depend on those choices (film/story-scenes.js, getStops).
 
+- [ ] **9. Make the Research page MUCH more aesthetic.** Ignacio, 1 Dec 2026, adding weight to item 4: the whole
+  page (research.html), not only the answer bars. Today it is a heading, a cork board and a list of collapsed
+  question groups, which reads like a form. It should look as designed as Home and the story: the same paper, type
+  and thread colours, the numbers shown big and drawn (not a list of rows), and something to see even before 5
+  answers arrive. Code: `research.js`, the research part of `style.css`, `data/research.json`. The privacy rules
+  stay exactly as they are (totals only, from 5 answers, never typed answers).
+- [ ] **10. Improve the sample app on Home and bring it closer to the current UI/UX schema.** Ignacio, 1 Dec 2026:
+  "improve the mock-up further and try to align it even more with the current UI/UX schema". The phone on Home
+  (index.html `#app-preview`, `tabs.js`, `preview-*.js`, `preview-*.css`) is a simplified mock-up; its note says
+  so and should stay. Compare each of the five tabs (Trips, Calendar, Feed, Prefs, Profile) with the screens in
+  Wilder-planning, `workspace/ui/application/screens/` and `journeys/` (exact wording, what is on each screen,
+  what is left out, e.g. calendar.md says no legend and no "Days marked until" line), and with the app's style in
+  `workspace/style/`. Keep it simple enough to understand in a few taps. The Calendar tab was redone on 1 Dec to
+  calendar.md; the other four have not been checked against the schema yet.
+
 ## Waiting on someone else
 
 - [ ] **The web address.** On 1 December the CNAME resolved to `ignaciobalaschsola.github.io`, but a fresh HTTPS client received a certificate for a different hostname. Check custom-domain certificate provisioning in GitHub Pages settings and enable HTTPS once it is ready.
