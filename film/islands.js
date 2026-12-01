@@ -142,17 +142,20 @@
     }
   }
 
-  function harbour(c, w, h, t, pan) {
+  function harbour(c, w, h, t, pan, count, harbourTime) {
     const s = Math.min(h / 640, w / 470);
-    const drift = pan - .5, horizon = h * .61;
-    sky(c,w,h,['#f2e5cf','#f0e4c9','#e6dcc3']);
+    const backdrop = Number.isFinite(harbourTime);
+    const drift = pan - .5, horizon = h * (backdrop ? .54 : .61);
+    sky(c,w,h,backdrop ? ['#f5e8d4','#f4dac1','#e9c5ae'] : ['#f2e5cf','#f0e4c9','#e6dcc3']);
+    if(backdrop) disc(c,w*.14,h*.27,Math.min(w,h)*.044,'#f3bc7d');
     ridge(c,w,h,farCuts,horizon,unfold(t,0,.39),drift*w*.029,['#a9b09a','#cfccb0','#9ca995','#bdc2a9']);
     ridge(c,w,h,headland,horizon+1,unfold(t,.055,.42),drift*w*.042,['#738f7b','#a1ae93','#657f70','#90a18a']);
     const seacolor = c.createLinearGradient(0,horizon,0,h);
     seacolor.addColorStop(0,'#84ad9a');seacolor.addColorStop(1,'#629d8f');
     ink(c,0,horizon,w,h-horizon,seacolor);
-    waterMarks(c,w,horizon,h,128,['#cfe0c5','#a7cbb2','#4d8b7c','#80ae97'],drift);
-    const dockY=h*.667, x=(w/h<.82?.53:.65)*w+drift*w*.048;
+    waterMarks(c,w,horizon,h,128,['#cfe0c5','#a7cbb2','#4d8b7c','#80ae97'],backdrop ? .5*Math.sin(harbourTime) : drift);
+    const dockY=backdrop ? h*.64 : h*.667;
+    const x=(backdrop ? .18 : w/h<.82?.53:.65)*w+drift*w*.048;
     const farQuay=[[x-320*s,dockY+7*s],[x-244*s,dockY-1*s],[x+283*s,dockY-17*s],[x+316*s,dockY-12*s],[x+250*s,dockY-5*s],[x-235*s,dockY+10*s]];
     cut(c,farQuay,'#cbb798');
     crease(c,farQuay.slice(-2),'#5c6451',3*s);
@@ -180,10 +183,10 @@
       crease(c,[[11,-23],[50,-25]],'#9e8761',2.4);
       crease(c,[[4,-10],[58,-13]],'#9e8761',1.6);
     });
-    const swell=(t*.24+pan*.76)*tau;
-    const boatX=w*(w/h<.82?.58:.63)+drift*37*s+2.6*s*Math.sin(swell-.4);
+    const swell=backdrop ? harbourTime : (t*.24+pan*.76)*tau;
+    const boatX=w*(backdrop ? .855 : w/h<.82?.58:.63)+drift*37*s+2.6*s*Math.sin(swell-.4);
     const boatY=h*.81+2.4*s*Math.sin(swell+.3);
-    const boatScale=s*1.40;
+    const boatScale=s*(backdrop ? 1.03 : 1.40);
     const roll=.032*Math.sin(swell+.68)+.01*Math.sin(2*swell);
     placed(c,boatX,boatY,boatScale,boatScale,()=>{
       // The hull displaces the surface. Its reflection breaks where ripples cross it.
@@ -224,8 +227,10 @@
     c.beginPath();c.moveTo(tieX,tieY);
     c.quadraticCurveTo(mix(tieX,sternX,.53),mix(tieY,sternY,.50)+(12+2*Math.cos(swell))*s,sternX,sternY);
     c.strokeStyle='#746849';c.lineWidth=1.35*s;c.stroke();
-    gull(c,w*.63+drift*21*s,h*.41,s*.80,-.14);
-    gull(c,w*.67+drift*19*s,h*.396,s*.48,.13);
+    const flight=backdrop ? Math.sin(harbourTime*.5) : 0;
+    const gullX=backdrop ? .84 : .63;
+    gull(c,w*gullX+drift*21*s+flight*28*s,h*(backdrop?.29:.41)-flight*4*s,s*.80,-.14+flight*.12);
+    gull(c,w*(gullX+.04)+drift*19*s+flight*24*s,h*(backdrop?.275:.396)-flight*5*s,s*.48,.13+flight*.1);
   }
 
   function ribbon(c, points, widths, color) {
@@ -518,7 +523,7 @@
     c.setTransform(pw/w,0,0,ph/h,0,0);
     c.lineJoin='round';c.lineCap='round';
     const t=clamp(options.t??1);
-    draw(c,w,h,t,clamp(options.pan??t),options.count===2?2:3);
+    draw(c,w,h,t,clamp(options.pan??t),options.count===2?2:3,options.harbourTime);
   }
   window.drawWilderIsland=drawWilderIsland;
 })();

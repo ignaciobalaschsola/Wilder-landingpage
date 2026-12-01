@@ -7,6 +7,7 @@
   const actions = phone.querySelector(".reel-actions");
   const like = phone.querySelector("[data-reel-like]");
   const save = phone.querySelector("[data-reel-save]");
+  const first = phone.querySelector("[data-reel-first]");
   const previous = phone.querySelector("[data-reel-prev]");
   const next = phone.querySelector("[data-reel-next]");
   const play = phone.querySelector("[data-reel-play]");
@@ -47,18 +48,38 @@
     const copy = document.createElement("div");
     copy.className = "reel-copy";
     const place = document.createElement("p");
-    place.textContent = "Ad · " + reel.place + ", " + reel.country;
+    place.textContent = reel.place + ", " + reel.country;
     const title = document.createElement("h4");
     title.textContent = reel.title;
-    const offer = document.createElement("p");
-    const amount = document.createElement("strong");
-    amount.textContent = prices.format(reel.price) + " SEK";
-    offer.append("From ", amount, " per person · " + reel.days + (reel.days === 1 ? " day" : " days"));
-    copy.append(place, title, offer);
+    copy.append(place, title);
+    const joke = document.createElement("p");
+    joke.className = "reel-joke";
+    joke.textContent = reel.joke;
+    if (reel.guide) {
+      const link = document.createElement("a");
+      link.href = reel.guide.source;
+      link.textContent = "Local guide ↗";
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      place.append(" · ", link);
+      const tip = document.createElement("p");
+      tip.className = "reel-tip";
+      tip.textContent = reel.guide.tip;
+      copy.append(tip, joke);
+    } else {
+      const offer = document.createElement("p");
+      offer.className = "reel-fare";
+      const amount = document.createElement("strong");
+      amount.textContent = prices.format(reel.price) + " SEK";
+      offer.append(reel.days + "-day trip from ", amount, " each");
+      copy.append(joke, offer);
+    }
     card.append(image, copy);
     card.removeAttribute("aria-hidden");
     // Different framings let the camera travel across the wide illustrated scenes.
-    image.style.objectPosition = (30 + (i * 13) % 40) + "% center";
+    const framing = reel.guide?.framing ?? ((30 + (i * 13) % 40) + "% center");
+    image.style.objectPosition = framing;
+    card.style.setProperty("--reel-framing", framing);
     image.style.transformOrigin = (18 + (i * 23) % 65) + "% " + (28 + (i * 11) % 40) + "%";
     card.style.setProperty("--camera-x", i % 2 ? "-2%" : "2%");
     mounted.add(i);
@@ -118,8 +139,10 @@
   }
 
   function updateControls() {
+    stage.classList.toggle("reel-with-guide", Boolean(reels[index].guide));
     reaction(like, liked.has(index), "Like", "Liked");
     reaction(save, saved.has(index), "Save", "Saved");
+    first.disabled = index === 0;
     previous.disabled = index === 0;
     next.disabled = index === reels.length - 1;
   }
@@ -137,7 +160,7 @@
     frameCurrent();
     updateControls();
     syncPlayback();
-    announcement.textContent = reels[index].title;
+    announcement.textContent = reels[index].title + ". " + reels[index].joke;
   }
 
   function goTo(target, smooth = true) {
@@ -209,6 +232,10 @@
     goTo(target);
   });
   previous.addEventListener("click", () => goTo(index - 1));
+  first.addEventListener("click", () => {
+    goTo(0, false);
+    deck.focus({preventScroll: true});
+  });
   next.addEventListener("click", () => goTo(index + 1));
   play.addEventListener("click", () => {
     wantsPlay = !play.classList.contains("reel-playing");

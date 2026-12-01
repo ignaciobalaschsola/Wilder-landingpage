@@ -13,12 +13,12 @@
   <meta property="og:title" content="Wilder: trips, friends, no hassle">
   <meta property="og:description" content="Help shape Wilder. Tell our KTH student team how you plan trips with friends in a seven-minute survey.">
   <meta property="og:image" content="https://landingpage.wildertrips.app/img/steps/6.jpg">
-  <link rel="stylesheet" href="style.css?v=7be56efcf">
+  <link rel="stylesheet" href="style.css?v=e9544df07">
   <link rel="icon" href="film/wilder.svg" type="image/svg+xml">
   <link rel="stylesheet" href="film/landing.css?v=eb0560e53">
-  <link rel="stylesheet" href="app-preview.css?v=6375f4b7b">
+  <link rel="stylesheet" href="app-preview.css?v=d32a7f8f3">
   <link rel="stylesheet" href="preview-trips.css?v=8789cbda6">
-  <link rel="stylesheet" href="preview-feed.css?v=e27e2ffbe">
+  <link rel="stylesheet" href="preview-feed.css?v=c76b38982">
   <link rel="stylesheet" href="preview-prefs.css?v=dff4c2ce4">
   <link rel="stylesheet" href="preview-profile.css?v=d3ba8c302">
   <link rel="stylesheet" href="survey.css?v=bb71e14fa">
@@ -56,6 +56,7 @@
     </details>
   </section>
   <div id="app-preview">
+    <canvas class="preview-harbour" aria-hidden="true"></canvas>
     <section id="how" class="tabs5" aria-labelledby="tabs-heading">
         <h2 id="tabs-heading">Try a sample trip</h2>
         <div class="app-frame">
@@ -132,17 +133,32 @@
                 </div>
                 <div class="reel-stage">
                   <div class="reel-deck" tabindex="0" role="region" aria-label="Travel reels">
-                    <article class="reel-card" data-clip="harbour">
-                      <img src="img/reels/harbour.webp" alt="" width="480" height="560" loading="lazy">
-                      <div class="reel-copy"><p>Ad · 3 days · Lofoten</p><h4>Cabins on the harbour</h4><p>From <strong>3 900 SEK</strong> per person</p></div>
+                    <article class="reel-card">
+                      <img src="img/reels/culture/beirut-breakfast.webp" alt="" width="480" height="600" loading="lazy" style="object-position: center bottom">
+                      <div class="reel-copy">
+                        <p>Beirut, Lebanon · <a href="https://ich.unesco.org/en/RL/al-man-ouche-an-emblematic-culinary-practice-in-lebanon-02000" target="_blank" rel="noopener noreferrer">Local guide ↗</a></p>
+                        <h4>Hot man’ouché, cold Bonjus</h4>
+                        <p class="reel-tip">Stop at a neighbourhood bakery for za’atar flatbread and a cold orange Bonjus.</p>
+                        <p class="reel-joke">I squeezed the carton to get the straw in. My shirt got the first sip.</p>
+                      </div>
                     </article>
-                    <article class="reel-card" data-clip="trail">
-                      <img src="img/reels/trail.webp" alt="" width="480" height="560" loading="lazy">
-                      <div class="reel-copy"><p>Ad · 4 days · Lofoten</p><h4>Hike the fjord ridges</h4><p>From <strong>4 500 SEK</strong> per person</p></div>
+                    <article class="reel-card">
+                      <img src="img/reels/sports/byron-surf.webp" alt="" width="480" height="600" loading="lazy">
+                      <div class="reel-copy">
+                        <p>The Pass, Byron Bay, Australia · <a href="https://www.visitnsw.com/uk/articles/best-surf-spots-in-nsw" target="_blank" rel="noopener noreferrer">Local guide ↗</a></p>
+                        <h4>The long way down a wave</h4>
+                        <p class="reel-tip">Watch from The Pass as experienced surfers ride Byron’s long, peeling right-hand wave.</p>
+                        <p class="reel-joke">We both rode it to shore. Lea stood up. I hugged the board.</p>
+                      </div>
                     </article>
-                    <article class="reel-card" data-clip="midnight">
-                      <img src="img/reels/midnight.webp" alt="" width="480" height="560" loading="lazy">
-                      <div class="reel-copy"><p>Ad · 2 days · Lofoten</p><h4>Chase the midnight sun</h4><p>From <strong>2 600 SEK</strong> per person</p></div>
+                    <article class="reel-card">
+                      <img src="img/reels/culture/catalan-tomato.webp" alt="" width="480" height="600" loading="lazy" style="object-position: center bottom">
+                      <div class="reel-copy">
+                        <p>Costa Brava, Spain · <a href="https://www.meet.barcelona/en/visit-and-love-it/food-and-drink/catalan-cooking" target="_blank" rel="noopener noreferrer">Local guide ↗</a></p>
+                        <h4>Pass the tomato</h4>
+                        <p class="reel-tip">For pa amb tomàquet, rub ripe tomato onto toasted bread, then drizzle it with olive oil.</p>
+                        <p class="reel-joke">One slice to demonstrate. Three more for quality control.</p>
+                      </div>
                     </article>
                   </div>
                   <div class="reel-actions" aria-label="Current reel" role="group" hidden>
@@ -158,6 +174,7 @@
                 </div>
                 <div class="reel-navigator" hidden>
                   <button type="button" data-reel-play><span class="reel-play-icon" aria-hidden="true"></span><span>Play</span></button>
+                  <button type="button" data-reel-first aria-label="Back to first reel" disabled>↑ First reel</button>
                   <button type="button" data-reel-prev aria-label="Previous reel">↑</button>
                   <button type="button" data-reel-next aria-label="Next reel">↓</button>
                 </div>
@@ -412,8 +429,8 @@
 <script src="tabs.js?v=7d94c43ba"></script>
 <script src="preview-trip-catalog.js?v=8b15d7b78"></script>
 <script src="preview-trips.js?v=c71700024"></script>
-<script src="data/reel-catalog.js?v=19b4fac50"></script>
-<script src="preview-feed.js?v=79c2205a1"></script>
+<script src="data/reel-catalog.js?v=74194a0bc"></script>
+<script src="preview-feed.js?v=5acae120e"></script>
 <script src="preview-prefs.js?v=da0181219"></script>
 <script src="preview-profile.js?v=8d6e4bc89"></script>
 <script src="survey.js?v=5402d59fd"></script>
@@ -427,7 +444,8 @@
 <script src="film/bureau.js?v=e07b67631"></script>
 <script src="film/hands.js?v=bf3597941"></script>
 <script src="film/post.js?v=7fc6d67d7"></script>
-<script src="film/islands.js?v=26fd9d521"></script>
+<script src="film/islands.js?v=afc91ff54"></script>
+<script src="preview-harbour.js?v=1946479a3"></script>
 <script src="film/conversation.js?v=7101bf6c5"></script>
 <script src="film/phone.js"></script>
 <script src="film/story-scenes.js?v=93379811c"></script>
