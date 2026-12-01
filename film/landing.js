@@ -42,10 +42,30 @@
   let position=0,currentT=0,raf=0,playing=false,playFrame=0,started=0,from=0,exportPosition=null;
   let readerOverride=false;
   const scrollUnit=()=>Math.max(680,Math.min(1360,stage.clientHeight*1.19));
+  const chapters=one('.wp-chapters');
+  const chapterRanges=[];
   const groups=shotBook.groups.map((name,i)=>{
     const b=document.createElement('button');b.type='button';b.textContent=name;b.dataset.group=i;
-    one('.wp-chapters').append(b);return b;
+    chapters.append(b);return b;
   });
+  const rail=document.createElement('div');
+  rail.className='wp-cord-rail';
+  rail.setAttribute('aria-hidden','true');
+  for(const color of ['#648DE2','#F59A6B','#6BC4C0','#C8A52E']){
+    const lane=document.createElement('i');
+    lane.className='wp-cord-lane';
+    lane.style.setProperty('--cord-color',color);
+    rail.append(lane);
+  }
+  chapters.append(rail);
+  const railState=window.wilderFilmRail={progress:0,complete:false};
+  function setRail(progress,complete){
+    if(progress===railState.progress&&complete===railState.complete)return;
+    rail.style.setProperty('--cord-progress',progress);
+    railState.progress=progress;
+    railState.complete=complete;
+    window.dispatchEvent(new Event('wilder:railchange'));
+  }
   const calcContext=()=>{
     const {first,windows}=dates[state.week];
     const a=Math.max(...windows.map(pair=>pair[0])),z=Math.min(...windows.map(pair=>pair[1]));
@@ -64,6 +84,8 @@
       const eligible=route.filter(s=>s.group===n);
       groups[n].disabled=!eligible.length;
       if(!eligible.length)continue;
+      const last=eligible.at(-1);
+      chapterRanges[n]={start:eligible[0].offset,end:last.offset+last.duration};
       const g=document.createElement('optgroup');g.label=shotBook.groups[n];picker.append(g);
       eligible.forEach(s=>{const o=document.createElement('option');o.value=s.id;o.textContent=s.label;g.append(o);});
     }
@@ -77,7 +99,11 @@
   function lead(){return embedded||reduced.matches?0:Math.round(stage.clientHeight*.9);}
   function build(){
     const b=embedded||reduced.matches?1:clamp((scrollY()-pinAt)/Math.max(1,lead()));
-    if(window.wilderBuild!==b){stage.style.setProperty('--build',b.toFixed(3));window.wilderBuild=b;}
+    if(window.wilderBuild!==b){
+      stage.style.setProperty('--build',b.toFixed(3));
+      window.wilderBuild=b;
+      window.dispatchEvent(new Event('wilder:buildchange'));
+    }
   }
   function measure(){
     const hostTop=embedded?host.getBoundingClientRect().top:0;
@@ -221,9 +247,10 @@
     const uiKey=[s.id,revision,playing,cueFor(s.id,t)].join('/');
     if(uiKey!==lastKey){updateUI(s,t);lastKey=uiKey;}
     stage.style.setProperty('--shot-ink',still?1:Math.min(.80+.2*smooth(0,.11,t),1-.2*smooth(.92,1,t)));
-    const sameGroup=route.filter(a=>a.group===s.group);
-    const groupStart=sameGroup[0].offset,groupEnd=sameGroup.at(-1).offset+sameGroup.at(-1).duration;
-    groups.forEach((b,i)=>b.style.setProperty('--chapter-fill',i<s.group?1:i>s.group?0:clamp((position*total-groupStart)/(groupEnd-groupStart))));
+    const range=chapterRanges[s.group];
+    const atEnd=s===route.at(-1)&&(1-position)*distance<=1;
+    const withinChapter=atEnd?1:clamp((position*total-range.start)/(range.end-range.start));
+    setRail((s.group+withinChapter)/groups.length,atEnd&&s.group===groups.length-1);
     director.draw(s,filmT,context);
   }
   function syncScroll(){
@@ -234,9 +261,12 @@
     build();
     root.classList.toggle('wp-past',y>start+distance+stage.offsetHeight*.5);
     if(playing||exportPosition!==null)return;
-    const f=clamp((y-start)/distance);
+    const travelled=y-start;
+    const f=travelled<=1?0:travelled>=distance-1?1:travelled/distance;
     if(y+stage.offsetHeight<pinAt||y>start+distance+stage.offsetHeight){
       position=f;
+      const lastGroup=route.at(-1).group;
+      setRail(f===1?(lastGroup+1)/groups.length:0,f===1&&lastGroup===groups.length-1);
       lastKey='';
     }else if(f!==position||!lastKey){
       render(f);
@@ -349,8 +379,9 @@
     if(restoredHash!==location.hash)anchor();
     restoredHash=null;
   });
-  let measured=stage.clientWidth+'x'+stage.clientHeight;
-  new ResizeObserver(()=>{
+  let measured=stage.clientWidth+'x'+stage.clientHeight, resizeFrame=0;
+  function fitStage(){
+    resizeFrame=0;
     const size=stage.clientWidth+'x'+stage.clientHeight;
     if(measured===size)return;
     measured=size;
@@ -359,6 +390,10 @@
     rebuild();
     if(inFilm&&exportPosition===null)scrollTo(start+distance*f);
     if(exportPosition!==null)render(exportPosition);else syncScroll();
+  }
+  // Rebuilding changes the track and page heights. Let WebKit finish its size notifications first.
+  new ResizeObserver(()=>{
+    if(!resizeFrame)resizeFrame=requestAnimationFrame(fitStage);
   }).observe(stage);
   document.fonts.ready.then(()=>{
     director.refresh();lastKey='';

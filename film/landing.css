@@ -53,10 +53,11 @@ body{margin:0}
 @keyframes wilder-scroll{0%,100%{transform:translateY(0)}55%{transform:translateY(5px)}}
 #wilder-press .wp-result{font-size:clamp(16px,1.5vw,22px);letter-spacing:-.03em}
 #wilder-press .wp-transport{position:absolute;inset:auto 0 0;z-index:4;min-height:var(--nav-height);padding:0 var(--gutter) env(safe-area-inset-bottom);display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:clamp(12px,2vw,36px);background:linear-gradient(transparent,#f2e5cfe6 50%,#f2e5cfed)}
-#wilder-press .wp-chapters{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
-#wilder-press .wp-chapters button{position:relative;background:none;border:0;text-align:left;padding:11px 1px 2px;min-height:40px;color:#503b34;font:510 clamp(12px,1.1vw,16px)/1.2 WilderOutfit,sans-serif}
-#wilder-press .wp-chapters button:before,#wilder-press .wp-chapters button:after{content:"";position:absolute;top:4px;left:0;right:0;height:2px;background:#ab947a83}
-#wilder-press .wp-chapters button:after{background:var(--pink);transform:scaleX(var(--chapter-fill,0));transform-origin:left}
+#wilder-press .wp-chapters{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+#wilder-press .wp-chapters button{position:relative;background:none;border:0;text-align:left;padding:16px 1px 2px;min-height:40px;color:#503b34;font:510 clamp(12px,1.1vw,16px)/1.2 WilderOutfit,sans-serif}
+#wilder-press .wp-cord-rail{position:absolute;inset:1px 0 auto;display:grid;gap:1px;pointer-events:none}
+#wilder-press .wp-cord-lane{position:relative;display:block;height:2px;border-radius:2px;background:rgba(122,103,83,.19)}
+#wilder-press .wp-cord-lane::after{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--cord-color);transform:scaleX(var(--cord-progress,0));transform-origin:left center}
 #wilder-press .wp-chapters button[aria-current]{font-weight:680;color:var(--ink)}
 #wilder-press .wp-chapters button:disabled{opacity:.45;cursor:default}
 #wilder-press .wp-scene-tools{display:flex;align-items:center;gap:1px;border:1px solid #ad977c;border-radius:30px;background:#f9efddd9}
@@ -72,7 +73,7 @@ body{margin:0}
 #wilder-press.wp-embedded{--header:52px;--stage:clamp(470px,75vw,680px)}
 #wilder-press.wp-embedded .wp-viewport{height:var(--stage);overflow:auto}
 @media(max-width:760px){
-  #wilder-press{--header:54px;--gutter:clamp(15px,4.6vw,30px);--nav-height:65px}
+  #wilder-press{--header:54px;--gutter:clamp(15px,4.6vw,30px);--nav-height:86px}
   #wilder-press .wp-header nav{gap:13px}
   #wilder-press .wp-header .wp-primary{padding-inline:16px;font-size:14px;min-height:39px}
   #wilder-press .wp-header a.wp-how{font-size:13px;white-space:nowrap}
@@ -87,10 +88,9 @@ body{margin:0}
   #wilder-press .wp-controls{margin-top:9px;gap:5px}
   #wilder-press .wp-controls button{font-size:14px;min-height:39px;padding:0 13px}
   #wilder-press .wp-controls legend{font-size:13px;margin-bottom:4px}
-  #wilder-press .wp-transport{grid-template-columns:1fr;grid-template-rows:17px 39px;gap:0;justify-items:center;padding-bottom:max(5px,env(safe-area-inset-bottom));align-content:end}
-  #wilder-press .wp-chapters{width:100%;gap:4px}
-  #wilder-press .wp-chapters button{font-size:0;color:transparent;min-height:17px;padding:0}
-  #wilder-press .wp-chapters button:before,#wilder-press .wp-chapters button:after{top:6px;height:3px}
+  #wilder-press .wp-transport{grid-template-columns:minmax(0,1fr);grid-template-rows:42px 39px;gap:0;justify-items:center;padding-bottom:max(5px,env(safe-area-inset-bottom));align-content:end}
+  #wilder-press .wp-chapters{width:100%}
+  #wilder-press .wp-chapters button{font-size:clamp(9px,2.4vw,12px);min-height:42px;padding:13px 3px 0;text-align:center;text-wrap:balance}
   #wilder-press .wp-scene-tools{border:0;background:transparent}
   #wilder-press .wp-scene-tools button{height:38px;width:40px}
   #wilder-press .wp-picker{max-width:185px}
@@ -108,6 +108,9 @@ body{margin:0}
   #wilder-press .wp-transport{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto;min-height:43px;gap:8px;align-content:center}
   #wilder-press .wp-cue{min-height:34px;padding-block:6px;font-size:14px}
   #wilder-press .wp-scene-tools button{height:32px;width:30px}
+}
+@media(min-aspect-ratio:3/2) and (max-height:550px) and (max-width:760px){
+  #wilder-press .wp-chapters button{font-size:9px;padding-inline:0}
 }
 @media(prefers-reduced-motion:reduce){#wilder-press *{scroll-behavior:auto!important;animation:none!important}}
 
@@ -127,12 +130,14 @@ body{margin:0}
   .intro-cue { animation: none; }
 }
 
-/* The landscape fills the stage during playback. Pausing restores the scene controls. */
-#wilder-press.wp-trip:not(.wp-playing) .wp-transport {
+/* Keep the cords in view as the group reaches its destination. */
+#wilder-press.wp-trip .wp-transport {
   opacity: 1;
-  pointer-events: auto;
   transition: none;
 }
+#wilder-press.wp-trip:not(.wp-playing) .wp-transport { pointer-events: auto; }
+#wilder-press.wp-trip.wp-playing .wp-transport { background: transparent;pointer-events: none; }
+#wilder-press.wp-trip.wp-playing .wp-transport :is(.wp-chapters button,.wp-scene-tools) { visibility: hidden; }
 #wilder-press.wp-trip .wp-narration { animation: none; }
 #wilder-press.wp-trip .wp-finished .wp-copy h1 { display: block; }
 #wilder-press .wp-finished .wp-narration { margin-top: 10px; }

@@ -2,9 +2,10 @@
 // The section stays pinned while scrolling through it (style.css .beds), and scrolling builds it:
 //   1. the four rooms are cut into the paper one after another;
 //   2. in each room the phone's screen lights up and scrolls on and on;
-//   3. the four threads (threads.js) come down and each one ends in its friend's phone: the same four
-//      lines that wrote the W, now apart. window.wilderBeds tells threads.js where the phones are
-//      (window coordinates) and how strongly to pull the threads into them (0 to 1).
+//   3. each cord slips behind its friend's framed picture and reaches the handset;
+//   4. the same cord lifts off the glass and drops back out of the room.
+// threads.js draws the connecting lengths on the page. wilderBedCords() supplies
+// their endpoints from the same layout and scroll progress used to draw the rooms.
 // Each room is drawn in its own 100 x 80 units, in the film's paper-cut style: flat shapes, no outlines.
 (() => {
   const sec = document.querySelector(".beds");
@@ -17,10 +18,10 @@
   const mix = (a, b, t) => a + (b - a) * t;
   // The four friends, in the threads' order: blue, orange, teal, gold.
   const FRIENDS = [
-    { glow: "#ffffff", duvet: "#86a4dc", fold: "#6f8dca", skin: "#d7a37f", hair: "#3a2a22", poster: "#9fb6d9" },
-    { glow: "#ffffff", duvet: "#efa781", fold: "#dc8f68", skin: "#a8724f", hair: "#1d1513", poster: "#e7b99a" },
-    { glow: "#ffffff", duvet: "#82c4be", fold: "#68ada7", skin: "#e5bb98", hair: "#8a5a33", poster: "#a9d3cb" },
-    { glow: "#ffffff", duvet: "#d6b860", fold: "#c09f47", skin: "#8b5d44", hair: "#171111", poster: "#e3cf8f" },
+    { cord: "#648DE2", duvet: "#86a4dc", fold: "#6f8dca", skin: "#d7a37f", hair: "#3a2a22", poster: "#9fb6d9" },
+    { cord: "#F59A6B", duvet: "#efa781", fold: "#dc8f68", skin: "#a8724f", hair: "#1d1513", poster: "#e7b99a" },
+    { cord: "#6BC4C0", duvet: "#82c4be", fold: "#68ada7", skin: "#e5bb98", hair: "#8a5a33", poster: "#a9d3cb" },
+    { cord: "#C8A52E", duvet: "#d6b860", fold: "#c09f47", skin: "#8b5d44", hair: "#171111", poster: "#e3cf8f" },
   ];
 
   function shape(pts, fill) {
@@ -32,13 +33,16 @@
   function box(x, y, w, h, fill, r = 0) { c.beginPath(); c.roundRect(x, y, w, h, r); c.fillStyle = fill; c.fill(); }
 
   // One room. on = how far the phone has switched on (0 to 1), t = seconds, k = which friend.
-  function room(f, k, t, on) {
+  function room(f, k, t, on, drawing, handoff) {
     // A warm paper room, in the storybook's colours.
     const wall = c.createLinearGradient(0, 0, 0, 80);
     wall.addColorStop(0, "#f4e6cc"); wall.addColorStop(1, "#e6cfa9");
     box(0, 0, 100, 80, wall);
     box(0, 70, 100, 10, "#c9ab86"); box(0, 69.4, 100, 1, "#d8bd98");
     c.fillStyle = "#b89a76"; for (let i = 0; i < 6; i++) c.fillRect(i * 17 + (k * 5) % 17, 72, 0.5, 8);
+    // The incoming cord runs on the back wall. The framed picture, furniture
+    // and person cover it naturally as it travels toward the handset.
+    strokeCord(drawing.arrival, handoff.incoming, f.cord, drawing.u);
     // A window onto the town: other people's windows.
     const sky = c.createLinearGradient(0, 8, 0, 34);
     sky.addColorStop(0, "#cfdcd9"); sky.addColorStop(1, "#f0dcbc");
@@ -80,6 +84,8 @@
       c.fillStyle = g; c.fillRect(P[0] - 10, P[1] - 10, 20, 20);
       c.restore();
     }
+    // The outgoing length sits in front, with its first bend lifting off the glass.
+    strokeCord(drawing.departure, handoff.emerging, f.cord, drawing.u);
   }
 
   // A person drawn from joints: torso from shoulder to hip, limbs as round-capped strokes.
@@ -156,6 +162,59 @@
     return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a.toFixed(3)})`;
   }
 
+  // Measure each curve once per layout so the reveal reaches the phone and
+  // the edge of the room at the same moment as the connecting page paths.
+  function curve(start, sections) {
+    const path = new Path2D();
+    path.moveTo(...start);
+    let last = start, length = 0;
+    for (const [a, b, end] of sections) {
+      path.bezierCurveTo(...a, ...b, ...end);
+      const origin = last;
+      for (let i = 1; i <= 16; i++) {
+        const t = i / 16, u = 1 - t;
+        const point = [0, 1].map(d =>
+          u*u*u*origin[d] + 3*u*u*t*a[d] + 3*u*t*t*b[d] + t*t*t*end[d]);
+        length += Math.hypot(point[0] - last[0], point[1] - last[1]);
+        last = point;
+      }
+    }
+    return { path, length };
+  }
+  const strokeWidth = () => Math.min(4, Math.max(2.4, W * .0032));
+  function strokeCord(cord, progress, color, scale) {
+    if (progress <= 0) return;
+    c.save();
+    c.strokeStyle = color;
+    c.lineWidth = strokeWidth() / scale;
+    c.lineCap = "round";
+    if (progress < 1) c.setLineDash([cord.length * progress, cord.length + 2]);
+    c.stroke(cord.path);
+    c.restore();
+  }
+
+  function roomCords(k, wide) {
+    const lower = !wide && k >= 2, upper = !wide && k < 2;
+    const left = k % 2 === 0;
+    const [px, py, angle] = PHONES[k];
+    // Travel starts near the upper edge of the actual, slightly rotated glass.
+    const phone = [px + Math.sin(angle) * 2.45, py - Math.cos(angle) * 2.45];
+    const entry = lower ? [left ? 0 : 100, 19] : [29, 0];
+    const exit = upper ? [left ? 0 : 100, 73] : [left ? 58 : 67, 80];
+    const arrival = curve(entry, [
+      [lower ? [left ? 12 : 84, 19] : [29, 5], [29, 10], [29, 21]],
+      [[29, 30], [28, 37], [31, 41]],
+      [[32, 45], [px - 3, py + 1], phone],
+    ]);
+    const descentX = upper && left ? 47 : 67;
+    const departure = curve(phone, [
+      [[px, py - 9], [px + 8, py - 13], [px + 11, py - 8]],
+      [[px + 16, py], [descentX, 62], [descentX, 68]],
+      [[descentX, 73], upper ? [left ? 12 : 90, 73] : [exit[0], 76], exit],
+    ]);
+    return { entry, phone, exit, arrival, departure };
+  }
+
   let W = 0, H = 0, dpr = 1, rooms = [];
   function layout() {
     dpr = Math.min(devicePixelRatio || 1, 2);
@@ -169,8 +228,46 @@
     rw = Math.min(W * (wide ? 0.88 : 0.9) / (cols + (cols - 1) * 0.07), (room_h / (4 / cols)) / (0.8 + 0.07));
     const rh = rw * 0.8, gap = rw * 0.07, rowsN = 4 / cols;
     const x0 = (W - cols * rw - (cols - 1) * gap) / 2, y0 = top + (room_h - rowsN * rh - (rowsN - 1) * gap) / 2;
-    rooms = FRIENDS.map((f, k) => ({ x: x0 + (k % cols) * (rw + gap), y: y0 + Math.floor(k / cols) * (rh + gap), u: rw / 100 }));
+    rooms = FRIENDS.map((f, k) => ({
+      x: x0 + (k % cols) * (rw + gap),
+      y: y0 + Math.floor(k / cols) * (rh + gap),
+      u: rw / 100,
+      ...roomCords(k, wide),
+    }));
   }
+  function roomProgress(q, k) {
+    const stagger = .035 * k;
+    return {
+      incoming: ease(span(.20 + stagger, .43 + stagger, q)),
+      emerging: ease(span(.53 + stagger, .77 + stagger, q)),
+      onward: ease(span(.77 + stagger, .98, q)),
+    };
+  }
+  function progress() {
+    if (still.matches) return 1;
+    const section = sec.getBoundingClientRect();
+    return clamp(-section.top / Math.max(1, section.height - H));
+  }
+  function ensureLayout() {
+    if (stage.clientWidth !== W || stage.clientHeight !== H) layout();
+  }
+  window.wilderBedCords = () => {
+    ensureLayout();
+    const q = progress(), bounds = stage.getBoundingClientRect();
+    return {
+      progress: q,
+      width: strokeWidth(),
+      rooms: rooms.map((rm, k) => {
+        const x = rm.x + bounds.left, y = rm.y + bounds.top;
+        const project = ([px, py]) => [x + px * rm.u, y + py * rm.u];
+        return {
+          rect: { left: x, top: y, right: x + 100 * rm.u, bottom: y + 80 * rm.u },
+          entry: project(rm.entry), phone: project(rm.phone), exit: project(rm.exit),
+          ...roomProgress(q, k),
+        };
+      }),
+    };
+  };
   let visible = false, raf = 0;
   function schedule() {
     if (visible && !raf) raf = requestAnimationFrame(frame);
@@ -178,7 +275,6 @@
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     if (visible) schedule();
-    else window.wilderBeds = null;
   }).observe(sec);
   addEventListener("resize", schedule);
   still.addEventListener("change", schedule);
@@ -186,13 +282,14 @@
   function frame(now) {
     raf = 0;
     if (!visible) return;
-    const r = sec.getBoundingClientRect();
-    if (stage.clientWidth !== W || stage.clientHeight !== H) layout();
-    const q = still.matches ? 0.6 : clamp(-r.top / Math.max(1, r.height - innerHeight));
-    const t = still.matches ? 0 : now / 1000, st = stage.getBoundingClientRect().top;
+    ensureLayout();
+    const q = progress();
+    // Uncover the frames as they enter the viewport, before the incoming cords reach them.
+    const arrival = q - Math.max(0, sec.getBoundingClientRect().top) / H;
+    const t = still.matches ? 0 : now / 1000;
     c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
     rooms.forEach((rm, k) => {
-      const a = ease(span(0.02 + k * 0.07, 0.17 + k * 0.07, q));   // the room is cut into the paper
+      const a = ease(span(-0.67 + k * 0.065, -0.22 + k * 0.065, arrival));   // the room is cut into the paper
       const on = ease(span(0.16 + k * 0.07, 0.24 + k * 0.07, q));  // then its phone switches on
       if (a <= 0) return;
       c.save();
@@ -200,20 +297,11 @@
       // The room opens top-down, like a blind going up; the paper it is cut out of throws a soft
       // shadow onto the night inside.
       c.beginPath(); c.roundRect(0, 0, 100, Math.max(0.5, 80 * a), 2.4); c.save(); c.clip();
-      room(FRIENDS[k], k, t, on);
+      room(FRIENDS[k], k, t, on, rm, roomProgress(q, k));
       c.shadowColor = "rgba(110,76,40,.4)"; c.shadowBlur = 5 * rm.u * dpr; c.shadowOffsetY = 1.2 * rm.u * dpr;
       c.lineWidth = 6; c.strokeStyle = "#f2e5cf"; c.beginPath(); c.roundRect(-3, -3, 106, 80 * a + 6, 4); c.stroke();
       c.restore(); c.restore();
     });
-    // For the threads: where each phone is on the window, how strongly each thread is pulled into its
-    // phone (once that phone has lit up; all let go at the end), and the rooms' roof line, where the
-    // threads wait until then.
-    const release = 1 - ease(span(0.86, 1, q));
-    window.wilderBeds = {
-      pull: rooms.map((rm, k) => ease(span(0.2 + k * 0.07, 0.32 + k * 0.07, q)) * release),
-      phones: rooms.map((rm, k) => [rm.x + PHONES[k][0] * rm.u, st + rm.y + PHONES[k][1] * rm.u]),
-      top: st + rooms[0].y - 0.025 * H, wait: 1 - span(0.86, 0.95, q),
-    };
     if (!still.matches) schedule();
   }
 })();

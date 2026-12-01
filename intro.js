@@ -3,11 +3,8 @@
 //      own opening (Wilder Style, opening/opening.js, chosen 10 Nov 2026) held at an early frame, until the visitor scrolls.
 //   2. Scrolling through #intro (which stays pinned) plays that opening forward: the threads weave
 //      side by side, write the W and swell into the pink logo.
-//   3. The W stays made. The pin ends and the W scrolls away upwards with the page.
-//   4. "Wilder" and "A social network for travel" rise in, letter by letter, with no threads around.
-//   5. The four threads come back down from the top of the screen (threads.js), as if they had left the
-//      W, and the tagline "Trips, friends, hassle" rises in as it reaches the middle of the screen; the
-//      line strikes through "hassle". It then stays as it is.
+//   3. As the finished W leaves, its four cords unwind past the wordmark and the tagline.
+//      threads.js connects them to each room, the film's chapter rail and the mission artwork.
 (() => {
   const intro = document.getElementById("intro");
   if (!intro) return;

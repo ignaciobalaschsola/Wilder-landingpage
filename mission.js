@@ -27,6 +27,21 @@
   const NEW = ["#9b7fc4", "#e0697f", "#7fae6a", "#d98f3c"];          // people they meet on the way
   const SKIN = ["#d7a37f", "#a8724f", "#e5bb98", "#8b5d44", "#c99272", "#6f4a36", "#e2b08c", "#9a6a4c"];
   const HAIR = ["#3a2a22", "#1d1513", "#8a5a33", "#171111", "#5a3a22", "#2a1e18", "#b07a3c", "#1d1513"];
+  const cordWidth = w => Math.max(2.5, Math.min(4, w / 350 + 1));
+  const entryX = (k, w) => w * 0.84 + (k - 1.5) * (cordWidth(w) + 2);
+  const walking = (k, q) => ease(span(0.07 + k * 0.018, 0.17 + k * 0.018, q));
+  const cordOpacity = p => 1 - ease(span(0.66, 1, p));
+  const progress = r => still.matches ? 1 : clamp(-r.top / Math.max(1, r.height - innerHeight));
+
+  // The free end crosses the gap below the rail before it can enter the doors artwork.
+  const entrance = stageTop => clamp(1 - stageTop / innerHeight);
+  const approach = .065;
+
+  // The page-wide cords and this canvas meet at the same four points, even during reverse scrolling.
+  window.wilderMissionCordEntry = () => {
+    const r = stage.getBoundingClientRect(), q = progress(sec.getBoundingClientRect());
+    return FRIENDS.map((_, k) => ({ x: r.left + entryX(k, r.width), y: r.top, arrival: ease(clamp(entrance(r.top) / approach)), opacity: cordOpacity(walking(k, q)) }));
+  };
 
   // ---- drawing helpers -------------------------------------------------------------------------
   function shape(pts, fill) {
@@ -134,22 +149,24 @@
       box(0, 62, 100, 13, "#d9c7a6"); four([22, 34, 58, 70], 72, 1.05); fig(46, 72, 1, NEW[0], 6, "", null); },
   ];
   // Meeting new people: the four friends round a fire with people they met on the way.
+  const campRing = [[22, 58, FRIENDS[0], 0], [34, 52, NEW[0], 4], [48, 50, FRIENDS[1], 1], [62, 51, NEW[1], 5], [76, 56, FRIENDS[2], 2],
+    [72, 70, NEW[2], 6], [30, 70, FRIENDS[3], 3], [52, 73, NEW[3], 7]];
+  const seatedScale = y => y < 62 ? 1.05 : 1.15;
   function campfire(t) {
     sky("#f0c6a0", "#f6dfbf"); shape([[0, 34], [30, 22], [56, 32], [80, 18], [100, 30], [100, 75], [0, 75]], "#a1907a");
     box(0, 44, 100, 31, "#b9a27e");
-    const ring = [[22, 58, FRIENDS[0], 0], [34, 52, NEW[0], 4], [48, 50, FRIENDS[1], 1], [62, 51, NEW[1], 5], [76, 56, FRIENDS[2], 2],
-      [72, 70, NEW[2], 6], [30, 70, FRIENDS[3], 3], [52, 73, NEW[3], 7]];
-    ring.filter(r => r[1] < 62).forEach(([x, y, col, n]) => fig(x, y, 1.05, col, n, "sit"));
+    campRing.filter(r => r[1] < 62).forEach(([x, y, col, n]) => fig(x, y, seatedScale(y), col, n, "sit"));
     oval(50, 63, 7, 1.8, "#6f533c");
     const fl = 1 + 0.12 * Math.sin(t * 9);
     shape([[45, 63], [50, 63 - 9 * fl], [55, 63]], "#f6a64a"); shape([[47.5, 63], [50, 63 - 5 * fl], [52.5, 63]], "#f6d36a");
-    ring.filter(r => r[1] >= 62).forEach(([x, y, col, n]) => fig(x, y, 1.15, col, n, "sit"));
+    campRing.filter(r => r[1] >= 62).forEach(([x, y, col, n]) => fig(x, y, seatedScale(y), col, n, "sit"));
   }
   const PHOTOS = [...TRIPS, campfire];
+  const paperHeight = w => w * 0.855;
 
   // A photograph: paper border, the picture, a soft shadow under it.
   function photo(k, x, y, w, rot, t) {
-    const m = w * 0.05, iw = w - 2 * m, ih = iw * 0.75, h = ih + m + w * 0.13;
+    const m = w * 0.05, iw = w - 2 * m, ih = iw * 0.75, h = paperHeight(w);
     c.save(); c.translate(x, y); c.rotate(rot);
     c.shadowColor = "rgba(90,60,30,.28)"; c.shadowBlur = w * 0.05 * dpr; c.shadowOffsetY = w * 0.015 * dpr;
     box(-w / 2, -h / 2, w, h, "#fbf6ec", w * 0.008);
@@ -159,24 +176,43 @@
     c.scale(iw / 100, ih / 75);
     PHOTOS[k](t);
     c.restore();
-    return h;
   }
 
   // ---- the door (part 1) --------------------------------------------------------------------------
   // Four homes, one per friend: they live apart and only meet on the trip. Laid out like the rooms of
   // the scene before (beds.js): one row on a wide screen, two by two on a tall one.
   const WALLS = [["#f3e3c8", "#e6cfa9"], ["#f4dccb", "#e8c6ad"], ["#e3ece0", "#cfdcc9"], ["#f3e6c0", "#e4d29f"]];
-  function doors(q, t) {
+  function doors(q) {
     const wide = W / H > 1.05, cols = wide ? 4 : 2, rowsN = 4 / cols;
     const rw = Math.min(W * (wide ? 0.88 : 0.9) / (cols + (cols - 1) * 0.07), (H * (wide ? 0.5 : 0.56) / rowsN) / 0.87);
     const rh = rw * 0.8, gap = rw * 0.07;
     const x0 = (W - cols * rw - (cols - 1) * gap) / 2, y0 = H * 0.44 - (rowsN * rh + (rowsN - 1) * gap) / 2;
+    const finishedTrip = window.wilderFilmRail?.complete;
+    const reach = finishedTrip ? clamp((entrance(stage.getBoundingClientRect().top) - approach) / .62) : 0;
+    c.save(); c.beginPath(); c.rect(0, 0, W, H * reach); c.clip();
     FRIENDS.forEach((col, k) => {
-      const o = ease(span(0.02 + k * 0.018, 0.09 + k * 0.018, q)), walk = span(0.07 + k * 0.018, 0.17 + k * 0.018, q);
-      const u = rw / 100;
-      c.save(); c.translate(x0 + (k % cols) * (rw + gap), y0 + Math.floor(k / cols) * (rh + gap)); c.scale(u, u);
+      const walk = walking(k, q), a = cordOpacity(walk);
+      if (!a) return;
+      const row = Math.floor(k / cols), x = x0 + (k % cols) * (rw + gap), y = y0 + row * (rh + gap);
+      const start = entryX(k, W), end = x + rw * (k % 2 ? 0.78 : 0.22);
+      c.save(); c.globalAlpha *= a; c.strokeStyle = col; c.lineWidth = cordWidth(W); c.lineCap = "round";
+      c.beginPath(); c.moveTo(start, 0);
+      if (row === 0) {
+        c.bezierCurveTo(start, y0 * (0.25 + k * 0.025), end, y0 * 0.37, end, y);
+      } else {
+        const side = k % 2 ? x + rw : x, lane = side + (k % 2 ? gap : -gap) * 0.72;
+        const sideY = y + rw * 0.45;
+        c.bezierCurveTo(start, y0 * 0.27, lane, y0 * 0.25, lane, y0);
+        c.bezierCurveTo(lane, sideY - gap, lane, sideY, side, sideY);
+      }
+      c.stroke(); c.restore();
+    });
+    c.restore();
+    FRIENDS.forEach((_, k) => {
+      const o = ease(span(0.02 + k * 0.018, 0.09 + k * 0.018, q)), row = Math.floor(k / cols), u = rw / 100;
+      c.save(); c.translate(x0 + (k % cols) * (rw + gap), y0 + row * (rh + gap)); c.scale(u, u);
       c.beginPath(); c.roundRect(0, 0, 100, 80, 2.4); c.save(); c.clip();
-      door(k, o, walk);
+      door(k, o, walking(k, q), row, u);
       c.shadowColor = "rgba(110,76,40,.4)"; c.shadowBlur = 5 * u * dpr; c.shadowOffsetY = 1.2 * u * dpr;
       c.lineWidth = 6; c.strokeStyle = "#f2e5cf"; c.beginPath(); c.roundRect(-3, -3, 106, 86, 4); c.stroke();
       c.restore(); c.restore();
@@ -184,7 +220,7 @@
   }
   // One home's wall and front door, in 100 x 80 units: the door swings open onto light and green
   // hills and the friend walks out through it, getting smaller as they go.
-  function door(k, o, walk) {
+  function door(k, o, p, row, u) {
     const dw = 26, dh = 48, dx = 37, dy = 16;
     const wall = c.createLinearGradient(0, 0, 0, 80); wall.addColorStop(0, WALLS[k][0]); wall.addColorStop(1, WALLS[k][1]);
     box(0, 0, 100, 80, wall);
@@ -203,17 +239,22 @@
     oval(dx + 19 - k * 2, dy + 10, 2.8, 2.8, "#f6c25a");
     c.restore();
     // Light spilling onto the floor.
-    c.save(); c.globalAlpha = 0.4 * o; shape([[dx, dy + dh], [dx + dw, dy + dh], [dx + dw + 14, 80], [dx - 14, 80]], "#fff4d8"); c.restore();
+    c.save(); c.globalAlpha *= 0.4 * o; shape([[dx, dy + dh], [dx + dw, dy + dh], [dx + dw + 14, 80], [dx - 14, 80]], "#fff4d8"); c.restore();
     // The door leaf, turning on its hinge (left), seen narrower as it opens.
     const leaf = dw * (1 - 0.86 * o), wood = ["#a57d5e", "#8f6f8a", "#6f8c80", "#b0805a"][k];
-    box(dx, dy, leaf, dh, wood); c.globalAlpha = 0.25; box(dx + leaf * 0.12, dy + 3, leaf * 0.76, 19, "#ffffff"); box(dx + leaf * 0.12, dy + 25, leaf * 0.76, 20, "#ffffff"); c.globalAlpha = 1;
+    box(dx, dy, leaf, dh, wood); c.save(); c.globalAlpha *= 0.25; box(dx + leaf * 0.12, dy + 3, leaf * 0.76, 19, "#ffffff"); box(dx + leaf * 0.12, dy + 25, leaf * 0.76, 20, "#ffffff"); c.restore();
     oval(dx + leaf * 0.86, dy + dh * 0.52, 0.9, 0.9, "#e3c47a");
     box(dx - 2, dy - 2, dw + 4, 2, "#8f7056"); box(dx - 2, dy, 2, dh, "#8f7056"); box(dx + dw, dy, 2, dh, "#8f7056");
     // The friend: from the front of the room into the doorway and out.
-    const p = ease(clamp(walk));
     if (p < 1) {
       const x = mix(50 + (k % 2 ? 6 : -6), 50, p), y = mix(78, dy + dh - 3, p), sc = mix(1.9, 1.05, p);
-      c.save(); c.globalAlpha = 1 - span(0.85, 1, p); fig(x, y, sc, FRIENDS[k], k, "walk"); c.restore();
+      const shoulder = y - sc * 8.3, edge = k % 2 ? 78 : 22;
+      c.save(); c.globalAlpha *= (window.wilderFilmRail?.complete ? cordOpacity(p) : 0); c.lineWidth = cordWidth(W) / u; c.strokeStyle = FRIENDS[k];
+      c.beginPath();
+      if (row === 0) { c.moveTo(edge, 0); c.bezierCurveTo(edge, 26, edge, shoulder + 11, x, shoulder); }
+      else { c.moveTo(k % 2 ? 100 : 0, 45); c.bezierCurveTo(edge, 45, edge, shoulder + 13, x, shoulder); }
+      c.stroke(); c.restore();
+      c.save(); c.globalAlpha *= 1 - span(0.85, 1, p); fig(x, y, sc, FRIENDS[k], k, "walk"); c.restore();
     }
   }
 
@@ -224,7 +265,7 @@
     W = stage.clientWidth; H = stage.clientHeight;
     cv.width = W * dpr; cv.height = H * dpr;
   }
-  let visible = false, raf = 0;
+  let visible = false, raf = 0, lastProgress = -1;
   function schedule() {
     if (visible && !raf) raf = requestAnimationFrame(frame);
   }
@@ -235,52 +276,103 @@
   addEventListener("resize", schedule);
   still.addEventListener("change", schedule);
   const N = PHOTOS.length;
+  // Four cords on every screen. In landscape they form two pairs of clotheslines.
+  function garland(wide) {
+    const columns = wide ? 2 : 1, rows = 4 / columns;
+    const margin = W * 0.04, gutter = W * 0.04, width = (W - 2 * margin - (columns - 1) * gutter) / columns;
+    const small = Math.min(width / 4.55, H * 0.60 / rows / 1.05);
+    const gap = small * 1.02 + H * 0.023, firstY = H * 0.40 - ((rows - 1) * gap + small) / 2;
+    const lines = FRIENDS.map((color, i) => ({
+      color, left: margin + (i % columns) * (width + gutter), width,
+      top: firstY + Math.floor(i / columns) * gap, dip: small * 0.14,
+    }));
+    return {small, lines};
+  }
+  const sag = (line, u) => line.top + Math.sin(u * Math.PI) * line.dip;
+  function hangCord(line, p) {
+    if (p <= 0) return;
+    c.beginPath(); c.moveTo(line.left, line.top);
+    for (let j = 1; j <= 32; j++) {
+      const u = p * j / 32;
+      c.lineTo(line.left + line.width * u, sag(line, u));
+    }
+    c.strokeStyle = line.color; c.lineWidth = cordWidth(W); c.lineCap = "round"; c.stroke();
+    oval(line.left, line.top, 2.8, 2.8, "#8f7056");
+    if (p > 0.99) oval(line.left + line.width, line.top, 2.8, 2.8, "#8f7056");
+  }
+
+  // Let the colours return with their owners at the fire. As the friends' picture lifts,
+  // each loose end reaches a wall pin and pays out the line the other photographs will hang on.
+  function unspool(q, lines, x, y, w, rot) {
+    if (q <= 0.675 || q >= 0.845) return;
+    const cs = Math.cos(rot), sn = Math.sin(rot);
+    for (const [px, py, color, k] of campRing) {
+      if (k >= FRIENDS.length) continue;
+      const offset = k * 0.007, p = ease(span(0.675 + offset, 0.756 + offset, q));
+      if (!p) continue;
+      const scale = seatedScale(py);
+      const localX = w * (-0.45 + 0.009 * (px - scale * 0.6));
+      const localY = -paperHeight(w) / 2 + w * (0.05 + 0.009 * (py - scale * 7));
+      const x0 = x + cs * localX - sn * localY, y0 = y + sn * localX + cs * localY;
+      const line = lines[k], x3 = line.left, y3 = line.top;
+      const x1 = x0 + (k === 2 ? 1 : -1) * w * (0.29 + k * 0.025), y1 = y0 - w * 0.12;
+      const x2 = x3 - Math.min(W * 0.036, 24), y2 = mix(y0, y3, 0.65);
+      c.save(); c.globalAlpha *= 1 - ease(span(0.779 + offset, 0.824 + offset, q));
+      c.beginPath(); c.moveTo(x0, y0);
+      // de Casteljau subdivision gives the exact prefix of the curve at the current scroll position.
+      const ax = mix(x0, x1, p), ay = mix(y0, y1, p), bx = mix(x1, x2, p), by = mix(y1, y2, p);
+      const cx = mix(x2, x3, p), cy = mix(y2, y3, p), dx = mix(ax, bx, p), dy = mix(ay, by, p);
+      c.bezierCurveTo(ax, ay, dx, dy, mix(dx, mix(bx, cx, p), p), mix(dy, mix(by, cy, p), p));
+      c.strokeStyle = color; c.lineWidth = cordWidth(W); c.lineCap = "round"; c.stroke(); c.restore();
+    }
+  }
   // Part 2 deals photos from q 0.2 to 0.62, fast; the fire photo lands at 0.66; at 0.8 they hang up.
   const dealAt = k => k < N - 1 ? 0.2 + k * 0.035 : 0.62;
-  function frame(now) {
+  function frame() {
     raf = 0;
     if (!visible) return;
-    const r = sec.getBoundingClientRect();
-    if (stage.clientWidth !== W || stage.clientHeight !== H) layout();
-    const q = still.matches ? 1 : clamp(-r.top / Math.max(1, r.height - innerHeight));
-    const t = still.matches ? 0 : now / 1000;
+    const q = progress(sec.getBoundingClientRect()), t = q * 12;
+    const resized = stage.clientWidth !== W || stage.clientHeight !== H || dpr !== Math.min(devicePixelRatio || 1, 2);
+    if (q === lastProgress && !resized) return;
+    if (resized) layout();
+    lastProgress = q;
     c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+    c.lineCap = "round"; c.lineJoin = "round";
     // 1. The door (fades as the first photo lands on it).
     const doorFade = 1 - span(0.2, 0.26, q);
-    if (doorFade > 0) { c.save(); c.globalAlpha = doorFade; c.fillStyle = "#f2e5cf"; c.fillRect(0, 0, W, H); doors(q, t); c.restore(); }
+    if (doorFade > 0) { c.save(); c.globalAlpha = doorFade; c.fillStyle = "#f2e5cf"; c.fillRect(0, 0, W, H); doors(q); c.restore(); }
     // 2-4. The photos: dealt onto the pile, then flown up onto the strings.
     const wide = W > H * 1.1, big = Math.min(W * (wide ? 0.42 : 0.8), H * 0.62 / 0.88);
-    const perRow = wide ? 7 : 4, rows = Math.ceil(N / perRow), small = Math.min(W / (perRow + 0.9), H * 0.6 / rows / 0.88);
+    const {small, lines} = garland(wide);
     const hang = ease(span(0.76, 0.92, q));
-    // The strings, in the four friends' colours, drawn in as the photos go up.
-    const rowGap = small * 0.94 + H * 0.03, stringY = j => H * 0.4 - (rows * rowGap) / 2 + j * rowGap;
-    const sag = (j, x) => stringY(j) + Math.sin(Math.PI * x / W) * H * 0.025 + Math.sin(t * 0.8 + j) * 1.2;
-    if (hang > 0) for (let j = 0; j < rows; j++) {
-      c.save(); c.globalAlpha = hang; c.beginPath();
-      for (let x = 0; x <= W * hang; x += 8) x ? c.lineTo(x, sag(j, x)) : c.moveTo(x, sag(j, x));
-      c.lineWidth = 2; c.strokeStyle = FRIENDS[j % 4]; c.stroke(); c.restore();
-    }
+    lines.forEach((line, i) => hangCord(line, ease(span(0.756 + i * 0.007, 0.837 + i * 0.007, q))));
     for (let k = 0; k < N; k++) {
       const d = ease(span(dealAt(k), dealAt(k) + (k < N - 1 ? 0.04 : 0.05), q));
       if (d <= 0) continue;
       // Only the top few photos of the pile need drawing until they are hung up.
-      if (hang <= 0 && k < N - 1 && dealAt(k + 4) <= q && k !== N - 1) continue;
+      if (hang <= 0 && k + 4 < N && dealAt(k + 4) <= q) continue;
       const jx = (rand(k) - 0.5) * W * 0.06, jy = (rand(k + 9) - 0.5) * H * 0.04, jr = (rand(k + 3) - 0.5) * 0.16;
       const fromX = W * (k % 2 ? 1.35 : -0.35), fromY = H * 1.2;
       let x = mix(fromX, W / 2 + jx, d), y = mix(fromY, H * 0.42 + jy, d), rot = mix(k % 2 ? 0.8 : -0.8, jr, d), w = big * (k === N - 1 ? 1.08 : 1);
-      if (hang > 0) {
-        const hk = ease(clamp(hang * 1.6 - (k / N) * 0.6));
-        const col = k % perRow, row = Math.floor(k / perRow), inRow = Math.min(perRow, N - row * perRow);
-        const gx = W / 2 + (col - (inRow - 1) / 2) * (W / (perRow + 0.6)), gy = sag(row, W / 2 + (col - (inRow - 1) / 2) * (W / (perRow + 0.6)));
-        x = mix(x, gx, hk); y = mix(y, gy + small * 0.48, hk); w = mix(w, small, hk);
-        rot = mix(rot, 0.06 * Math.sin(t * 1.1 + k * 1.7), hk);
-        if (hk > 0.6) { c.save(); c.globalAlpha = span(0.6, 1, hk); box(gx - 2, gy - 3, 4, 7, "#8f7056", 1); c.restore(); }
-      }
+      const hk = ease(clamp(hang * 1.6 - (k / N) * 0.6));
+      const group = k < 4 ? 0 : 1 + Math.floor((k - 4) / 3), line = lines[group];
+      const slot = k < 4 ? k : (k - 4) % 3, u = (slot + 0.5) / (group === 0 ? 4 : 3);
+      const gx = line.left + u * line.width, gy = sag(line, u);
+      const angle = 0.075 * Math.sin(t + k * 1.7), half = paperHeight(small) / 2;
+      x = mix(x, gx - Math.sin(angle) * half, hk); y = mix(y, gy + Math.cos(angle) * half, hk);
+      w = mix(w, small, hk); rot = mix(rot, angle, hk);
       photo(k, x, y, w, rot, t);
+      if (k === N - 1) unspool(q, lines, x, y, w, rot);
+      if (hk > 0.92) {
+        c.save(); c.globalAlpha = ease(span(0.92, 1, hk));
+        c.translate(gx, gy); c.rotate(angle); box(-2.2, -3.2, 4.4, 8, "#9d704d", 0.9);
+        box(-1.5, -2.7, 1.4, 6, "#d4ad80", 0.7); c.restore();
+      }
     }
     // The words, one part at a time.
     const show = [span(0.04, 0.12, q), span(0.24, 0.32, q), span(0.64, 0.7, q), span(0.82, 0.9, q)];
     parts.forEach((el, i) => { const a = ease(show[i]); el.style.opacity = String(0.12 + 0.88 * a); });
-    if (!still.matches) schedule();
   }
+  addEventListener("scroll", schedule, {passive: true});
+  addEventListener("wilder:railchange", schedule);
 })();
