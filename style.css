@@ -107,7 +107,7 @@
 #wilder-press .wp-phone[hidden] { display: none; }
 #wilder-press .wp-phone-bar { display: flex; align-items: center; gap: 7px; color: #e9f3ec; font-size: 12px; font-weight: 650;
   letter-spacing: .04em; text-transform: uppercase; padding: 3px 8px 8px; }
-#wilder-press .wp-phone-bar i { width: 16px; height: 16px; background: var(--mark, url("film/wilder.svg")) center/contain no-repeat;
+#wilder-press .wp-phone-bar i { width: 16px; height: 16px; background: url("film/wilder.svg") center/contain no-repeat;
   filter: brightness(0) invert(1); }
 #wilder-press .wp-phone-screen { background: #f8f1e4; border-radius: 18px; padding: 14px 15px 15px; min-height: 150px; }
 #wilder-press .ph-k { margin: 0; font-size: 11.5px; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; color: #2f7d5d; }
@@ -212,10 +212,9 @@ body { color-scheme: light; background: #f2e5cf; }
 /* The calendar assembles as it enters below the four rooms. The chapter rail arrives last. */
 #wilder-press .wp-art { opacity: clamp(0, calc(var(--build, 1) / .4), 1);
   translate: 0 calc((1 - clamp(0, calc(var(--build, 1) / .4), 1)) * 28px); }
-#wilder-press .wp-art canvas[data-layer="calendars"] { filter: opacity(clamp(0, calc((var(--build, 1) - .25) / .3), 1));
-  translate: 0 calc((1 - clamp(0, calc((var(--build, 1) - .25) / .3), 1)) * -36px); }
-#wilder-press .wp-copy h1 { opacity: clamp(0, calc((var(--build, 1) - .45) / .25), 1); }
-#wilder-press .wp-narration { opacity: clamp(0, calc((var(--build, 1) - .58) / .22), 1); }
+/* The calendars no longer fade in here: calendars.js lowers each one on its friend's thread. */
+#wilder-press .wp-copy h1 { opacity: clamp(0, calc((var(--build, 1) - .58) / .22), 1); }
+#wilder-press .wp-narration { opacity: clamp(0, calc((var(--build, 1) - .68) / .2), 1); }
 #wilder-press .wp-copy .wp-location { opacity: clamp(0, calc((var(--build, 1) - .66) / .2), 1); }
 #wilder-press .wp-phone { opacity: calc(var(--shot-ink, 1) * clamp(0, calc((var(--build, 1) - .7) / .2), 1)); }
 #wilder-press .wp-transport, #wilder-press .wp-art-caption { opacity: clamp(0, calc((var(--build, 1) - .8) / .2), 1); }
@@ -378,8 +377,9 @@ body { background-color: #f4eee2; }
 .welcome-cta { display: inline-flex; align-items: center; gap: 20px; padding: 14px 22px; background: #34202a; color: #fffaf3; border-radius: 100px; text-decoration: none; font-size: 17px; line-height: 1.3; font-weight: 600; }
 .welcome-cta:hover { background: #5b2b40; }
 .welcome-action p { margin: 10px 0 0; color: #63534c; font-size: 13px; line-height: 1.4; }
-.welcome-agency { margin-top: 16px; }
-.welcome-agency .survey-name { display: inline-block; max-width: 100%; }
+/* The agency survey is a quiet text link under the main button, not a second pill. */
+.welcome-agency { display: inline-block; margin-top: 14px; color: #34202a; font-size: 16px; font-weight: 550; text-decoration: underline; text-underline-offset: .25em; text-decoration-color: #EC4274; }
+.welcome-agency:hover { color: #5b2b40; }
 .welcome-grid :is(button,a):focus-visible, .welcome-nav a:focus-visible { outline: 3px solid #2b7051; outline-offset: 3px; }
 #app-preview { position: relative; isolation: isolate; min-width: 0; border-radius: 24px; background: #e4d7ba url("img/preview-harbour.webp") center/cover no-repeat; }
 #app-preview .tabs5 { --stock: #f4eee2; }
@@ -419,3 +419,9 @@ body { background-color: #f4eee2; }
   .welcome-grid { gap: 5px; padding-block-start: 10px; }
   .welcome-copy { padding: 4px 0; }
 }
+
+/* The story reads as one piece: the chapter names, the scene picker and its arrows are gone. The four
+   coloured lines along the bottom stay, because they are the friends' threads running on through the film. */
+#wilder-press .wp-chapters button { visibility: hidden; }
+#wilder-press .wp-scene-tools { visibility: hidden; }
+#wilder-press .wp-transport { background: transparent; pointer-events: none; }

@@ -272,7 +272,10 @@
     // The survey above the film can expand. Read the current track origin before seeking.
     measure();
     const y=scrollY();
+    const builtBefore=window.wilderBuild;
     build();
+    // The calendars are lowered on their threads while the board arrives: redraw them as it moves.
+    if(window.wilderBuild!==builtBefore)lastKey='';
     root.classList.toggle('wp-past',y>start+distance+stage.offsetHeight*.5);
     if(playing||exportPosition!==null)return;
     const travelled=y-start;
@@ -291,7 +294,7 @@
   }
   function pause(){
     if(!playing)return;
-    playing=false;cancelAnimationFrame(playFrame);play.setAttribute('aria-pressed','false');play.textContent=playLabel;root.classList.remove('wp-playing');lastKey='';
+    playing=false;cancelAnimationFrame(playFrame);if(play){play.setAttribute('aria-pressed','false');play.textContent=playLabel;}root.classList.remove('wp-playing');lastKey='';
     render(position);
   }
   function playFilm(replay=false){
@@ -299,7 +302,7 @@
     measure();
     if(playing){pause();if(!replay)return;}
     if(replay||position>.994)go('idea',0);
-    readerOverride=true;playing=true;root.classList.add('wp-playing');play.textContent='Pause film';play.setAttribute('aria-pressed','true');lastKey='';
+    readerOverride=true;playing=true;root.classList.add('wp-playing');if(play){play.textContent='Pause film';play.setAttribute('aria-pressed','true');}lastKey='';
     from=position;started=performance.now();
     function advance(time){
       const f=clamp(from+(time-started)/(total*1000));
@@ -328,13 +331,14 @@
     else{human();go('group-chat',.46,reduced.matches?'instant':'smooth');}
   };
   cue.onclick=()=>{human();go('dates',.78,reduced.matches?'instant':'smooth');};
-  play.onclick=()=>playFilm();one('.wp-replay').onclick=()=>playFilm(true);
+  if(play)play.onclick=()=>playFilm();one('.wp-replay').onclick=()=>playFilm(true);
   groups.forEach((b,i)=>b.onclick=()=>jump(i===0?'dates':i===2?'bureau':i===4?'tickets':i===5?'mountains':route.find(s=>s.group===i).id));
   picker.onchange=()=>jump(picker.value);
   function step(dir){const ix=route.findIndex(s=>s.id===active);const s=route[ix+dir];if(s)jump(s.id);}
   one('.wp-previous').onclick=()=>step(-1);one('.wp-next').onclick=()=>step(1);
-  one('.wp-brand').onclick=e=>{e.preventDefault();jump('idea',0);};
-  one('.wp-how').onclick=e=>{
+  const brand=one('.wp-brand');if(brand)brand.onclick=e=>{e.preventDefault();jump('idea',0);};
+  const howLink=one('.wp-how');
+  if(howLink)howLink.onclick=e=>{
     const how=embedded?one('#how'):document.getElementById('how');
     if(!how)return;
     e.preventDefault();human();

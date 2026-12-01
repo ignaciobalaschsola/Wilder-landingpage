@@ -749,64 +749,11 @@
     stamp(c,w*(p?.937:.875),h*.884,u*(p?.75:.92));
     pot(c,w*(p?.002:.02),counter+h*.048,u*.63);
   }
-  function calendarWall(c,w,h,wall,t) {
-    const p=w/h<.92,u=Math.min(w/(p?465:1150),h/(p?760:730));
-    flatWall(c,w,h);
-    const s=wall?.scale||Math.min(w/715,h/535);
-    const ax=Number.isFinite(wall?.x)?wall.x:w/2-380*s,ay=Number.isFinite(wall?.y)?wall.y:h*.61-216*s;
-    const boardLeft=ax+50*s, boardRight=ax+710*s;
-    // A skirting board meets the oak floor. The close-up shows nearby furniture in the same room.
-    const floorY=Math.max(h*.818,Math.min(h*.942,ay+421*s+15*u));
-    rect(c,0,h*.742,w,floorY-h*.742,'#e2c8a7');
-    rect(c,0,floorY-9*u,w,9*u,'#d9bd98');
-    line(c,[[0,floorY-9*u],[w,floorY-9*u]],'#f0d9b7',1.8*u);
-    rect(c,0,floorY,w,h-floorY,gradient(c,0,floorY,0,h,[[0,'#c5a786'],[1,'#d3b693']]));
-    for(let i=-2;i<12;i++)line(c,[[w*i/9,floorY],[w*(i/7-.13),h]],'#ad8e703a',.9*u);
-    if(!p){
-      const sw=Math.min(w*.42,h*.79),sh=sw*.39;
-      sofa(c,-sw*.44,h*1.075-sh,sw,sh);
-      familyPrint(c,Math.min(boardLeft-65*u,w*.105),h*.49,u*.77,-.035);
-      if(boardRight<w*.91)apartmentWindow(c,Math.max(boardRight+w*.06,w*.88),h*.255,w*.20,h*.42,u*.84);
-    }else{
-      const sw=w*.78,sh=sw*.39;
-      sofa(c,-sw*.45,h*1.025-sh,sw,sh);
-      const tableX=w*.91,tableY=h*.925,tableW=w*.265;
-      rect(c,tableX-tableW*.42,tableY,tableW*.065,h-tableY,'#987653');
-      rect(c,tableX+tableW*.37,tableY,tableW*.060,h-tableY,'#886a50');
-      ellipse(c,tableX,tableY,tableW*.53,tableW*.085,'#997658');
-      ellipse(c,tableX,tableY-3*u,tableW*.55,tableW*.087,'#cfac82');
-      plant(c,tableX,tableY-5*u,Math.min(u*.76,h*.075/107));
-    }
-    at(c,ax,ay,s,()=>{
-      const x=50,y=7,bw=660,bh=412;
-      // Two small picture tabs hook the frame to the wall above the cork.
-      for(const px of [x+78,x+bw-78]){
-        rect(c,px-4,y-5,8,11,'#9b8764',2);
-        ellipse(c,px,y-2,1.55,1.55,'#76634a');
-      }
-      // A shadow on the wall, bevelled ash frame, inset cork and a shallow lower ledge.
-      rect(c,x+4,y+9,bw+1,bh+2,'#7a644d24',4);
-      rect(c,x+2,y+5,bw+1,bh+2,'#80634a34',4);
-      rect(c,x,y,bw,bh,'#a47b55',4);
-      rect(c,x+2,y+2,bw-4,bh-5,'#d3b087',3);
-      rect(c,x+8,y+8,bw-16,bh-16,'#986f4b',1.5);
-      rect(c,x+11,y+11,bw-22,bh-23,gradient(c,x+11,y+8,x+bw,y+bh,[[0,'#c1a77f'],[.46,'#d0b78e'],[1,'#bea27a']]),1);
-      for(let i=0;i<430;i++){
-        const xx=x+13+rand(i+402)*(bw-26),yy=y+13+rand(i+914)*(bh-27);
-        line(c,[[xx,yy],[xx+1.3+rand(i+43)*2.1,yy+.5]],i%3?'#f5dfb436':'#8e704335',.80);
-      }
-      for(let i=0;i<3;i++){
-        const inset=2+i*2;
-        line(c,[[x+6,y+inset],[x+bw-4,y+inset]],i===1?'#ede0b6':'#b59470',.7);
-        line(c,[[x+inset,y+5],[x+inset,y+bh-5]],i===1?'#ead0aa':'#ba9671',.8);
-      }
-      for(const sx of [x+7,x+bw-7])for(const sy of [y+6,y+bh-6]){
-        ellipse(c,sx+.5,sy+.6,1.9,1.9,'#805f47');ellipse(c,sx,sy,1.6,1.6,'#dfc28a');
-        line(c,[[sx-.7,sy+.6],[sx+.7,sy-.6]],'#9f8057',.62);
-      }
-      rect(c,x-2,y+bh-4,bw+4,5,'#a77c55',1.6);
-      line(c,[[x-1,y+bh-4],[x+bw+1,y+bh-4]],'#e4c49b',1.2);
-    });
+  // Behind the calendars there is no room: nobody's home is the meeting place. The layer stays
+  // empty, so the page's own paper shows through and the rooms above flow into the board with no edge.
+  // (Until 1 Dec 2026 this drew a living room with a cork board, a sofa and a window.)
+  function calendarWall(c,w,h) {
+    c.clearRect(0,0,w,h);
   }
   function drawWilderRoom(canvas,{place='office',t=0,drift=0,light=.5,phase=0,wall,pan=0}={}) {
     const w=canvas.clientWidth,h=canvas.clientHeight;

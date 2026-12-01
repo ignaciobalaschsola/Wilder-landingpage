@@ -1,0 +1,240 @@
+# Restructure of landingpage.wildertrips.app into four tabs (Ignacio's ask, 1 Dec 2026).
+# Screenshots of today's page were taken at 1440x900 after pulling Akiki's 16 commits of 1 Dec.
+title: Wilder landing page in four tabs
+summary: >
+  Today the page is one 33,700-pixel scroll: the hero with the app preview and surveys, then the W, the four friends'
+  rooms, the calendar board, the trip film, the survey results and the mission. The plan splits it into four tabs
+  under one header: Home (the hero, cleaned up), Story (the W to the doors opening, as one continuous animation),
+  Research (the survey results) and Team. The app's Calendar screen is redrawn as the real month grid, and the
+  calendars now leave the friends' phones along their threads and line up on plain paper, not in a room.
+kind: change
+stage: proposed
+project_path: /Users/ignaciobalaschsola/Documents/Wilder/Wilder-landingpage
+before: One long page of 33,700 pixels (about 37 screens); the story is cut by a floating header and a chapter bar.
+
+glance:
+  headline: Four tabs under one header; Home is the cleaned hero, Story is one unbroken animation from the W to the doors.
+  hero: tabs
+  numbers:
+    - {value: "4", label: "tabs: Home, Story, Research, Team (today: 1 page of about 37 screens)"}
+    - {value: "3", label: "small lines removed from Home (study details, ':)', the caption under the phone)"}
+    - {value: "12", label: "story beats in one scroll, with no header or chapter bar in between"}
+  ask: Four separate pages (real addresses like /story) rather than one page that swaps views?
+
+places:
+  - {id: home, name: "Home  /", device: pc, note: "the hero"}
+  - {id: story, name: "Story  /story", device: pc, note: "W to the doors"}
+  - {id: research, name: "Research  /research", device: pc, note: "survey totals"}
+  - {id: team, name: "Team  /team", device: pc, note: "Ignacio, Akiki, Pep"}
+lanes: [what a visitor sees, the code behind it]
+
+panels:
+  - id: tabs
+    kind: free
+    title: One header, four tabs
+    height: 330
+    html: '<svg viewBox="0 0 760 300" width="760" role="img" aria-label="Browser with the Wilder header and four tabs; under each tab a thumbnail of its page"><rect x="10" y="10" width="740" height="280" rx="14" fill="#F2E5CF" stroke="#2B1A1F" stroke-width="2"/><circle cx="30" cy="28" r="5" fill="#C4543F"/><circle cx="46" cy="28" r="5" fill="#C2862A"/><circle cx="62" cy="28" r="5" fill="#3E8E5E"/><g font-family="Outfit, sans-serif"><text x="34" y="72" font-size="22" font-weight="800" fill="#EC4274">W</text><text x="58" y="72" font-size="22" font-weight="800" fill="#2B1A1F">Wilder</text><g font-size="15" fill="#2B1A1F"><text x="420" y="70" font-weight="800">Home</text><rect x="418" y="76" width="44" height="3" fill="#EC4274"/><text x="485" y="70">Story</text><text x="550" y="70">Research</text><text x="640" y="70">Team</text></g><line x1="30" y1="92" x2="730" y2="92" stroke="#2B1A1F" stroke-opacity=".25"/><g font-size="12" fill="#2B1A1F"><rect x="30" y="110" width="160" height="150" rx="10" fill="#FBF4E8" stroke="#2B1A1F" stroke-opacity=".3"/><text x="42" y="140" font-size="20" font-weight="800">Trips,</text><text x="42" y="162" font-size="20" font-weight="800">friends,</text><text x="42" y="184" font-size="20" font-weight="800" fill="#EC4274" text-decoration="line-through">hassle.</text><rect x="42" y="200" width="70" height="16" rx="8" fill="#2B1A1F"/><rect x="132" y="128" width="46" height="90" rx="8" fill="#2B1A1F"/><rect x="136" y="132" width="38" height="82" rx="5" fill="#FBF4E8"/><text x="42" y="250">Home: hero + phone</text><rect x="205" y="110" width="160" height="150" rx="10" fill="#FBF4E8" stroke="#2B1A1F" stroke-opacity=".3"/><path d="M225 135 l15 45 l12 -30 l12 30 l15 -45" fill="none" stroke="#EC4274" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M285 135 c30 0 40 20 40 50 M290 140 c25 0 32 18 32 46" stroke="#648DE2" fill="none" stroke-width="2"/><rect x="300" y="190" width="24" height="18" fill="#F59A6B" opacity=".7"/><rect x="330" y="190" width="24" height="18" fill="#6BC4C0" opacity=".7"/><text x="217" y="250">Story: W to the doors</text><rect x="380" y="110" width="160" height="150" rx="10" fill="#FBF4E8" stroke="#2B1A1F" stroke-opacity=".3"/><rect x="395" y="130" width="90" height="12" rx="6" fill="#3FA77D"/><rect x="395" y="150" width="120" height="12" rx="6" fill="#3FA77D" opacity=".6"/><rect x="395" y="170" width="60" height="12" rx="6" fill="#3FA77D" opacity=".4"/><rect x="395" y="190" width="100" height="12" rx="6" fill="#EC4274" opacity=".6"/><text x="392" y="250">Research: survey totals</text><rect x="555" y="110" width="160" height="150" rx="10" fill="#FBF4E8" stroke="#2B1A1F" stroke-opacity=".3"/><circle cx="590" cy="160" r="18" fill="#648DE2" opacity=".5"/><circle cx="635" cy="160" r="18" fill="#F59A6B" opacity=".5"/><circle cx="680" cy="160" r="18" fill="#6BC4C0" opacity=".5"/><text x="577" y="200" font-size="10">Ignacio · Akiki · Pep</text><text x="567" y="250">Team: who builds it</text></g></g></svg>'
+    caption: "The same header on all 4 pages; the tab you are on is underlined in pink. The story loads its 2.4 MB of drawings only on /story."
+
+  - id: where
+    kind: map
+    title: Which files each tab uses
+    main: [header, home-page, story-page, research-page, team-page]
+    caption: "4 HTML pages share 1 header and 1 stylesheet; Akiki's app preview stays on Home, the film and mission move to Story."
+
+  - id: home-clean
+    kind: free
+    title: "Home: the first screen, minus the small text"
+    height: 300
+    html: '<svg viewBox="0 0 760 270" width="760" role="img" aria-label="Home before and after: three small lines struck out"><g font-family="Outfit, sans-serif" fill="#2B1A1F"><text x="10" y="22" font-size="15" font-weight="800">Stays</text><g font-size="13"><text x="10" y="50">Header: Wilder · Home · Story · Research · Team</text><text x="10" y="74">Trips, friends, <tspan fill="#EC4274" text-decoration="line-through">hassle.</tspan></text><text x="10" y="98">"Find dates your friends can make. Choose a trip…"</text><text x="10" y="122">[ Take the traveller survey → ]  (the one big button)</text><text x="10" y="146">Work in travel? Take the agency survey →  (a text link)</text><text x="10" y="170">The interactive phone on the harbour drawing</text><text x="10" y="194">Leave a thought?  (kept, as a quiet link)</text></g><text x="420" y="22" font-size="15" font-weight="800" fill="#C4543F">Goes</text><g font-size="13" fill="#6b5a5e"><text x="420" y="50" text-decoration="line-through">Your last group trip · KTH study · 7 min · Ages 18+</text><text x="420" y="74" text-decoration="line-through">We’d appreciate it :)</text><text x="420" y="98" text-decoration="line-through">Your friends’ calendars stay private. Wilder</text><text x="420" y="114" text-decoration="line-through">suggests dates the group can share.</text><text x="420" y="138" text-decoration="line-through">Try dates · Play film · Results (old header)</text></g><text x="10" y="240" font-size="12" fill="#3E8E5E">Landing-page guides agree: one headline, one main button, a picture of the product; everything else is secondary.</text></g></svg>'
+    caption: "4 things go (3 small lines and the old 3-link header); the agency survey becomes a text link so there is 1 main button."
+
+  - id: calendar-fix
+    kind: free
+    title: "The app's Calendar screen: from 3 date chips to the real month grid"
+    height: 400
+    html: '<svg viewBox="0 0 760 370" width="760" role="img" aria-label="Left: today 3 date chips and a photo. Right: a full July grid with four colours"><g font-family="Outfit, sans-serif" fill="#2B1A1F"><text x="40" y="20" font-size="14" font-weight="800">Today</text><rect x="40" y="30" width="200" height="330" rx="26" fill="#2B1A1F"/><rect x="48" y="38" width="184" height="314" rx="20" fill="#FBF4E8"/><text x="60" y="68" font-size="15" font-weight="800">When could you go?</text><rect x="60" y="80" width="50" height="30" rx="6" fill="none" stroke="#2B1A1F" stroke-opacity=".3"/><rect x="115" y="80" width="50" height="30" rx="6" fill="none" stroke="#2B1A1F" stroke-opacity=".3"/><rect x="170" y="80" width="50" height="30" rx="6" fill="none" stroke="#2B1A1F" stroke-opacity=".3"/><rect x="60" y="120" width="160" height="80" rx="8" fill="#9AB3A5"/><text x="60" y="230" font-size="11" fill="#6b5a5e">a big empty area below</text><text x="270" y="190" font-size="28" fill="#EC4274">→</text><text x="330" y="20" font-size="14" font-weight="800">After (the 30 Nov app design)</text><rect x="330" y="30" width="200" height="330" rx="26" fill="#2B1A1F"/><rect x="338" y="38" width="184" height="314" rx="20" fill="#FBF4E8"/><rect x="350" y="50" width="160" height="22" rx="11" fill="#eadfcc"/><rect x="352" y="52" width="80" height="18" rx="9" fill="#FBF4E8"/><text x="362" y="65" font-size="10" font-weight="700">Availability</text><text x="440" y="65" font-size="10">Where I’ll be</text><text x="350" y="94" font-size="14" font-weight="800">July 2027</text><g id="grid"></g><g font-size="9" fill="#2B1A1F"><rect x="350" y="104" width="20" height="20" rx="4" fill="#eee"/><rect x="373" y="104" width="20" height="20" rx="4" fill="#eee"/><rect x="396" y="104" width="20" height="20" rx="4" fill="#eee"/><rect x="419" y="104" width="20" height="20" rx="4" fill="#eee"/><rect x="442" y="104" width="20" height="20" rx="4" fill="#5DB37F"/><rect x="465" y="104" width="20" height="20" rx="4" fill="#5DB37F"/><rect x="488" y="104" width="20" height="20" rx="4" fill="#5DB37F"/><rect x="350" y="127" width="20" height="20" rx="4" fill="#D9534F"/><rect x="373" y="127" width="20" height="20" rx="4" fill="#D9534F"/><rect x="396" y="127" width="20" height="20" rx="4" fill="#D9534F"/><rect x="419" y="127" width="20" height="20" rx="4" fill="#D9534F"/><rect x="442" y="127" width="20" height="20" rx="4" fill="#F0A04B"/><rect x="465" y="127" width="20" height="20" rx="4" fill="#5DB37F"/><rect x="488" y="127" width="20" height="20" rx="4" fill="#5DB37F"/><rect x="350" y="150" width="20" height="20" rx="4" fill="#eee"/><rect x="373" y="150" width="20" height="20" rx="4" fill="#eee"/><rect x="396" y="150" width="20" height="20" rx="4" fill="#F0A04B"/><rect x="419" y="150" width="20" height="20" rx="4" fill="#F0A04B"/><rect x="442" y="150" width="20" height="20" rx="4" fill="#eee"/><rect x="465" y="150" width="20" height="20" rx="4" fill="#4A7BD0"/><rect x="488" y="150" width="20" height="20" rx="4" fill="#4A7BD0"/><rect x="350" y="173" width="20" height="20" rx="4" fill="#4A7BD0"/><rect x="373" y="173" width="20" height="20" rx="4" fill="#4A7BD0"/><rect x="396" y="173" width="20" height="20" rx="4" fill="#eee"/><rect x="419" y="173" width="20" height="20" rx="4" fill="#eee"/><rect x="442" y="173" width="20" height="20" rx="4" fill="#5DB37F"/><rect x="465" y="173" width="20" height="20" rx="4" fill="#5DB37F"/><rect x="488" y="173" width="20" height="20" rx="4" fill="#5DB37F"/></g><rect x="338" y="250" width="184" height="102" rx="14" fill="#fff" stroke="#2B1A1F" stroke-opacity=".2"/><text x="352" y="272" font-size="12" font-weight="800">10 July</text><g font-size="10"><circle cx="358" cy="290" r="5" fill="#5DB37F"/><text x="368" y="294">Can travel</text><circle cx="440" cy="290" r="5" fill="#F0A04B"/><text x="450" y="294">Maybe</text><circle cx="358" cy="310" r="5" fill="#D9534F"/><text x="368" y="314">Busy</text><circle cx="440" cy="310" r="5" fill="#4A7BD0"/><text x="450" y="314">Travelling</text><text x="358" y="336">Clear</text></g><g font-size="12"><text x="560" y="110">Tap a day: the sheet slides up.</text><text x="560" y="132">Pick a colour: the day fills.</text><text x="560" y="154">Green Can travel · orange Maybe</text><text x="560" y="176">Red Busy · blue Travelling</text><text x="560" y="198">No legend, as the app spec says.</text><text x="560" y="230">Once 2 weekends are green,</text><text x="560" y="252">the phone shows "9–11 July works</text><text x="560" y="274">for you, Ana and Lea".</text></g></g></svg>'
+    caption: "Today: 3 chips, a photo and an empty half. After: the July grid in the app's 4 colours, a tap opens the day sheet, and 1 line shows the shared weekend."
+
+  - id: story-strip
+    kind: chart
+    chart: timeline
+    title: "Story: one camera, 12 beats, no seams"
+    x: ["0%", "10%", "20%", "30%", "40%", "50%", "60%", "70%", "80%", "90%", "100%"]
+    rows:
+      - {who: "The W is made", from: "0%", to: "10%", label: "Wilder's own opening"}
+      - {who: "Threads to 4 rooms", from: "10%", to: "20%", label: "the 4 friends on their phones"}
+      - {who: "Calendars line up", from: "20%", to: "30%", label: "on plain paper, see next panel"}
+      - {who: "Proposal, offers, checkout", from: "30%", to: "60%", label: "the film's middle"}
+      - {who: "Booked, the trip", from: "60%", to: "80%", label: "Lofoten"}
+      - {who: "Photos, mission, doors", from: "80%", to: "100%", label: "4 doors open"}
+    caption: "Removed inside Story: the floating 'Play film / Back to surveys' bar, the 6-chapter bar and the section edges; one scroll drives it all."
+
+  - id: transition
+    kind: free
+    title: "Rooms to calendars: the calendars travel out along each friend's thread"
+    height: 330
+    html: '<svg viewBox="0 0 780 300" width="780" role="img" aria-label="Four frames: rooms; phones glow; calendar strips slide along the threads; strips line up on plain paper"><g font-family="Outfit, sans-serif" fill="#2B1A1F" font-size="12"><g><rect x="10" y="30" width="180" height="200" rx="10" fill="#F2E5CF" stroke="#2B1A1F" stroke-opacity=".3"/><rect x="22" y="120" width="36" height="30" rx="3" fill="#B8CCE0"/><rect x="62" y="120" width="36" height="30" rx="3" fill="#EDB89A"/><rect x="102" y="120" width="36" height="30" rx="3" fill="#BFDCD3"/><rect x="142" y="120" width="36" height="30" rx="3" fill="#D3C3D5"/><text x="20" y="20" font-weight="800">1 · four rooms</text><text x="20" y="252">each friend on the phone</text></g><g><rect x="200" y="30" width="180" height="200" rx="10" fill="#F2E5CF" stroke="#2B1A1F" stroke-opacity=".3"/><rect x="212" y="130" width="36" height="30" rx="3" fill="#B8CCE0" opacity=".55"/><rect x="252" y="130" width="36" height="30" rx="3" fill="#EDB89A" opacity=".55"/><rect x="292" y="130" width="36" height="30" rx="3" fill="#BFDCD3" opacity=".55"/><rect x="332" y="130" width="36" height="30" rx="3" fill="#D3C3D5" opacity=".55"/><circle cx="230" cy="140" r="7" fill="#648DE2"/><circle cx="270" cy="140" r="7" fill="#F59A6B"/><circle cx="310" cy="140" r="7" fill="#6BC4C0"/><circle cx="350" cy="140" r="7" fill="#C8A52E"/><text x="210" y="20" font-weight="800">2 · phones light up</text><text x="210" y="252">the rooms sink and fade</text></g><g><rect x="390" y="30" width="180" height="200" rx="10" fill="#F2E5CF" stroke="#2B1A1F" stroke-opacity=".3"/><path d="M420 200 C430 120 470 110 480 70" stroke="#648DE2" fill="none" stroke-width="2"/><path d="M455 200 C460 140 480 120 490 80" stroke="#F59A6B" fill="none" stroke-width="2"/><path d="M500 200 C500 140 500 120 500 90" stroke="#6BC4C0" fill="none" stroke-width="2"/><path d="M540 200 C530 140 520 120 510 100" stroke="#C8A52E" fill="none" stroke-width="2"/><rect x="445" y="95" width="60" height="12" rx="3" fill="#648DE2" opacity=".7"/><rect x="455" y="125" width="60" height="12" rx="3" fill="#F59A6B" opacity=".7"/><rect x="470" y="150" width="60" height="12" rx="3" fill="#6BC4C0" opacity=".7"/><rect x="480" y="175" width="60" height="12" rx="3" fill="#C8A52E" opacity=".7"/><text x="400" y="20" font-weight="800">3 · strips ride the threads</text><text x="400" y="252">each week slides out of a phone</text></g><g><rect x="580" y="30" width="190" height="200" rx="10" fill="#F7EEDF" stroke="#2B1A1F" stroke-opacity=".3"/><g><rect x="600" y="80" width="150" height="16" rx="3" fill="#fff" stroke="#648DE2"/><rect x="600" y="104" width="150" height="16" rx="3" fill="#fff" stroke="#F59A6B"/><rect x="600" y="128" width="150" height="16" rx="3" fill="#fff" stroke="#6BC4C0"/><rect x="600" y="152" width="150" height="16" rx="3" fill="#fff" stroke="#C8A52E"/><rect x="684" y="74" width="62" height="100" rx="4" fill="#3FA77D" opacity=".3"/></g><text x="590" y="20" font-weight="800">4 · they line up</text><text x="590" y="200">plain paper, no room, no wall</text><text x="590" y="252">the shared weekend lights up</text></g></g></svg>'
+    caption: "No cut and no new room: the same 4 threads that drew the W carry 4 calendar strips, and the strips stack where the threads meet."
+
+  - id: pick-pages
+    kind: compare
+    title: Four pages, or one page that swaps views?
+    decision: pages
+    caption: "4 pages give real addresses (/story can be sent on WhatsApp) and Home stops loading the 2.4 MB story drawings."
+
+  - id: pick-backdrop
+    kind: compare
+    title: What is behind the calendars as they line up?
+    decision: backdrop
+    caption: "Plain paper keeps the 4 threads the only moving things, so the eye follows them from the 4 rooms to the board."
+
+explain:
+  problem:
+    text: "One page of about 37 screens: a visitor who only wants the survey results scrolls past a 40-second film, and the film itself is cut by bars and boxes."
+    picture: queue
+  idea: Four pages behind four header links, each doing one job; the story becomes one continuous animation.
+  like: "Like a film's website: a poster on the front page, the trailer on its own page."
+  stages:
+    - {name: Home, picture: home, says: "The hero, one main button, the interactive phone", parts: [home-page]}
+    - {name: Story, picture: camera, says: "The W to the doors, one scroll, no bars", parts: [story-page]}
+    - {name: Research, picture: chart, says: "Survey totals, privacy rules unchanged", parts: [research-page]}
+    - {name: Team, picture: people, says: "Ignacio, Akiki, Pep", parts: [team-page]}
+  before: "Header links jump down one long page; the story has a header, a chapter bar and a room behind the calendars."
+  after: "The header switches between 4 pages; the story never shows a bar, and the calendars meet on plain paper."
+  example:
+    name: A friend gets the link on WhatsApp
+    steps:
+      - {say: "Opens wildertrips.app: sees the headline, the phone and one button.", parts: [home-page]}
+      - {say: "Taps Story: the W draws itself, threads run to 4 rooms, calendars ride the threads and line up.", from: home-page, to: story-page, carry: box, value: "/story"}
+      - {say: "Taps Research: sees how many answered and what they picked.", from: story-page, to: research-page, carry: box, value: "/research"}
+  words:
+    - {word: tab, means: "a link in the header that opens one of the four pages"}
+    - {word: hero, means: "the first screen of a website, before any scrolling"}
+    - {word: svg, means: "a picture written as text, so it stays sharp at any size"}
+    - {word: json, means: "a plain-text data file that programs read"}
+    - {word: thread, means: "the four coloured lines, one per friend, that draw the W and run through the story"}
+
+components:
+  - id: header
+    name: Shared header
+    layer: screen
+    does: "Wilder mark + Home, Story, Research, Team; the current tab underlined. Same markup on all 4 pages."
+    where: home
+    lane: the code behind it
+    status: new
+  - id: home-page
+    name: Home (index.html)
+    layer: screen
+    does: "Akiki's hero and interactive phone, minus the 3 small lines; agency survey as a text link."
+    where: home
+    lane: what a visitor sees
+    status: changed
+    panel: home-clean
+  - id: calendar-screen
+    name: Calendar screen in the phone
+    layer: screen
+    does: "Month grid in the 4 app colours, tap a day for the day sheet, one line for the shared weekend."
+    where: home
+    lane: what a visitor sees
+    status: changed
+    panel: calendar-fix
+  - id: story-page
+    name: Story (story.html)
+    layer: screen
+    does: "The W opening, threads, rooms, calendar line-up, the film, the photos, the doors. No header bar, no chapter bar."
+    where: story
+    lane: what a visitor sees
+    status: changed
+    panel: story-strip
+  - id: lineup
+    name: Calendar line-up
+    layer: screen
+    does: "New transition: the rooms fade, each phone sends its week along its thread, the strips stack on plain paper."
+    where: story
+    lane: the code behind it
+    status: new
+    panel: transition
+  - id: research-page
+    name: Research (research.html)
+    layer: screen
+    does: "The survey board and totals as today; research.js and data/research.json unchanged."
+    where: research
+    lane: what a visitor sees
+    status: changed
+  - id: team-page
+    name: Team (team.html)
+    layer: screen
+    does: "3 people: photo, name, role, one line each. Published only with Ignacio's yes on the photos and lines."
+    where: team
+    lane: what a visitor sees
+    status: new
+
+connections:
+  - {from: header, to: home-page, what: link}
+  - {from: header, to: story-page, what: link}
+  - {from: header, to: research-page, what: link}
+  - {from: header, to: team-page, what: link}
+  - {from: story-page, to: lineup, what: scroll}
+
+decisions:
+  - id: pages
+    question: Four pages, or one page that swaps views?
+    chosen: Four separate HTML pages with the same header
+    options:
+      - name: Four separate HTML pages with the same header
+        pros: "Real addresses (/story, /research) to share; each page loads only its own scripts; back button just works; no build step needed on GitHub Pages."
+        cons: "The header markup is repeated 4 times (about 10 lines each)."
+      - name: One page, a script shows one view at a time (#story)
+        pros: "Header written once; switching tabs feels instant."
+        cons: "Loads the 2.4 MB story drawings even for Home; scroll animations break when hidden views are measured."
+      - name: A site generator (Eleventy or Astro)
+        pros: "Header in one shared file."
+        cons: "Adds a build step and a tool Akiki and Pep must learn, for 4 pages."
+    why: Static pages fit GitHub Pages as it is, and a story that is not loaded cannot slow down Home.
+    confidence: high
+    about: [header, home-page, story-page]
+    panel: pick-pages
+  - id: backdrop
+    question: What is behind the calendars as they line up?
+    chosen: "Plain paper: the rooms fade out and the threads carry the calendars"
+    options:
+      - name: "Plain paper: the rooms fade out and the threads carry the calendars"
+        pros: "Continuous with the W and the threads; nobody's room is privileged; the eye has one thing to follow."
+        cons: "Less scenery in that moment."
+      - name: Zoom into one friend's phone and line up inside the app
+        pros: "Shows the real app at work."
+        cons: "Picks one friend's phone, so it is again one person's space; the zoom is a cut."
+      - name: "A neutral shared place: a map of Europe with 4 pins"
+        pros: "Says the friends live apart."
+        cons: "A new scene to draw; competes with the Lofoten scenes later."
+    why: "Ignacio asked that the backdrop not be one of the friends' rooms, and that the change feel natural; the threads already link every scene."
+    confidence: medium
+    about: [lineup]
+    panel: pick-backdrop
+
+questions:
+  - id: team-content
+    ask: "Which photos and one-liners for the Team tab (Ignacio, Akiki, Pep)?"
+    default: "Drawn portraits in the film's style plus name and role (roles taken from the Wilder-planning README), shown to you before anything is published."
+  - id: akiki
+    ask: "Akiki pushed 16 commits to these same files today. Tell him before I move his hero into the new layout?"
+    default: "No message from me; I pull right before each push and keep his app preview untouched except the Calendar screen."
+  - id: agency-link
+    ask: "Agency survey: a plain text link under the main button, or keep it as a second dark button?"
+    default: Text link.
+
+files:
+  - index.html
+  - story.html
+  - research.html
+  - team.html
+  - site-header.css
+  - film/lineup.js
+  - tabs.js
+
+risks:
+  - text: "Akiki is changing index.html and style.css the same day, so pushes can clash."
+    mitigation: "Work in one pass, pull right before pushing, and keep his files' contents in place, only moved."
+  - text: "Old links to landingpage.wildertrips.app/#research stop pointing at the results."
+    mitigation: "A 3-line script on Home sends #research to /research and #how to the phone."

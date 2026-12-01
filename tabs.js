@@ -53,9 +53,8 @@
   });
   const calendar = frame.querySelector("[data-demo-calendar]");
   const offer = frame.querySelector("[data-demo-offer]");
-  const weeks = window.wilderCalendarWeeks;
   let initialTab = 0;
-  if (calendar && offer && weeks) {
+  if (calendar && offer && window.wilderCalendarDemo) {
     const calendarIndex = panels.indexOf(calendar.closest("li"));
     const tripsIndex = panels.indexOf(offer.closest("li"));
     const tripList = panels[tripsIndex].querySelector("[data-demo-trips]");
@@ -63,15 +62,12 @@
     const originalCaption = tripCaption.textContent;
     const seeOffer = calendar.querySelector("[data-see-offer]");
     const result = calendar.querySelector(".demo-result");
-    const dates = calendar.querySelector(".demo-dates");
     const title = calendar.querySelector("[data-demo-title]");
     const message = calendar.querySelector("[data-demo-message]");
     let dateLabel = "";
     initialTab = calendarIndex;
     calendar.hidden = false;
     panels[calendarIndex].querySelector(".tb-phone[role=img]").hidden = true;
-    panels[calendarIndex].querySelector(":scope > p").textContent =
-      "Your friends’ calendars stay private. Wilder suggests dates the group can share.";
 
     function showOffer(show) {
       offer.hidden = !show;
@@ -81,24 +77,19 @@
         : originalCaption;
     }
 
-    dates.addEventListener("change", event => {
-      const input = event.target;
-      const week = weeks[input.value];
-      if (!week || !input.checked) return;
-      const from = Number(input.dataset.from);
-      const to = Number(input.dataset.to);
-      // The visitor supplies their own sample dates. Compare with the other two
-      // characters' windows; only the resulting group proposal is shown.
-      const match = week.windows.slice(1).every(([start, end]) => start <= from && end >= to);
-      dateLabel = (week.first + from) + "–" + (week.first + to) + " July";
+    // The visitor marks their own days; preview-calendar.js says when they suit Ana and Lea too.
+    window.wilderCalendarDemo(calendar, ({match, dates, tried}) => {
+      dateLabel = dates;
+      result.hidden = !tried;
       result.dataset.state = match ? "match" : "miss";
-      title.textContent = match ? "A trip for all three" : "No shared weekend";
+      title.textContent = match ? dates + " works for everyone" : "No shared days yet";
       message.textContent = match
-        ? "Wilder can propose " + dateLabel + " for you, Ana and Lea."
-        : "There’s no trip for the whole group on " + dateLabel + ". Try another date range.";
+        ? "Wilder can propose " + dates + " to you, Ana and Lea."
+        : "Ana and Lea can’t make those days. Try the second weekend of July.";
       seeOffer.hidden = !match;
       showOffer(false);
-      tripList.dispatchEvent(new CustomEvent("wilder:shared-dates", {detail: match ? dateLabel : ""}));
+      tripList.dispatchEvent(new CustomEvent("wilder:shared-dates", {detail: match ? dates : ""}));
+      if (tried) requestAnimationFrame(() => result.scrollIntoView({block: "nearest", behavior: "smooth"}));
     });
 
     function openOffer() {
@@ -114,11 +105,6 @@
       showOffer(false);
       buttons[tripsIndex].focus({ preventScroll: true });
       tripList.dispatchEvent(new Event("wilder:show-shared-trip"));
-    });
-    document.querySelector("[data-try-dates]")?.addEventListener("click", event => {
-      if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
-        select(calendarIndex);
-      }
     });
   }
   const feedTab = picker.querySelector("#app-tab-feed");

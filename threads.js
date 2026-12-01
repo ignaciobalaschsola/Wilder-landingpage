@@ -170,6 +170,30 @@
     draw(start, curves, visibleTip, colors[k], pen);
   }
 
+  // While the calendar board is up, the first three friends' threads end at the knot on their own
+  // calendar (calendars.js lowers each strip on its thread). They come down the left of the board,
+  // each in its own lane, and hook into the knot from the left, so no thread crosses a calendar.
+  function toKnot(k, room, all, knot, pen) {
+    if (!room.onward) return;
+    const [sx, sy] = room.exit;
+    const floor = Math.max(...all.map(r => r.rect.bottom));
+    const hook = Math.min(H * .06, 30);
+    const gutter = knot.x - Math.min(40, W * .03) - k * Math.min(7, W * .012);
+    const collect = Math.min(floor + H * .09 + k * 3, knot.y - hook * 2);
+    if (collect <= sy) return;
+    const curves = [];
+    let x = sx;
+    if (Math.abs(sx - room.rect.left) < 1 || Math.abs(sx - room.rect.right) < 1) {
+      x = sx + (sx < W / 2 ? -1 : 1) * Math.min(W * .04, 25);
+      curves.push([x, sy, x, mix(sy, collect, .4), x, mix(sy, collect, .5)]);
+    }
+    const from = curves.length ? mix(sy, collect, .5) : sy;
+    curves.push([x, mix(from, collect, .55), gutter, mix(from, collect, .45), gutter, collect],
+      [gutter, mix(collect, knot.y, .5), gutter, knot.y - hook, gutter, knot.y - hook * .5],
+      [gutter, knot.y - hook * .1, mix(gutter, knot.x, .45), knot.y, knot.x, knot.y]);
+    draw([sx, sy], curves, mix(sy, knot.y + 1, room.onward), colors[k], pen);
+  }
+
   function fromFilm(k, lane, entry, tools, tip) {
     if (!entry || !entry.opacity) return;
     const y = lane.top + lane.height / 2, x = lane.right;
@@ -226,6 +250,7 @@
     if (!arrival && !outgoing && !leaving) return;
     const lanes = outgoing || leaving ? Array.from(film.querySelectorAll(".wp-cord-lane"), el => el.getBoundingClientRect()) : [];
     const entries = leaving ? window.wilderMissionCordEntry?.() : null;
+    const knots = outgoing ? window.wilderCalendarKnots?.() : null;
     const tools = leaving ? film.querySelector(".wp-scene-tools")?.getBoundingClientRect() : null;
     ctx.save();
     // The whole room blocks the incoming run. Its canvas owns the cord leaving the handset.
@@ -236,7 +261,20 @@
       if (arrival) fromMark(k, room, rooms, b, tag, textLeft, unspool, bed.progress, pen);
       const lane = lanes[k];
       if (!lane?.width) return;
-      if (outgoing) toFilm(k, room, rooms, lane, section, stage, build, pen);
+      if (outgoing) {
+        // Cross-fade between "tied to my calendar" and "running on to the film's rail".
+        const knot = k < 3 ? knots?.[k] : null;
+        const tied = knot ? clamp(knot.presence) : 0;
+        if (tied < 1) {
+          ctx.globalAlpha = 1 - tied;
+          toFilm(k, room, rooms, lane, section, stage, build, pen);
+        }
+        if (tied > 0) {
+          ctx.globalAlpha = tied;
+          toKnot(k, room, rooms, knot, pen);
+        }
+        ctx.globalAlpha = 1;
+      }
       if (entries) {
         const exit = clamp((progress - turnAt) / (1 - turnAt));
         const tip = exit === 1 ? entries[k].y + 2 : mix(lane.top + lane.height / 2, stage.bottom + 2, exit);

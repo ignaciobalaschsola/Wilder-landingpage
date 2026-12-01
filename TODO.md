@@ -1,7 +1,7 @@
 # To do: the Wilder landing page
 
 What is still to be done on landingpage.wildertrips.app, in Ignacio's words where he gave them.
-Take one item, do it, tick it here in the same commit. The entry screen gives visitors the product preview and surveys. The optional illustrated story follows four friends from their calendars to Lofoten.
+Take one item, do it, tick it here in the same commit. Since 1 Dec 2026 the site has one header and separate pages: Home (headline, survey, sample app), Story (the W to the four doors, one scroll), Research (survey totals). Team is next (item 2).
 
 ## Open
 
@@ -17,7 +17,7 @@ Take one item, do it, tick it here in the same commit. The entry screen gives vi
   well planned (as opposed to self-done)." The trip scenes should show the contrast: done yourself it
   is twenty tabs, a spreadsheet and one friend doing everything; through Wilder a travel agency plans
   every detail (transfers, rooms, timings) and the friends just turn up. Keep it visual, little text.
-- [ ] **2. A "The team" section.** Who is building Wilder (Ignacio, Akiki, Pep): photo or drawing,
+- [ ] **2. A "Team" page (team.html, fourth link in the header).** Who is building Wilder (Ignacio, Akiki, Pep): photo or drawing,
   name, role, one line each. Ask Ignacio which photos and lines to use; nothing about the team is
   published without his yes.
 - [ ] **3. Every bit of the story animated to a much higher standard.** "Improve the story so every
@@ -29,6 +29,10 @@ Take one item, do it, tick it here in the same commit. The entry screen gives vi
   `style.css`. Data: `data/research.json` (totals only). Privacy stays as it is: totals only, shown
   from 5 answers, never anyone's written answers.
 - [x] **5. The app’s five tabs.** The entry screen includes a selectable Trips, Calendar, Feed, Prefs and Profile preview. Desktop Chromium and phone-sized WebKit checks covered all five tabs, keyboard navigation and the JavaScript-disabled layout.
+
+- [ ] **6. Four friends, three calendars.** The rooms show four friends (blue, orange, teal, gold threads) but the
+  board and the film have three (You, Ana, Lea); the gold thread runs past the board. Either add a fourth calendar
+  and person to the film, or show three rooms.
 
 ## Waiting on someone else
 

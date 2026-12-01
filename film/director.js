@@ -104,7 +104,9 @@
       const wall=frame(calS,380,214,w*(short?.707:.5),h*(short?.51:.635));
       function calendars(progress,alpha=1,leave=0){
         paint('calendar-wall',alpha,window.drawWilderRoom,[{place:'calendar-wall',wall,t:.5,drift:0}]);
-        paint('calendars',alpha,window.drawWilderCalendars,[progress,state.week,leave,wall]);
+        // The strips are lowered on the friends' threads while the board scrolls up under the rooms.
+        const arrive=ease(.02,.62,window.wilderBuild??1);
+        paint('calendars',alpha,window.drawWilderCalendars,[progress,state.week,leave,wall,arrive]);
       }
       function chat(t){
         const show=ease(0,.21,t)*(1-ease(.77,1,t));

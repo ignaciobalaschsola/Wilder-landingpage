@@ -58,7 +58,11 @@ page within about a minute.
 
 | File | What it is |
 |---|---|
-| `index.html` | The product preview, survey entry points, research board and illustrated trip |
+| `site-header.css` | The one header every page shares: Home, Story, Research (Team comes once its photos and lines are agreed) |
+| `index.html` | Home: the headline, the survey button and the sample app on its harbour drawing |
+| `preview-calendar.js` + `.css` | The sample app's Calendar tab: a July grid in the app's four colours; mark 9–11 July and it finds the shared weekend |
+| `story.html` | Story: the W is drawn, four threads run to four friends' rooms, each friend's calendar comes down on their thread onto plain paper, then the trip film and the four doors |
+| `research.html` | Research: the two surveys' questions and totals |
 | `opening/` + `intro.js` | The opening before the film: Wilder's own W animation (copied unchanged from Wilder-planning `workspace/style/explorations/2026-11-10-round2-lines-and-flare/motion/opening/`, the opening chosen on 10 Nov 2026, plus a `maxDpr` option), then the scroll zoom into the W and the struck headline |
 | `film/` | Scroll-driven scenes, locally served typeface and downloadable movie |
 | `style.css` | Entry screen, research board and illustrated trip layout |

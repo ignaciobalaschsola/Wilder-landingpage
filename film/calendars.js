@@ -7,6 +7,14 @@
     apart:{first:19, windows:[[0,1],[2,4],[4,6]]}
   };
   window.wilderCalendarWeeks=weeks;
+  // The three knots in page coordinates, with how present each strip is (0 = gone, 1 = fully there).
+  window.wilderCalendarKnots=()=>{
+    if(!knots||!knots.canvas.isConnected)return null;
+    const r=knots.canvas.getBoundingClientRect();
+    if(!r.width||r.bottom<0)return null;
+    const shown=+getComputedStyle(knots.canvas).opacity;
+    return knots.points.map(p=>({x:r.left+p.x,y:r.top+p.y,presence:p.presence*shown}));
+  };
   const days=['Mo','Tu','We','Th','Fr','Sa','Su'];
   const papers=[
     {face:'#FAEFD9',fold:'#EFE0C3',stub:'#D8C59E',mark:'#B3C9AD'},
@@ -14,6 +22,11 @@
     {face:'#F6E4CA',fold:'#ECD8B9',stub:'#D6B890',mark:'#AEC1A4'}
   ];
   const cell=65, stub=86, margin=24, height=89;
+  // Each calendar belongs to one of the friends in the rooms above and hangs from that friend's
+  // thread, in the thread's colour (threads.js draws the thread down to the knot on the tag).
+  const cords=['#648DE2','#F59A6B','#6BC4C0'];
+  // Where the knots are right now, on the page: threads.js reads this to end each thread there.
+  let knots=null;
   const mix=(a,b,t)=>a+(b-a)*t;
   const ease=(a,b,v)=>{const u=Math.max(0,Math.min(1,(v-a)/(b-a)));return u*u*(3-2*u);};
   function drawText(c,text,x,y,size,weight=550,color=ink,align='center'){
@@ -24,13 +37,17 @@
     c.beginPath();c.moveTo(x,y);c.lineTo(x2,y2);c.lineWidth=width;
     c.strokeStyle=color;c.setLineDash(dash);c.stroke();c.setLineDash([]);
   }
-  function strip(c,index,record,firstShared,lastShared,progress,leave){
+  // drop: 1 = the strip still hangs above the board, out of sight; 0 = it has arrived.
+  function strip(c,index,record,firstShared,lastShared,progress,leave,drop=0){
     const delay=index*.035, pose=ease(delay,.61+delay,progress), common=ease(.65,.86,progress);
     const fold=(1-pose)*[1,.81,.64][index];
     const endY=[127,225,323][index], restAngle=-.028;
     const initialAngle=[-.087,.018,-.054][index];
     const settle=Math.sin(Math.PI*ease(.48+delay,.79+delay,progress));
-    const angle=mix(initialAngle,restAngle,pose)+(restAngle-initialAngle)*.10*settle;
+    // Lowered on its thread, the strip swings a little and comes to rest.
+    const swing=Math.sin(drop*Math.PI*1.5)*drop*[.06,-.05,.045][index];
+    const angle=mix(initialAngle,restAngle,pose)+(restAngle-initialAngle)*.10*settle+swing;
+    const lowered=drop*330;
     const tint=papers[index], range=record.windows[index];
     // Each column is a fold of the same sheet. Its label and availability
     // mark travel together, so unfolding never changes which day is marked.
@@ -46,8 +63,9 @@
     // The brass pin stays in its hole. Work backwards from the flat sheet so
     // the paper swings and unfolds around that one point on the calendar board.
     const pinX=9-(stub+7*cell+margin)/2, pinY=10-height/2;
-    c.translate(380+pinX*Math.cos(restAngle)-pinY*Math.sin(restAngle),
-      endY+pinX*Math.sin(restAngle)+pinY*Math.cos(restAngle));
+    const knotX=380+pinX*Math.cos(restAngle)-pinY*Math.sin(restAngle);
+    const knotY=endY+pinX*Math.sin(restAngle)+pinY*Math.cos(restAngle)-lowered;
+    c.translate(knotX,knotY);
     c.rotate(angle);c.translate(-9,-(ys[0]+10));
     // Outline the whole sheet once, including thumb notches at the edges.
     const outline=new Path2D();
@@ -101,11 +119,12 @@
     c.restore();
     if(fade>.01){
       c.save();c.globalAlpha=fade;
-      c.fillStyle='#47644F';c.beginPath();c.roundRect(12,ys[0]-14,53,20,[4,4,0,0]);c.fill();
-      drawText(c,['You','Ana','Lea'][index],38.5,ys[0]-4,15,560,'#FCF4DF');
+      c.fillStyle=cords[index];c.beginPath();c.roundRect(12,ys[0]-14,53,20,[4,4,0,0]);c.fill();
+      drawText(c,['You','Ana','Lea'][index],38.5,ys[0]-4,15,600,ink);
+      // The knot where the friend's thread is tied to the tag.
       const pinY=ys[0]+10;
-      for(const [dx,dy,r,color] of [[0,2,3.1,'#8a7353'],[0,0,3.1,'#c3a673'],[-.8,-.9,1.25,'#f4deb1']]){
-        c.beginPath();c.arc(9+dx,pinY+dy,r,0,Math.PI*2);c.fillStyle=color;c.fill();
+      for(const [r,color] of [[4.2,'#2b121940'],[3.4,cords[index]]]){
+        c.beginPath();c.arc(9,pinY,r,0,Math.PI*2);c.fillStyle=color;c.fill();
       }
       c.restore();
     }
@@ -133,9 +152,10 @@
       selectedBand={left:onBand(left),right:onBand(right)};
     }
     c.restore();
-    return selectedBand;
+    return {band:selectedBand,knot:[knotX,knotY,fade]};
   }
-  window.drawWilderCalendars=function render(canvas,progress=0,key='weekend',leave=0,framing){
+  // arrive: 0 while the board is still below the rooms, 1 once every strip hangs in place.
+  window.drawWilderCalendars=function render(canvas,progress=0,key='weekend',leave=0,framing,arrive=1){
     const width=canvas.clientWidth,heightPx=canvas.clientHeight;
     if(!width||!heightPx)return;
     const ratio=Math.min(window.devicePixelRatio||1,2.5,Math.sqrt(2_400_000/(width*heightPx)));
@@ -153,10 +173,18 @@
     const firstShared=Math.max(...record.windows.map(r=>r[0]));
     const lastShared=Math.min(...record.windows.map(r=>r[1]));
     let band;
+    const found=[];
     for(let row=0;row<3;row++){
-      const selected=strip(c,row,record,firstShared,lastShared,progress,leave);
-      if(selected)band=selected;
+      // The three strips come down together like a garland, the lowest one leading a little,
+      // so they never pass over each other on the way.
+      const drop=1-ease((2-row)*.07,.72+(2-row)*.07,arrive);
+      const drawn=strip(c,row,record,firstShared,lastShared,progress,leave,drop);
+      if(drawn.band)band=drawn.band;
+      const [kx,ky,fade]=drawn.knot;
+      // Page position, measured from the canvas's own place in the layout (ignoring CSS offsets).
+      found.push({x:x+kx*scale,y:y+ky*scale,presence:fade});
     }
+    knots={canvas,points:found};
     if(!band)return null;
     return {
       x:(band.left.x+band.right.x)/(2*pixelX)-width/2,
