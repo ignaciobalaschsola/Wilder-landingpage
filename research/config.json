@@ -1,39 +1,130 @@
 {
-  "_what": "Which Microsoft Forms surveys sync-research reads, how their questions are grouped on the page, and which questions never leave the Mac. Questions are matched by the start of their title.",
-  "api_base": "https://forms.cloud.microsoft/formapi/api/9188040d-6c67-4c5b-b112-36a304b66dad/users/00000000-0000-0000-0003-bffd21c41e6a/",
+  "_what": "Only the named forms and consenting respondents enter the published research. Public sections contain the approved respondent question IDs.",
+  "api_base": "https://forms.cloud.microsoft/formapi/api/9188040d-6c67-4c5b-b112-36a304b66dad/users/00000000-0000-0000-0003-7ffe2b9da8b9/",
   "surveys": [
     {
       "key": "travellers",
       "name": "Travellers",
       "who": "People who travel with friends",
-      "form_id": "DQSIkWdsW0yxEjajBLZtrQAAAAAAAAAAAAO__SHEHmpUQ0FKQThCUUE1QkdXQldTUzNKSlI3VlZETy4u",
-      "answer_url": "https://forms.office.com/Pages/ResponsePage.aspx?id=DQSIkWdsW0yxEjajBLZtrQAAAAAAAAAAAAO__SHEHmpUQ0FKQThCUUE1QkdXQldTUzNKSlI3VlZETy4u",
-      "minutes": 7,
-      "counts_only_if_yes": ["I am 18 or older and agree"],
-      "never_publish": ["I am 18 or older and agree", "Want your friend group to be among the first", "Can we call you"],
-      "sections": [
-        {"title": "Who answered", "starts_at": "How old are you?"},
-        {"title": "The last trip that happened", "starts_at": "In the last 12 months, how many trips with friends"},
-        {"title": "What gets in the way", "starts_at": "Has your group ever shared when everyone is free"},
-        {"title": "Beyond close friends", "starts_at": "In the last 12 months, did a trip you wanted to take not happen"},
-        {"title": "Tools, fees and points", "starts_at": "What has your group used to organise trips?"},
-        {"title": "Would Wilder help?", "starts_at": "Think of the trip that never happened"}
+      "form_id": "DQSIkWdsW0yxEjajBLZtrQAAAAAAAAAAAAN__iudqLlUMVpXN045OVJZMDNLNkk2MUg1QjVQMExDNy4u",
+      "answer_url": "https://forms.office.com/Pages/ResponsePage.aspx?id=DQSIkWdsW0yxEjajBLZtrQAAAAAAAAAAAAN__iudqLlUMVpXN045OVJZMDNLNkk2MUg1QjVQMExDNy4u",
+      "required_answers": {
+        "r2c75e06fb8244af2863ee1f76273f10e": [
+          "Yes, I am 18 or older and agree"
+        ]
+      },
+      "public_sections": [
+        {
+          "title": "A real trip with friends",
+          "question_ids": [
+            "r58e4b05a432648bb8f6eef4e841522dd",
+            "r58b526c3396d4fb5b2f26b3ac8df1277",
+            "r45a4a1e441de426984804b0fe9513dbc",
+            "r91a310b47024492ba4ca59e84c41d73d",
+            "rbedfd895983b4560930a8fac58d47005",
+            "rf93af76824c343eb8f63156de116a78f",
+            "rb7f50a6c1d7144d7bb71ecfc8bdb173b"
+          ]
+        },
+        {
+          "title": "How your group plans",
+          "question_ids": [
+            "r2abd8c6bb6964cf6bd4a45c669d798ec",
+            "r827d389972ef4544b5279cb0e14677d4",
+            "r8310fec9d7af4c87a41fd074e97dd19f",
+            "r6d46851815744e1e929a1be52937acb7",
+            "r7c5125ed3f7e4020896b999ac68116dc",
+            "rd56a91d4cb244cb6a9b5cd4fa6cfb06d",
+            "r88b2917ec332403ebd66277c4e009d81",
+            "r238ba6d82b4048648379142be14e6127"
+          ]
+        },
+        {
+          "title": "Wilder and that trip",
+          "question_ids": [
+            "r8f388b75d1da49aea692560663506fd7",
+            "r99c514cb105c4e50ba2e74c8ebbe1b90",
+            "rc06903f1e5bd4a64ba7490140c63c199"
+          ]
+        },
+        {
+          "title": "Your age",
+          "question_ids": [
+            "r4bedcfd3b26f49418d485757344a0de6"
+          ]
+        }
       ]
     },
     {
       "key": "agencies",
       "name": "Travel agencies",
       "who": "People who work at a travel agency or a travel start-up",
-      "form_id": "DQSIkWdsW0yxEjajBLZtrQAAAAAAAAAAAAO__SHEHmpUMUQ2Uks2VVcySlBWV1U0OEVCNkRBOExHUy4u",
-      "answer_url": "https://forms.office.com/Pages/ResponsePage.aspx?id=DQSIkWdsW0yxEjajBLZtrQAAAAAAAAAAAAO__SHEHmpUMUQ2Uks2VVcySlBWV1U0OEVCNkRBOExHUy4u",
-      "minutes": 6,
-      "counts_only_if_yes": ["I agree that my answers are used", "Do you work at a travel agency"],
-      "never_publish": ["I agree that my answers are used", "Do you work at a travel agency", "Who else in the travel industry", "Would you like to receive real group requests"],
-      "sections": [
-        {"title": "Who answered", "starts_at": "What is your role?"},
-        {"title": "How agencies win customers", "starts_at": "Where did most of your customers come from"},
-        {"title": "Groups of friends aged 18 to 35", "starts_at": "In the last 12 months, how often did groups of friends"},
-        {"title": "Discounts", "starts_at": "Which discounts do you give today?"}
+      "form_id": "DQSIkWdsW0yxEjajBLZtrQAAAAAAAAAAAAN__iudqLlUNkFQT1U1R0lSNlkzU1M5RVdCWVdRUDJLUy4u",
+      "answer_url": "https://forms.office.com/Pages/ResponsePage.aspx?id=DQSIkWdsW0yxEjajBLZtrQAAAAAAAAAAAAN__iudqLlUNkFQT1U1R0lSNlkzU1M5RVdCWVdRUDJLUy4u",
+      "required_answers": {
+        "rd8e1103da7394905b11532fd8275af03": [
+          "Yes"
+        ],
+        "r4df9ce78fa8a403aa79408163a447d58": [
+          "We sell group trips",
+          "We sell travel products but do not sell group trips",
+          "We are building a travel business and have no sales yet"
+        ]
+      },
+      "public_sections": [
+        {
+          "title": "Recent friend-group enquiries",
+          "question_ids": [
+            "r1d4babecca0f4d548f48efd310bb40dc",
+            "r056f6277c6c74dad91a586f9f732cbe2"
+          ]
+        },
+        {
+          "title": "Your latest such enquiry",
+          "question_ids": [
+            "r66a6df9029c34ec084df282c283be52a",
+            "r9f5e5ba7c37740dcb47ece81f0e56f14",
+            "r203eadc100244a3db6c697270be93c73",
+            "r94c3051bcbc14c0bb5163db3b2e205ad",
+            "ra720bcd143174a5cb97692c959f0360f",
+            "r9d2c123be99e462ea979b65af1559181"
+          ]
+        },
+        {
+          "title": "Preparing the offer",
+          "question_ids": [
+            "r98367e555fe64e88b818b558443619c1"
+          ]
+        },
+        {
+          "title": "Closing the enquiry",
+          "question_ids": [
+            "ree75bfd684404ed8a373850242050ab1"
+          ]
+        },
+        {
+          "title": "Deciding whether to quote",
+          "question_ids": [
+            "r85fcaaf96b634301bc637cd816919a81",
+            "rb750a5ac088c49a29b1f8587fb66792b"
+          ]
+        },
+        {
+          "title": "A sample group request",
+          "question_ids": [
+            "r36d5638539c54e239be04c69c841b390",
+            "r4329038a0b46489e8909627a4f0955b3"
+          ]
+        },
+        {
+          "title": "About your business",
+          "question_ids": [
+            "rd02833682f7c403bbf96bc155da9bf35",
+            "reff92664fd6b47b7930072c1484c2a4c",
+            "r684ab8fc53554defad994c674fa5ad44",
+            "r0cf2b7b2ae9c4e2aa592b363b7a4e453"
+          ]
+        }
       ]
     }
   ]

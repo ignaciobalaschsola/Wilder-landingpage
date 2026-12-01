@@ -75,15 +75,14 @@ page within about a minute.
 | `feedback.js` | Sends the visitor’s thought through FormSubmit to marketingwilderapp@gmail.com, independently of the research totals. On first use, FormSubmit emails the mailbox an activation link. |
 | `research.js` | Draws the research section from `data/research.json` |
 | `data/research.json` | Survey totals only (written by the script below, never by hand) |
-| `research/config.json` | Which surveys, how questions are grouped, which questions are never published |
+| `research/config.json` | Current form IDs, accepted consent answers and the IDs of questions approved for publication |
 | `scripts/sync-research` | Refreshes the totals |
 
 ## Refreshing the research
 
     scripts/sync-research --push
 
-It opens one tab in Ignacio's Safari (Microsoft Forms only gives answers to the form's owner, who is logged in
-there), reads both surveys, closes the tab, counts, and pushes `data/research.json` if the totals changed.
+Run it in Safari while signed in to a Microsoft account authorised to read both current forms’ responses. It reads both surveys, closes its tab, counts, and pushes `data/research.json` if the totals changed.
 A private copy of the raw answers goes to the Wilder team drive (`05 Business Model/IBM Team Project/Data and
 scripts/Interviews/raw answers/`), never to this repository.
 
@@ -93,7 +92,7 @@ The repository is public, so personal data must never reach it:
 
 - **Typed text never leaves the Mac**: stories, contact details and "Other" answers. For a written question the
   page says only that it exists.
-- **Consent and contact questions are left out**, and an answer counts only if the person said yes to consent.
+- **Consent and contact questions are left out.** The current form IDs, exact consent choices and approved question IDs are configured per survey. A changed or missing gate stops the refresh. The questions can appear before the first results update.
 - **No counts below 5 answers per survey.** With 2 answers, someone who knows one of the two people could
   read off what that person picked.
 - **A guard stops the script** if any typed text, email or phone number would end up in `data/research.json`.

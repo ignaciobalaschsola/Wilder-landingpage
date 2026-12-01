@@ -50,12 +50,13 @@
   }
 
   function surveyCard(s) {
-    const summary = s.responses < MIN
+    const pending = !Number.isInteger(s.responses);
+    const summary = pending ? "Explore the survey questions and answer options." : s.responses < MIN
       ? `Answer breakdowns appear once this survey has ${MIN} responses.`
       : "Open a topic to see how people answered.";
     return el("div", { class: "survey-card" },
       el("div", {},
-        el("h3", {}, `${s.responses} ${s.responses === 1 ? "response" : "responses"} in this update`),
+        el("h3", {}, pending ? "Results pending" : `${s.responses} ${s.responses === 1 ? "response" : "responses"} in this update`),
         el("p", {}, summary)),
       surveyLink(s));
   }

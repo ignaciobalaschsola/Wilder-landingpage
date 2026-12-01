@@ -22,10 +22,15 @@ class SurveyLinks(HTMLParser):
 class SurveyEntryTests(unittest.TestCase):
     def test_static_links_match_current_forms(self):
         forms = json.loads((ROOT / "research/config.json").read_text())["surveys"]
-        parser = SurveyLinks()
-        parser.feed((ROOT / "index.html").read_text())
         expected = {form["key"]: form["answer_url"] for form in forms}
-        self.assertEqual({key for key, _ in parser.links}, set(expected))
-        for key, href in parser.links:
-            with self.subTest(audience=key, href=href):
-                self.assertEqual(href, expected[key])
+        pages = {"index.html": set(expected), "story.html": {"travellers"}}
+        for filename, audiences in pages.items():
+            parser = SurveyLinks()
+            parser.feed((ROOT / filename).read_text())
+            study_links = [(key, href) for key, href in parser.links if key in expected]
+            self.assertEqual({key for key, _ in study_links}, audiences)
+            for key, href in study_links:
+                with self.subTest(page=filename, audience=key):
+                    self.assertEqual(href, expected[key])
+        public = json.loads((ROOT / "data/research.json").read_text())
+        self.assertEqual({s["key"]: s["answer_url"] for s in public["surveys"]}, expected)

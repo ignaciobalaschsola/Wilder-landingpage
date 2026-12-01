@@ -3,8 +3,8 @@
 What goes public, per question:
 - a one-click question (Microsoft Forms "Choice"): how many people picked each option;
 - a free-text question: only how many people wrote something, never the text.
-Questions listed in `never_publish` (consent, contact details) are left out entirely, and an answer
-counts only if the person said "Yes" to every question listed in `counts_only_if_yes`.
+Each new survey has an explicit form ID, consent question and accepted answer. Only approved
+question IDs appear in public results. A missing consent or an unknown form stops the sync.
 
 Two more guards keep any single person from being recognisable:
 - Below MIN_RESPONSES answers, no option counts are published at all: with 2 answers, a friend who knows
@@ -18,10 +18,6 @@ import json
 import re
 
 MIN_RESPONSES = 5
-
-
-def _starts(title: str, prefixes: list[str]) -> bool:
-    return any(title.strip().startswith(p) for p in prefixes)
 
 
 def _choices(question: dict) -> tuple[list[str], bool]:
@@ -48,23 +44,31 @@ def count_survey(cfg: dict, form: dict, responses: list[dict]) -> dict:
     def answers_of(resp: dict) -> dict[str, str]:
         return {a["questionId"]: (a.get("answer1") or "").strip() for a in json.loads(resp["answers"])}
 
-    gate_ids = [q["id"] for q in questions if _starts(q["title"], cfg.get("counts_only_if_yes", []))]
-    kept = [a for a in map(answers_of, responses) if all(a.get(g) == "Yes" for g in gate_ids)]
+    if form.get("id") != cfg["form_id"]:
+        raise ValueError(f"Unexpected Microsoft form for {cfg['key']}")
+    gates = cfg["required_answers"]
+    if not gates:
+        raise ValueError("Every public survey must have a consent question")
+    for gate_id, accepted in gates.items():
+        if gate_id not in by_id or not accepted or not set(accepted).issubset(_choices(by_id[gate_id])[0]):
+            raise ValueError(f"Missing consent or eligibility question/choices for {cfg['key']}")
+    kept = [a for a in map(answers_of, responses) if all(a.get(g) in allowed for g, allowed in gates.items())]
 
-    sections, current = [], None
-    starts = {s["starts_at"]: s["title"] for s in cfg.get("sections", [])}
-    for q in questions:
-        title = q["title"].strip()
-        if _starts(title, cfg.get("never_publish", [])):
-            continue
-        for prefix, heading in starts.items():
-            if title.startswith(prefix):
-                current = {"title": heading, "questions": []}
-                sections.append(current)
-        if current is None:
-            current = {"title": "", "questions": []}
+    sections = []
+    groups = {}
+    for section in cfg["public_sections"]:
+        current = {"title": section["title"], "questions": []}
+        for question_id in section["question_ids"]:
+            if question_id in gates or question_id in groups or question_id not in by_id:
+                raise ValueError(f"Invalid or missing public question for {cfg['key']}")
+            groups[question_id] = current
+        if section["question_ids"]:
             sections.append(current)
-
+    for q in questions:
+        current = groups.get(q["id"])
+        if current is None:
+            continue
+        title = q["title"].strip()
         given = [a[q["id"]] for a in kept if a.get(q["id"])]
         if q["type"] == "Question.Choice":
             options, multi = _choices(q)
@@ -86,7 +90,7 @@ def count_survey(cfg: dict, form: dict, responses: list[dict]) -> dict:
                 q["answered"] = None
 
     return {"key": cfg["key"], "name": cfg["name"], "who": cfg["who"], "title": form["title"],
-            "intro": form.get("description", ""), "answer_url": cfg["answer_url"], "minutes": cfg["minutes"],
+            "intro": form.get("description", ""), "answer_url": cfg["answer_url"], "minutes": cfg.get("minutes"),
             "responses": len(kept), "sections": sections}
 
 
