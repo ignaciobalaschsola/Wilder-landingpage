@@ -52,17 +52,15 @@
   const rail=document.createElement('div');
   rail.className='wp-cord-rail';
   rail.setAttribute('aria-hidden','true');
-  for(const color of ['#648DE2','#F59A6B','#6BC4C0','#C8A52E']){
+  for(let i=0;i<4;i++){
     const lane=document.createElement('i');
     lane.className='wp-cord-lane';
-    lane.style.setProperty('--cord-color',color);
     rail.append(lane);
   }
   chapters.append(rail);
   const railState=window.wilderFilmRail={progress:0,complete:false};
   function setRail(progress,complete){
     if(progress===railState.progress&&complete===railState.complete)return;
-    rail.style.setProperty('--cord-fill', Math.min(1, progress / shotBook.railTurnAt));
     railState.progress=progress;
     railState.complete=complete;
     window.dispatchEvent(new Event('wilder:railchange'));
@@ -96,10 +94,18 @@
   let pinAt=0;
   function lead(){return embedded||reduced.matches?0:Math.round(stage.clientHeight*.14);}
   function build(){
-    const approach=stage.clientHeight*.84;
-    const b=embedded||reduced.matches?1:clamp((scrollY()-pinAt+approach)/(approach+lead()));
+    const height=stage.clientHeight, approach=height*.84;
+    const edge=pinAt-scrollY();
+    const b=embedded||reduced.matches?1:clamp((approach-edge)/(approach+lead()));
     if(window.wilderBuild!==b){
       stage.style.setProperty('--build',b.toFixed(3));
+      const entering=!screening && !embedded && !reduced.matches && edge>0;
+      stage.classList.toggle('wp-board-entering',entering);
+      if(entering){
+        // Close only the paper edge approaching the top of the viewport.
+        const feather=Math.min(96,height*.09,Math.sqrt(edge*height/8));
+        stage.style.setProperty('--entry-feather',feather.toFixed(2)+'px');
+      }
       window.wilderBuild=b;
       window.dispatchEvent(new Event('wilder:buildchange'));
     }
@@ -257,10 +263,7 @@
     if(s.id==='shares')ink*=1-smooth(.90,1,t);
     if(s.id==='tickets')ink*=smooth(.015,.16,t);
     stage.style.setProperty('--shot-ink',still?1:ink);
-    if(s.id==='shares'||s.id==='tickets'){
-      const shade=s.id==='tickets'?1:smooth(.10,.42,filmT);
-      stage.style.setProperty('--desk-caption-shade',shade);
-    }
+    if(s.id==='midnight')stage.style.setProperty('--shore-feather',stage.clientHeight*.125*smooth(.42,.93,t)+'px');
     const range=chapterRanges[s.group];
     const atEnd=s===route.at(-1)&&(1-position)*distance<=1;
     const withinChapter=atEnd?1:clamp((position*total-range.start)/(range.end-range.start));
@@ -274,13 +277,14 @@
     const y=scrollY();
     const builtBefore=window.wilderBuild;
     build();
-    // The calendars are lowered on their threads while the board arrives: redraw them as it moves.
+    // Redraw the board as it enters the scene.
     if(window.wilderBuild!==builtBefore)lastKey='';
     root.classList.toggle('wp-past',y>start+distance+stage.offsetHeight*.5);
     if(playing||exportPosition!==null)return;
     const travelled=y-start;
     const f=travelled<=1?0:travelled>=distance-1?1:travelled/distance;
     if(y+stage.offsetHeight<pinAt||y>start+distance+stage.offsetHeight){
+      director.release();
       position=f;
       const lastGroup=route.at(-1).group;
       setRail(f===1?(lastGroup+1)/groups.length:0,f===1&&lastGroup===groups.length-1);
@@ -414,10 +418,11 @@
     if(restoredHash!==location.hash)anchor();
     restoredHash=null;
   });
-  let measured=stage.clientWidth+'x'+stage.clientHeight, resizeFrame=0;
+  function stageSize(){return [stage.clientWidth,stage.clientHeight,window.WilderPaper.density(stage.clientWidth,stage.clientHeight)].join('x');}
+  let measured=stageSize(), resizeFrame=0;
   function fitStage(){
     resizeFrame=0;
-    const size=stage.clientWidth+'x'+stage.clientHeight;
+    const size=stageSize();
     if(measured===size)return;
     measured=size;
     const f=position;
@@ -427,9 +432,9 @@
     if(exportPosition!==null)render(exportPosition);else syncScroll();
   }
   // Rebuilding changes the track and page heights. Let WebKit finish its size notifications first.
-  new ResizeObserver(()=>{
-    if(!resizeFrame)resizeFrame=requestAnimationFrame(fitStage);
-  }).observe(stage);
+  function scheduleFit(){if(!resizeFrame)resizeFrame=requestAnimationFrame(fitStage);}
+  new ResizeObserver(scheduleFit).observe(stage);
+  window.WilderPaper.watchDensity(scheduleFit);
   document.fonts.ready.then(()=>{
     director.refresh();lastKey='';
     if(exportPosition!==null)render(exportPosition);else syncScroll();

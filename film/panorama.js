@@ -62,9 +62,9 @@
     const bounds = canvas.getBoundingClientRect();
     const {width, height} = bounds;
     if (!width || !height) return;
-    const density = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(2500000 / (width * height)));
-    const pixelWidth = Math.max(1, Math.floor(width * density));
-    const pixelHeight = Math.max(1, Math.floor(height * density));
+    const density = window.WilderPaper.density(width, height, canvas.wilderMagnification);
+    const pixelWidth = Math.max(1, Math.round(width * density));
+    const pixelHeight = Math.max(1, Math.round(height * density));
     if (canvas.width !== pixelWidth) canvas.width = pixelWidth;
     if (canvas.height !== pixelHeight) canvas.height = pixelHeight;
     const ctx = canvas.getContext('2d');
@@ -75,23 +75,37 @@
     camera = clamp(camera);
     const sea = coast * coast * (3 - 2 * coast);
     const sky = ctx.createLinearGradient(0, height * .2, 0, height * .74);
-    sky.addColorStop(0, tint([242,229,207], [248,235,211], sea));
-    sky.addColorStop(1, tint([231,219,195], [241,225,199], sea));
+    // Violet-grey morning above the fjord opens into apricot light over the beach.
+    sky.addColorStop(0, tint([202,197,201], [247,211,183], sea));
+    sky.addColorStop(.58, tint([236,211,190], [251,224,190], sea));
+    sky.addColorStop(1, tint([249,222,184], [240,207,181], sea));
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, width, height);
 
     const horizon = height * (.691 - sea * .058 - camera * .012);
     const relief = Math.min(height, width * .93);
+    // Small groups of wind-sheared cloud sit on different planes of the sky.
+    for (const [cx,cy,span] of [[.11,.36,.15],[.19,.385,.06],[.72,.29,.12],[.82,.31,.065]]) {
+      const x = width * (cx + (camera-.5)*.011), y = height*cy, w = width*span;
+      ctx.fillStyle = '#fff0d844';
+      ctx.beginPath();
+      ctx.moveTo(x-w*.5,y);
+      ctx.bezierCurveTo(x-w*.32,y-height*.002,x-w*.15,y-height*.017,x+w*.12,y-height*.01);
+      ctx.bezierCurveTo(x+w*.29,y-height*.009,x+w*.37,y-height*.002,x+w*.58,y);
+      ctx.bezierCurveTo(x+w*.25,y+height*.002,x-w*.09,y+height*.004,x-w*.5,y);
+      ctx.fill();
+    }
     ridge(ctx, farCuts, width, height, horizon + .007 * height, relief * (1 - sea * .83),
-      (camera - .5) * .031, tint([212,205,179],[225,213,185],sea),
-      tint([203,198,173],[216,205,179],sea));
+      (camera - .5) * .031, tint([175,166,172],[202,191,178],sea),
+      tint([160,157,167],[184,179,174],sea));
     ridge(ctx, nearCuts, width, height, horizon, relief * (1 - sea * .69),
-      (camera - .5) * .064, tint([181,190,165],[192,199,172],sea),
-      tint([168,182,158],[183,194,168],sea));
+      (camera - .5) * .064, tint([146,164,159],[164,179,166],sea),
+      tint([127,149,150],[146,164,159],sea));
 
     const water = ctx.createLinearGradient(0, horizon, 0, height);
-    water.addColorStop(0, tint([172,199,178],[157,193,174],sea));
-    water.addColorStop(1, tint([147,184,164],[185,212,189],sea));
+    water.addColorStop(0, tint([164,189,180],[152,192,185],sea));
+    water.addColorStop(.56, tint([110,161,157],[101,165,161],sea));
+    water.addColorStop(1, tint([87,142,140],[149,202,183],sea));
     ctx.fillStyle = water;
     ctx.fillRect(0, horizon, width, height - horizon);
     // Very thin broken slivers of reflected light follow the camera at water level.

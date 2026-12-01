@@ -28,10 +28,10 @@
     try {
       if (!window.WilderOpening) {
         await Promise.all([import("./opening/assets.js"), import("./opening/timing.js")]);
-        await import("./opening/opening.js");
+        await import("./opening/opening.js?v=14e2d9b71");
       }
       window.WilderOpeningAssets.colors.paper = "#F2E5CF";
-      await window.WilderOpening.mount(mark, { word: false, maxDpr: 1.5 });
+      await window.WilderOpening.mount(mark, { word: false, viewport: intro.querySelector(".intro-stage") });
       opening = window.WilderOpening;
       mark.classList.add("intro-ready");
       schedule();
@@ -47,13 +47,14 @@
     const rect = intro.getBoundingClientRect();
     const p = still.matches ? 1 : clamp(-rect.top / Math.max(1, rect.height - innerHeight));
     window.wilderWritten = p;
+    // The camera follows the threads down: at the top the view is on the arriving threads (high on
+    // the opening's screen), and it tilts down onto the W as they write it (190 phone units).
+    mark.style.setProperty("--tilt", (190 * innerWidth / 390 * (1 - ease(span(0, 0.7, p)))).toFixed(1) + "px");
     if (opening && !still.matches && rect.bottom > 0 && rect.top < innerHeight) {
       const ms = Math.round(FIRST + (opening.duration - FIRST) * ease(span(0, 0.82, p)));
       if (ms !== lastMs) { opening.renderAt(ms); lastMs = ms; }
     }
-    // The camera follows the threads down: at the top the view is on the arriving threads (high on
-    // the opening's screen), and it tilts down onto the W as they write it (190 phone units).
-    mark.style.setProperty("--tilt", (190 * innerWidth / 390 * (1 - ease(span(0, 0.7, p)))).toFixed(1) + "px");
+    if (opening && lastMs >= 0 && !nearby.has(intro)) { opening.suspend(); lastMs = -1; }
     // How far an element's middle has come up the screen: 0 at the bottom edge, 1 at mid-screen.
     const H = innerHeight, risen = el => { const r = el.getBoundingClientRect(); return still.matches ? 1 : clamp((H - (r.top + r.height / 2)) / (H * 0.5)); };
     if (brand) {
@@ -88,5 +89,6 @@
   [intro, brand, tag].filter(Boolean).forEach(el => observer.observe(el));
   addEventListener("scroll", schedule, { passive: true });
   addEventListener("resize", schedule);
+  window.WilderPaper.watchDensity(() => { lastMs = -1; schedule(); });
   still.addEventListener("change", () => { loadOpening(); schedule(); });
 })();

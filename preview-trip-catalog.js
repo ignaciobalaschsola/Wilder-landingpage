@@ -78,22 +78,26 @@ window.wilderTripCatalog = {
     {
       id: "are-ski", place: "are", title: "First tracks in Åre", dates: "18–21 Feb 2027",
       people: ["Ana", "Lea", "Marc"], section: "planning", stage: "Vote",
+      conversation: [["Lea", "Can we pick a cabin close enough to walk to the lift?"], ["Marc", "Yes please. I’ll put the coffee on before first tracks."]],
       question: "Which ski base should we pick?",
       choices: ["Slopeside cabin · 4,200 SEK each", "Village lodge · 3,800 SEK each"]
     },
     {
       id: "byron-surf", place: "byron", title: "Surf mornings in Byron", dates: "12–16 Mar 2027",
       people: ["Lea", "Joan"], section: "planning", stage: "Brief",
+      conversation: [["Lea", "I’d love a lesson on the first morning."], ["Joan", "Me too. Let’s leave the next one free to try it ourselves."]],
       question: "How much time do we want with a surf coach?"
     },
     {
       id: "annapurna-hike", place: "annapurna", title: "Walk the Himalayas", dates: "3–10 Apr 2027",
       people: ["Ana", "Sara", "Ebbe"], section: "planning", stage: "Brief",
+      conversation: [["Sara", "Shall we keep an extra day for the ridge?"], ["Ebbe", "I’m in. I’ll bring the binoculars."]],
       question: "Where should we spend the extra night?"
     },
     {
       id: "ibiza-nights", place: "ibiza", title: "Ibiza after dark", dates: "16–20 Sep 2027",
       people: ["Marc", "Tilda"], section: "planning", stage: "Vote",
+      conversation: [["Tilda", "I’d vote for the little apartment in town."], ["Marc", "Same here. We could walk back after the last set."]],
       question: "Where do we want to stay?"
     },
     {
@@ -106,11 +110,13 @@ window.wilderTripCatalog = {
     },
     {
       id: "costa-beach", place: "costa-brava", title: "A few days by the sea", dates: "28–31 May 2027",
-      people: ["Sara", "Lea"], section: "booked"
+      people: ["Sara", "Lea"], section: "booked",
+      conversation: [["Sara", "Meet by the harbour after breakfast?"], ["Lea", "I’ll be there with sandwiches for the walk."]]
     },
     {
       id: "lofoten-coast", place: "lofoten", title: "The harbour cabins", dates: "5–8 Aug 2027",
-      people: ["Ana", "Lea"], section: "booked"
+      people: ["Ana", "Lea"], section: "booked",
+      conversation: [["Ana", "Coffee on the cabin steps before our walk?"], ["Lea", "I’ll bring the flask."]]
     },
     {
       id: "ibiza-summer", place: "ibiza", title: "Our Ibiza summer", dates: "20–23 Aug 2026",

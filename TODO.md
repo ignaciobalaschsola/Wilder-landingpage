@@ -32,15 +32,14 @@ Take one item, do it, tick it here in the same commit. Since 1 Dec 2026 the site
 - [x] **5. The app’s five tabs.** The entry screen includes a selectable Trips, Calendar, Feed, Prefs and Profile preview. Desktop Chromium and phone-sized WebKit checks covered all five tabs, keyboard navigation and the JavaScript-disabled layout.
 
 - [ ] **6. Four people on the trip, everywhere.** Ignacio decided, 1 Dec 2026: four people go on the trip, to match
-  the four rooms (blue, orange, teal, gold threads). Today the board and the film show only three (You, Ana, Lea), and
-  the gold thread runs past the board with no calendar to land on. Add a fourth person and a fourth calendar strip to
-  the film, so all four threads end in a calendar, and make every "you, Ana and Lea" say four people. Files that name
+  the four rooms (blue, orange, teal, gold threads). Today the board and the film show only three (You, Ana, Lea).
+  Add a fourth person and a fourth calendar strip to the film, and make every "you, Ana and Lea" say four people. Files that name
   only three: film/calendars.js, film/landing.js, film/review.js, story.html, and on Home's sample app tabs.js,
   preview-calendar.js, preview-trips.js and preview-trip-catalog.js.
 
 - [ ] **7. Work on the story's animation and polish it.** Ignacio, 1 Dec 2026: the story (story.html) should be
-  worked on and polished as animation. Go scene by scene: the W, the threads to the four rooms, the calendars
-  coming down on the threads, every film scene, the photos and the doors. Each part should build itself with
+  worked on and polished as animation. Go scene by scene: the W, the threads to the four rooms, the calendar board
+  beside the four-colour chapter bar, every film scene, the photos and the doors. Each part should build itself with
   springs and easing, nothing popping in or cut by an edge. Check with screenshots at many scroll points, at
   laptop and phone size (Playwright; a contact sheet of 12-14 frames shows the flow at a glance).
 - [ ] **8. Decide whether the story's calendar scene stays clickable.** Ignacio, 1 Dec 2026: "review the

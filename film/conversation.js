@@ -85,7 +85,7 @@
   }
   window.drawWilderChat=function drawWilderChat(canvas,{t=1,x,y,scale,tilt=-.024,date='9–11 July',names=[]}={}) {
     const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
-    const d=Math.min(window.devicePixelRatio||1,2,Math.sqrt(2400000/(w*h)));
+    const d=window.WilderPaper.density(w, h, canvas.wilderMagnification);
     const pw=Math.max(1,Math.floor(w*d)),ph=Math.max(1,Math.floor(h*d));
     if(canvas.width!==pw)canvas.width=pw;if(canvas.height!==ph)canvas.height=ph;
     const c=canvas.getContext('2d');if(!c)return;

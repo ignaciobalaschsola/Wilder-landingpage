@@ -63,7 +63,7 @@ page within about a minute.
 | `investors.html`, `investors.css` | Investors: not raising yet, the round opens 15–19 Feb 2027, a button opens the investor list (Microsoft Form "Wilder: VC Contact Form") in the survey dialog. |
 | `index.html` + `home.css` | Home: the headline, three identical buttons (traveller survey, agency survey, "Leave a thought") and the sample app on its harbour drawing, which runs to the right edge of the window. "Leave a thought" is a Microsoft Form in Ignacio's account ("Wilder: leave a thought", made 1 Dec 2026); answers arrive there, not by email |
 | `preview-calendar.js` + `.css` | The sample app's Calendar tab: a July grid in the app's four colours; mark 9–11 July and it finds the shared weekend |
-| `story.html` | Story: the W is drawn, four threads run to four friends' rooms, each friend's calendar comes down on their thread onto plain paper, then the trip film and the four doors (menu label "See it in action", "In action" on phones) |
+| `story.html` | Story: the W is drawn, four threads run to four friends' rooms, the cords turn along the chapter bar beside the July calendar, then the trip film and the four doors (menu label "See it in action", "In action" on phones) |
 | `research.html` | Research: the two surveys' questions and totals |
 | `opening/` + `intro.js` | The opening before the film: Wilder's own W animation (copied unchanged from Wilder-planning `workspace/style/explorations/2026-11-10-round2-lines-and-flare/motion/opening/`, the opening chosen on 10 Nov 2026, plus a `maxDpr` option), then the scroll zoom into the W and the struck headline |
 | `film/` | Scroll-driven scenes, locally served typeface and downloadable movie |

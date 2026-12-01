@@ -249,15 +249,16 @@
   window.wilderReelCatalog = rows.map(([id, illustration, place, title, joke, category, days, price]) => {
     const art = illustration.replace(/-[12]$/, "");
     const secondScene = cutaways[illustration];
-    let poster = "img/trips/" + art + ".webp";
-    if (islandArt.has(art)) poster = "img/reels/" + art + ".webp";
-    else if (art !== illustration || extraScenes.has(art)) poster = "img/reels/scenes/" + illustration + ".webp";
+    let poster = "img/trips/" + art + ".svg";
+    if (islandArt.has(art)) poster = "img/preview-scenes/story-" + art + ".svg";
+    else if (art !== illustration || extraScenes.has(art)) poster = "img/reels/scenes/" + illustration + ".svg";
     const guide = localGuides[id];
     const film = films[id];
-    const clip = film ? "img/reels/" + film + ".mp4" : null;
-    if (film) poster = "img/reels/" + film + ".webp";
+    const clipVersion = islandArt.has(film) ? "?v=289e5fd36" : "";
+    const clip = film ? "img/reels/" + film + ".mp4" + clipVersion : null;
+    if (film) poster = "img/reels/" + film + ".svg";
     return {id, title, joke, guide, place, country: regions[art], days, price, category, art, poster,
-      cutaway: !clip && secondScene ? "img/reels/scenes/" + secondScene + ".webp" : null,
+      cutaway: !clip && secondScene ? "img/reels/scenes/" + secondScene + ".svg" : null,
       clip};
   });
 })();

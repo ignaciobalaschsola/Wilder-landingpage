@@ -12,7 +12,7 @@
   margin-bottom: 7px;
   border-radius: 17px;
   color: #fffaf3;
-  background: linear-gradient(0deg, #19312fe8, #19312f15), url("img/steps/lofoten-mountains.webp") center 48% / cover;
+  background: linear-gradient(0deg, #19312fe8, #19312f15), url("img/preview-scenes/story-mountains.svg") center 48% / cover;
 }
 
 #app-preview .profile-cover h4 { font-size: 24px; }
