@@ -23,3 +23,9 @@
 @media (max-width: 720px) {
   #app-preview .app-frame { width: min(100%, 330px); --phone-height: min(172cqi, 600px); }
 }
+
+/* Says plainly that the phone is a mock-up: not the finished app, not the current design. It sits on a paper
+   label under the heading so it reads clearly over the harbour drawing. */
+#app-preview .mockup-note { display: block; width: fit-content; max-width: min(100%, 25rem); margin: -4px auto 14px; padding: 7px 14px;
+  border-radius: 12px; background: rgb(251 245 234 / .92); color: #3f2f29; font-size: 14.5px; line-height: 1.4; text-wrap: balance;
+  box-shadow: 0 1px 0 #d9c6a6; }
