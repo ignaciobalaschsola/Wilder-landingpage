@@ -1,10 +1,9 @@
-// The sample feed keeps reactions on this page and only loads the clip currently in view.
+// The feed uses native scroll snapping. Only nearby reels need copy and artwork.
 (() => {
   const phone = document.querySelector("[data-demo-feed]");
-  if (!phone) return;
+  const reels = window.wilderReelCatalog;
+  if (!phone || !reels?.length) return;
   const deck = phone.querySelector(".reel-deck");
-  const cards = Array.from(deck.children);
-  const title = index => cards[index].querySelector("h4").textContent;
   const actions = phone.querySelector(".reel-actions");
   const like = phone.querySelector("[data-reel-like]");
   const save = phone.querySelector("[data-reel-save]");
@@ -16,47 +15,105 @@
   const views = phone.querySelector(".reel-views");
   const wishlist = phone.querySelector(".reel-wishlist");
   const announcement = phone.querySelector(".reel-announcement");
+  const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const prices = new Intl.NumberFormat("sv-SE");
   const liked = new Set();
   const saved = new Set();
-  const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const mounted = new Set();
   const video = document.createElement("video");
   video.muted = true;
   video.loop = true;
   video.playsInline = true;
-  video.setAttribute("aria-hidden", "true");
   video.preload = "none";
+  video.setAttribute("aria-hidden", "true");
 
   let index = 0;
+  let cards;
   let onScreen = false;
   let wantsPlay = !motion.matches;
-  let clip = "";
+
+  function picture(src) {
+    const image = document.createElement("img");
+    image.alt = "";
+    image.src = src;
+    image.decoding = "async";
+    return image;
+  }
+
+  function mount(i) {
+    const reel = reels[i];
+    const card = cards[i];
+    const image = picture(reel.poster);
+    const copy = document.createElement("div");
+    copy.className = "reel-copy";
+    const place = document.createElement("p");
+    place.textContent = "Ad · " + reel.place + ", " + reel.country;
+    const title = document.createElement("h4");
+    title.textContent = reel.title;
+    const offer = document.createElement("p");
+    const amount = document.createElement("strong");
+    amount.textContent = prices.format(reel.price) + " SEK";
+    offer.append("From ", amount, " per person · " + reel.days + (reel.days === 1 ? " day" : " days"));
+    copy.append(place, title, offer);
+    card.append(image, copy);
+    card.removeAttribute("aria-hidden");
+    // Different framings let the camera travel across the wide illustrated scenes.
+    image.style.objectPosition = (30 + (i * 13) % 40) + "% center";
+    image.style.transformOrigin = (18 + (i * 23) % 65) + "% " + (28 + (i * 11) % 40) + "%";
+    card.style.setProperty("--camera-x", i % 2 ? "-2%" : "2%");
+    mounted.add(i);
+  }
+
+  function frameCurrent() {
+    for (const i of mounted) {
+      if (Math.abs(i - index) > 2) {
+        cards[i].replaceChildren();
+        cards[i].setAttribute("aria-hidden", "true");
+        mounted.delete(i);
+      }
+    }
+    for (let i = Math.max(0, index - 2); i <= Math.min(reels.length - 1, index + 2); i++) {
+      if (!mounted.has(i)) mount(i);
+    }
+  }
 
   function playbackLabel() {
-    const playing = !video.paused && !video.ended;
-    play.classList.toggle("reel-playing", playing);
+    const card = cards?.[index];
+    const playing = card?.classList.contains("reel-camera-playing") ||
+      (video.parentElement === card && !video.paused && !video.ended);
+    play.classList.toggle("reel-playing", Boolean(playing));
     play.lastElementChild.textContent = playing ? "Pause" : "Play";
     play.setAttribute("aria-label", (playing ? "Pause" : "Play") + " reel");
   }
 
-  function syncVideo() {
-    if (!onScreen || document.hidden || !wishlist.hidden || !wantsPlay) {
-      video.pause();
-      return;
-    }
+  function syncPlayback() {
+    if (!cards) return;
     const card = cards[index];
-    if (clip !== card.dataset.clip) {
-      clip = card.dataset.clip;
-      video.hidden = true;
-      video.src = "img/reels/" + clip + ".mp4";
-      card.insertBefore(video, card.querySelector(".reel-copy"));
+    const reel = reels[index];
+    const active = onScreen && !document.hidden && wishlist.hidden && wantsPlay;
+    card.classList.toggle("reel-camera", !reel.clip);
+    card.classList.toggle("reel-camera-playing", active && !reel.clip);
+    if (active && reel.cutaway && !reel.clip && !card.querySelector(".reel-cutaway")) {
+      const detail = picture(reel.cutaway);
+      detail.className = "reel-cutaway";
+      card.insertBefore(detail, card.querySelector(".reel-copy"));
     }
-    video.hidden = video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA;
-    video.play().catch(playbackLabel);
+    if (!active || !reel.clip) {
+      video.pause();
+    } else {
+      if (video.parentElement !== card || video.getAttribute("src") !== reel.clip) {
+        video.hidden = true;
+        video.src = reel.clip;
+        card.insertBefore(video, card.querySelector(".reel-copy"));
+      }
+      video.play().catch(playbackLabel);
+    }
+    playbackLabel();
   }
 
   function reaction(button, selected, label, activeLabel) {
     button.setAttribute("aria-pressed", String(selected));
-    button.setAttribute("aria-label", label + " " + title(index));
+    button.setAttribute("aria-label", label + " " + reels[index].title);
     button.lastElementChild.textContent = selected ? activeLabel : label;
   }
 
@@ -64,25 +121,30 @@
     reaction(like, liked.has(index), "Like", "Liked");
     reaction(save, saved.has(index), "Save", "Saved");
     previous.disabled = index === 0;
-    next.disabled = index === cards.length - 1;
-    phone.querySelector("[data-reel-position]").textContent = (index + 1) + " / " + cards.length;
+    next.disabled = index === reels.length - 1;
   }
 
   function currentCard() {
-    if (!deck.clientHeight) return;
-    const visible = Math.max(0, Math.min(cards.length - 1, Math.round(deck.scrollTop / deck.clientHeight)));
+    if (!cards || !deck.clientHeight) return;
+    const pageHeight = cards[0].getBoundingClientRect().height;
+    if (!pageHeight) return;
+    const visible = Math.max(0, Math.min(cards.length - 1, Math.round(deck.scrollTop / pageHeight)));
     if (visible === index) return;
+    cards[index].classList.remove("reel-camera", "reel-camera-playing");
+    video.pause();
+    video.remove();
     index = visible;
-    // A paused reel keeps its frame. The next reel starts with its own poster.
-    if (video.parentElement !== cards[index]) video.hidden = true;
+    frameCurrent();
     updateControls();
-    syncVideo();
-    announcement.textContent = "Reel " + (index + 1) + " of " + cards.length + ". " + title(index);
+    syncPlayback();
+    announcement.textContent = reels[index].title;
   }
 
   function goTo(target, smooth = true) {
-    if (target < 0 || target >= cards.length || !deck.clientHeight) return;
-    deck.scrollTo({top: target * deck.clientHeight, behavior: smooth && !motion.matches ? "smooth" : "instant"});
+    if (!cards || target < 0 || target >= reels.length || !deck.clientHeight) return;
+    // Avoid flying through dozens of scenes when opening a saved reel or pressing End.
+    const animate = smooth && !motion.matches && Math.abs(index - target) === 1;
+    deck.scrollTo({top: cards[target].offsetTop, behavior: animate ? "smooth" : "instant"});
     currentCard();
   }
 
@@ -94,8 +156,9 @@
       const row = document.createElement("button");
       row.type = "button";
       row.dataset.reelOpen = String(i);
-      const thumb = cards[i].querySelector("img").cloneNode(false);
-      row.append(thumb, document.createTextNode(title(i)));
+      const thumb = picture(reels[i].poster);
+      thumb.loading = "lazy";
+      row.append(thumb, document.createTextNode(reels[i].title));
       list.append(row);
     });
   }
@@ -109,7 +172,7 @@
     }
     if (show) renderWishlist();
     else goTo(target, false);
-    syncVideo();
+    syncPlayback();
   }
 
   views.addEventListener("click", event => {
@@ -138,33 +201,41 @@
       case "ArrowUp": case "PageUp": target = index - 1; break;
       case "ArrowDown": case "PageDown": target = index + 1; break;
       case "Home": target = 0; break;
-      case "End": target = cards.length - 1; break;
+      case "End": target = reels.length - 1; break;
       default: return;
     }
-    if (target < 0 || target >= cards.length) return;
+    if (target < 0 || target >= reels.length) return;
     event.preventDefault();
     goTo(target);
   });
   previous.addEventListener("click", () => goTo(index - 1));
   next.addEventListener("click", () => goTo(index + 1));
   play.addEventListener("click", () => {
-    wantsPlay = video.paused;
-    syncVideo();
+    wantsPlay = !play.classList.contains("reel-playing");
+    syncPlayback();
   });
   video.addEventListener("loadeddata", () => { video.hidden = false; });
   video.addEventListener("error", () => { video.hidden = true; });
   for (const name of ["play", "pause", "error"]) video.addEventListener(name, playbackLabel);
   motion.addEventListener("change", () => {
     wantsPlay = !motion.matches;
-    syncVideo();
+    syncPlayback();
   });
-  document.addEventListener("visibilitychange", syncVideo);
+  document.addEventListener("visibilitychange", syncPlayback);
   new IntersectionObserver(([entry]) => {
     onScreen = entry.isIntersecting;
-    syncVideo();
+    if (onScreen && !cards) {
+      cards = reels.map(() => {
+        const card = document.createElement("article");
+        card.className = "reel-card";
+        card.setAttribute("aria-hidden", "true");
+        return card;
+      });
+      deck.replaceChildren(...cards);
+      frameCurrent();
+      actions.hidden = navigator.hidden = views.hidden = false;
+      updateControls();
+    }
+    syncPlayback();
   }, {threshold: .05}).observe(phone);
-
-  actions.hidden = navigator.hidden = views.hidden = false;
-  updateControls();
-  playbackLabel();
 })();
