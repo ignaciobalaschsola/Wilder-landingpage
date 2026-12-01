@@ -10,7 +10,7 @@
     routed('offers','Choose a trip',3.9,2,'Which <em>trip?</em>', 'Agencies answer with complete trips. The friends vote for their favourite.', 'ballot'),
     routed('shares','Pay your share',4,3,'Everyone <em>chips in.</em>', c=>c.organiser+' runs the trip. Each friend authorises their own '+c.price+' on their phone.', 'shares'),
     routed('tickets','Pack for the trip',5.4,4,'See you <em>Friday.</em>', c=>'Booked: '+c.offer+', '+c.date+'. A ticket for each friend, and one shared tab for meals and petrol.', 'tickets'),
-    routed('flyover','Departure',2,5,'Next stop, <em>Lofoten.</em>', c=>'The paper plane takes off with '+c.date+' on its banner. Beyond the window, the first mountains start to rise.', 'departure'),
+    routed('flyover','Departure',3.8,5,'Next stop, <em>Lofoten.</em>', c=>'A friend lifts the packed case off the table. The paper plane takes off with '+c.date+' on its banner.', 'departure'),
     routed('mountains','The mountains',1.8,5,'Hello, <em>Lofoten.</em>', 'Red fishing cabins sit at the foot of the mountains. This is where the friends begin.', 'mountains'),
     routed('beach','Knows when you’re free',1.7,5,'It knew when <em>you were free.</em>', 'Nobody had to ask “when works for everyone?”. Wilder saw when everyone could go and proposed the weekend.', 'beach'),
     routed('harbour','Gets everyone to a yes',1.7,5,'Everyone got <em>to a yes.</em>', 'Wilder asked each friend on their own and filled the group, so the plan never died in the group chat.', 'harbour'),

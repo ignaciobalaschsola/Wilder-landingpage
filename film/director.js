@@ -78,10 +78,11 @@
           direction:dir,banner:false,mail:{pins:jaws,slack:1-taut,
             grip:ease(.19,.22,t)*(1-ease(.785,.813,t)),angle}}]);
       }
-      function suitcase(progress,x=deskX,y=deskY,alpha=1){
+      function suitcase(progress,x=deskX,departure=0){
         const scale=Math.min(w*(tall?.925:.70)/764,h*(short?.66:.57)/490,2.24);
         const itinerary={names:['You',...state.names],offer:state.offer,price:state.price};
-        paint('case',alpha,window.drawWilderValise,[progress,state.date,frame(scale,tall?469:456,349,x,y+h*.01),itinerary]);
+        const view=frame(scale,tall?469:456,349,x,deskY+h*.01);
+        paint('case',1,window.drawWilderValise,[progress,state.date,{...view,departure},itinerary]);
       }
       const tableRun=w*1.18;
       function packingTable(payment,packing,phoneExit){
@@ -161,15 +162,18 @@
       }else if(shotId==='tickets'){
         packingTable(1,t,clamp(t/.21));
       }else if(shot.art==='departure'){
-        const launch=ease(.035,.41,t),ridge=ease(.28,.97,t),clear=ease(.77,1,t);
+        const launch=ease(.57,.80,t),ridge=ease(.67,.98,t),clear=ease(.845,1,t);
         journeyView('mountains',ridge,.13,1);
         room('flat',1-launch,0,1+.53*launch,0,tableRun);
-        suitcase(1,deskX-w*.22*launch,deskY+h*.22*launch,1-launch);
-
-        const s=planeS*(tall?.67:.83);
-        const x=mix(-s*164,w*(tall?.70:.69),launch)+clear*w*1.22;
-        const y=mix(h*.71,h*(tall?.48:.45),launch)-clear*h*.18;
-        plane(x,y,s,-.14*(1-launch)-.075*clear,t,true);
+        if(t<=.505)suitcase(1,deskX,t);
+        // The hand and every corner of the case have cleared the frame before
+        // the first wingtip appears. The room holds still over the empty table.
+        if(t>=.57){
+          const s=planeS*(tall?.67:.83);
+          const x=mix(-s*164,w*(tall?.70:.69),launch)+clear*w*1.22;
+          const y=mix(h*.71,h*(tall?.48:.45),launch)-clear*h*.18;
+          plane(x,y,s,-.14*(1-launch)-.075*clear,t,true);
+        }
       }else if(['mountains','beach','harbour','trail','midnight'].includes(shotId)){
         const order=['mountains','beach','harbour','trail','midnight'];
         const index=order.indexOf(shotId),enter=ease(0,.31,t);

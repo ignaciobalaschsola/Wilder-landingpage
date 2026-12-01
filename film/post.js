@@ -298,10 +298,10 @@
   // mouth and pinch the upper edge. The sleeve then runs up towards the edge of frame.
   function topGrip(c,x,y,angle,at,side,reach,travel,pose,layer){
     if(reach<=0)return;
-    c.save();c.translate(x,y);c.rotate(angle);c.translate(at,2.4);c.scale(side,1);
+    c.save();c.translate(x,y);c.rotate(angle);c.translate(at,-1.6);c.scale(side,1);
     const distance=(1-reach)*travel;
-    c.translate(distance,-Math.min(118,distance*.74));c.rotate(-.97);
-    window.paintWilderHand(c,pose,0,0,.62,reach,layer);c.restore();
+    c.translate(distance,-Math.min(118,distance*.74));c.scale(.62,.62);
+    window.paintWilderPaperGrip(c,pose,reach,layer);c.restore();
   }
   function invitation(c,t,kind,data){
     const agency=kind==='brief', invite=kind==='invite';

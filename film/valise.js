@@ -99,8 +99,18 @@
       c.restore();
     });
   }
-  function groundedShadow(c){
-    face(c,(x,z)=>project(x,z,-63),()=>{
+  function groundedShadow(c,map=(x,z)=>project(x,z,-63),lift=0){
+    face(c,map,()=>{
+      if(lift>0){
+        // The increasingly broad penumbra stays on the tabletop while the
+        // near-black contact line falls away as soon as the feet clear it.
+        for(const radius of [18,13,8,4]){
+          const spread=radius*lift;
+          rect(c,-spread,-spread,W+2*spread,D+2*spread,17+spread,
+            'rgba(81,58,40,'+lift*.036+')');
+        }
+      }
+      c.globalAlpha*=1-.91*lift;
       rect(c,5,4,W+13,D+8,15,'#513a2824');
       rect(c,3,3,W+7,D+4,15,'#513a2826');
       rect(c,2,2,W+2,D+1,14,'#5a41345c');
@@ -123,13 +133,13 @@
       for(const x of [0,W-48])rect(c,x,0,48,LID,4,'#805c41');
     });
   }
-  function bodyFront(c){
-    face(c,(z,down)=>project(W,z,-down),()=>{
+  function bodyFront(c,map=project,carry=false){
+    face(c,(z,down)=>map(W,z,-down),()=>{
       rect(c,0,0,D,62,6,'#8b6347','#644a39',1.4);
       rect(c,0,2,D,5,2,'#80664c');line(c,8,55,D-8,55,'#d6bc94',1.4);
       for(const z of [11,D-48])rect(c,z,40,38,19,4,'#7c6047');
     });
-    face(c,(x,down)=>project(x,D,-down),()=>{
+    face(c,(x,down)=>map(x,D,-down),()=>{
       rect(c,0,0,W,62,6,'#a17350','#71513c',1.4);
       rect(c,3,0,W-6,5,2,'#72543d');line(c,6,7,W-6,7,'#f4d7aa',1.4);
       line(c,10,55,W-10,55,'#97764f',2);line(c,10,58,W-10,58,'#e2c296',.9);
@@ -147,16 +157,19 @@
         shape(c,'M0 14Q9 13 18 21Q27 29 32 38Q36 46 53 54L49 62H8Q0 62 0 55Z','#806047','#6c4f3c',1);
         brassPin(c,12,47,1.0);c.restore();
       }
-      handle(c);
+      handleMounts(c);
+      if(!carry)handle(c);
     });
   }
-  function handle(c){
+  function handleMounts(c){
     for(const x of [273,429]){
       rect(c,x-16,13,32,17,4,gold,'#6f573d',1);
       brassPin(c,x-11,20,.85);brassPin(c,x+11,20,.85);
       rect(c,x-6,12,12,11,3,leatherShade,lightMetal,1.6);
       rect(c,x-6,19,12,14,4,'#846942','#d5b477',2.5);
     }
+  }
+  function handle(c){
     const shapePath='M270 27Q275 22 281 29L298 48Q307 53 320 54Q350 58 383 54Q397 53 406 47L422 28Q427 22 433 27Q437 30 433 37L418 58Q411 66 395 69Q347 76 308 68Q294 65 287 57L271 38Q266 32 270 27Z';
     c.save();c.translate(2,3);shape(c,shapePath,'#624a345a');c.restore();
     shape(c,shapePath,'#715039','#5d402f',1.5);
@@ -221,9 +234,13 @@
     }
   }
 
-  function clipToRim(c){
+  function wellOpening(){
     const corners=[project(9,8),project(W-9,8),project(W-9,D-8),project(9,D-8)];
-    c.beginPath();corners.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.clip();
+    const rim=new Path2D();corners.forEach(([x,y],i)=>i?rim.lineTo(x,y):rim.moveTo(x,y));
+    rim.closePath();return rim;
+  }
+  function clipToRim(c){
+    c.clip(wellOpening());
   }
   function tray(c,angle){
     face(c,(x,z)=>project(x,z),()=>{
@@ -254,19 +271,19 @@
 
   // Both brass catches swing forward about horizontal pins. Their tips follow
   // this projection from the lid keepers down onto the lower half of the case.
-  function claspPoint(x,u,v,release) {
+  function claspPoint(x,u,v,release,map=project) {
     const angle=.07+2.55*release;
-    return project(x+u,D+(5+v*Math.sin(angle))/depthUnit,-21+v*Math.cos(angle));
+    return map(x+u,D+(5+v*Math.sin(angle))/depthUnit,-21+v*Math.cos(angle));
   }
-  function claspMetal(c,x,release) {
-    face(c,(u,v)=>claspPoint(x,u,v,release),()=>{
+  function claspMetal(c,x,release,map=project) {
+    face(c,(u,v)=>claspPoint(x,u,v,release,map),()=>{
       rect(c,-12,-4,24,36,3,'#b59256','#6c5134',1.3);
       rect(c,-9,5,18,23,2.1,lightMetal);
       rect(c,-6,16,12,8,1.3,'#80633f');
       line(c,-7,8,7,8,'#fcdf9c',1.6);
       line(c,-11,28,11,28,'#ffe7ac',1.9);
     });
-    face(c,(u,v)=>project(x+u,D+5,-21+v),()=>{
+    face(c,(u,v)=>map(x+u,D+5,-21+v),()=>{
       rect(c,-15,-2.8,30,5.6,2,gold,'#715638',1);line(c,-12,1.1,12,1.1,lightMetal,1.2);
     });
   }
@@ -366,7 +383,7 @@
     }
     c.restore();
   }
-  function liftingHand(c,point,holding,angle,flex,shoulder,reach) {
+  function liftingHand(c,point,holding,angle,flex,shoulder,reach,occluder) {
     // The wrist stays outside the left edge. Four curled fingers take the load
     // as the thumb moves from the catch to the near face of the leather lip.
     const turn=.10+angle*.34, size=1.18, cos=Math.cos(turn),sin=Math.sin(turn);
@@ -384,24 +401,156 @@
     jacketSection(c,shoulder,elbow,51,39,true);
     jacketSection(c,elbow,wrist,38,24,false);
     c.save();c.translate(...point);c.rotate(turn);c.scale(size,size);
-    shape(c,'M-89 34L-101 42 -71 86 -59 76Z','#a0aa94','#657466',1.1);
-    shape(c,'M-84 30L-90 34 -60 76 -52 69Z','#dfcfb5');
-    shape(c,'M-84 31Q-68 28 -55 18L-40 1Q-33 -5 -24 -4L-13 -2 -5 -1 0 2 -2 9 -20 16Q-17 20 -24 30L-35 45Q-40 50 -54 52L-65 67Q-75 56 -84 31Z','#cb9470','#ab785c',1);
-    shape(c,'M-78 35Q-63 28 -51 22L-39 6Q-33 0 -26 1L-14 3 -18 8 -34 11 -43 26 -57 39 -71 45Z','#dca985');
-    const curl=holding*.72+flex*.28;
-    for(let i=3;i>=0;i--){
-      const ox=-i*7.3,oy=i*2.7;
-      c.save();c.translate(ox,oy);c.rotate(-.08*i);
-      shape(c,'M-29 5Q-21 -10 -10 -10L-2 -10Q4 -9 5 -4L5 2Q5 6 1 7Q-2 8 -4 5L-5 0 -12 1Q-17 3 -23 12Z',
-        i%2?'#c79370':'#daad88','#ad795e',.75);
-      shape(c,'M-2 -7Q2 -7 3 -4L3 -.8Q2.7 1.5 .6 1.8L-1.6 -.2Z','#e7bfa1');
-      c.restore();
-    }
-    c.save();c.rotate(-.24*(1-curl));
-    shape(c,'M-51 26Q-44 15 -32 15L-18 17Q-13 17 -8 12L-4 7Q-1 4 2 6Q5 8 3 12L-4 23Q-10 30 -21 29L-29 29Q-35 37 -48 40Z','#d5a07a','#b37e60',1);
-    shape(c,'M-4.3 8Q0 3.8 2 7Q3 9 -.5 13L-3.5 15Q-6 14 -6 12Z','#e9c2a1');
-    c.restore();shape(c,'M-58 41Q-52 46 -49 47 M-44 9L-48 14 M-43 13L-46 17',null,'#b78569',1);
+    caseGrip(c,holding,flex,occluder,turn,size,point);
     c.restore();
+  }
+  function caseGrip(c,holding,flex,occluder,turn=0,size=1,point=[0,0]){
+    shape(c,'M-89 33L-100 42 -71 84 -59 76Z','#96a18a','#607061',1.1);
+    shape(c,'M-84 30L-90 34 -60 76 -53 69Z','#dfcfb5');
+    // The metacarpals, web and proximal index form a continuous silhouette.
+    // Knuckles on the outer binding disappear behind it; the broad thumb is
+    // the only digit lying flat against the lining.
+    c.save();
+    if(occluder && holding>0){
+      const cut=new Path2D();cut.rect(-2000,-2000,4000,4000);
+      const handFrame=new DOMMatrix().translate(...point).rotate(turn*180/Math.PI).scale(size);
+      cut.addPath(occluder,handFrame.inverse());c.clip(cut,'evenodd');
+    }
+    const fingerY=-2-10*holding-3*(1-flex);
+    shape(c,`M-86 31Q-73 26 -65 18L-51 -3Q-48 -10 -43 -11Q-41 -17 -35 -16
+      Q-31 -21 -24 -19Q-18 -24 -12 -20L2 -14Q9 -12 12 ${fingerY-5}
+      Q15 ${fingerY+1} 10 ${fingerY+4}Q7 ${fingerY+6} 2 ${fingerY+4}
+      L-8 -3Q-4 3 -6 9Q-6 14 -11 17Q-10 23 -16 26Q-17 33 -24 35
+      Q-33 48 -46 53L-54 57 -62 69Q-78 54 -86 31Z`,'#cf9b78','#ac7b60',1.05);
+    shape(c,'M-83 32Q-64 25 -56 10Q-43 -13 -34 -13Q-40 -5 -44 6L-48 18Q-54 29 -64 38L-73 43Z','#daa987');
+    shape(c,'M-43 0Q-37 -11 -29 -13Q-18 -16 -12 -13L-3 -9Q-10 -10 -18 -8Q-28 -7 -36 2Z','#dbac89');
+    // Pads overlap in the natural order of the three folded fingers. The
+    // creases end inside the skin, leaving the dorsal side unbroken.
+    shape(c,'M-32 6Q-25 -5 -17 -7Q-9 -9 -6 -4Q-4 0 -7 5L-14 12 -23 15Q-22 8 -17 4Q-25 5 -30 12Z','#c28f70');
+    shape(c,'M-34 15Q-25 3 -18 3Q-13 3 -13 7Q-14 12 -21 16L-29 22Z','#d4a17f');
+    shape(c,'M-34 24Q-28 15 -22 14Q-18 13 -19 18Q-20 23 -28 26L-34 30Z','#c89372');
+    shape(c,'M-36 32Q-31 25 -27 24Q-23 23 -23 27Q-25 32 -32 34Z','#c28e6f');
+    shape(c,'M-46 6Q-41 -5 -36 -8 M-38 3Q-33 -5 -27 -8 M-23 -13Q-20 -16 -16 -15 M-21 -10L-17 -11 M-31 17Q-28 13 -25 12 M-32 26L-29 23',null,'#b78367',.85);
+    c.restore();
+
+    // Continuous first web and thenar pad. Over the clasp the thumb folds
+    // across the three middle knuckles; along the lid it extends to the rim.
+    const tipX=mix(-13,10,holding),tipY=mix(13,0,holding);
+    shape(c,`M-65 27Q-58 21 -49 16Q-41 10 -32 8Q-20 5 ${tipX-9} ${tipY-4}
+      Q${tipX-3} ${tipY-10} ${tipX+2} ${tipY-8}Q${tipX+8} ${tipY-5} ${tipX+4} ${tipY+2}
+      Q${tipX} ${tipY+8} ${tipX-8} ${tipY+12}L-25 35Q-34 46 -46 48Q-55 49 -65 43Z`,'#d09b76');
+    shape(c,`M-46 17Q-37 11 -29 10Q-15 7 ${tipX-7} ${tipY-4}
+      Q${tipX} ${tipY-10} ${tipX+2} ${tipY-7}Q${tipX+6} ${tipY-4} ${tipX+1} ${tipY+1}
+      L${tipX-9} ${tipY+7}Q-17 16 -28 19Q-36 23 -41 26Z`,'#dca985');
+    c.save();c.translate(tipX,tipY);c.rotate(-.43);
+    shape(c,'M-6 -4Q-2 -8 2 -6Q5 -5 3 -1Q2 3 -3 4L-6 4Q-8 1 -6 -4Z','#e7ba9a');
+    c.restore();
+    shape(c,`M${tipX+3} ${tipY+3}Q${tipX} ${tipY+8} ${tipX-8} ${tipY+12}
+      L-25 35Q-32 43 -40 45 M-45 21Q-38 17 -34 17 M-66 44L-60 48`,null,'#b78365',.95);
+  }
+
+  // Cut the working sleeve as one silhouette around a flexed elbow. The
+  // broad cuff, forearm and shoulder change direction without a hinged seam.
+  function rightSleeve(c,wrist,edge,load){
+    c.save();c.translate(...wrist);
+    const ex=Math.max(306,edge-wrist[0]+90),ey=-119-.24*(ex-306),bend=14+17*(1-load);
+    const outline=new Path2D();
+    outline.moveTo(0,-18);outline.bezierCurveTo(41,-17,93,bend-5,139,bend+1);
+    outline.bezierCurveTo(154,bend+3,163,bend-2,179,bend-16);
+    outline.bezierCurveTo(215,bend-46,ex-44,ey-23,ex,ey-31);
+    outline.lineTo(ex+16,ey+47);
+    outline.bezierCurveTo(ex-29,ey+54,225,bend+19,187,bend+45);
+    outline.bezierCurveTo(169,bend+59,157,bend+64,143,bend+59);
+    outline.bezierCurveTo(91,bend+41,49,32,0,20);outline.closePath();
+    shape(c,outline,'#637e70');
+    c.save();c.clip(outline);
+    shape(c,`M0 16Q63 30 120 ${bend+39}Q154 ${bend+55} 185 ${bend+28}Q157 ${bend+61} 144 ${bend+57}L0 29Z`,'#536f61');
+    shape(c,`M151 ${bend+20}Q185 ${bend+2} 208 ${bend-22}Q180 ${bend+16} 158 ${bend+31}Z`,'#526e60');
+    shape(c,`M116 ${bend+9}Q137 ${bend+5} 152 ${bend+9} M143 ${bend+21}Q155 ${bend+9} 165 ${bend+8}`,null,'#78917f',1.8);
+    shape(c,`M20 -9Q72 -2 115 ${bend+7}`,null,'#7f9784',1.4);
+    c.restore();c.restore();
+  }
+  function pressRight(c,point,rightEdge,flex){
+    c.save();c.translate(...point);
+    rightSleeve(c,[76,36],rightEdge-point[0],flex);
+    c.scale(-1,1);c.rotate(.20);caseGrip(c,0,flex);
+    c.restore();
+  }
+
+  // The carrier reaches under the loop. The leather is painted between the palm
+  // and the four knuckles so it stays visible between the fingers during the lift.
+  function carryingHand(c,point,rightEdge,angle,grip,back){
+    c.save();c.translate(...point);c.rotate(angle);
+    if(back){
+      rightSleeve(c,[75,-17],rightEdge-point[0],grip);
+      shape(c,'M72 -40L86 -37 78 7 64 6Z','#a0aa94','#657466',1.1);
+      shape(c,'M67 -40L74 -39 67 5 59 3Z','#ead8bb');
+      shape(c,'M70 -39Q56 -38 46 -39L29 -43Q17 -46 7 -39L-17 -23Q-32 -19 -33 -7Q-34 2 -24 7L-9 10Q1 14 16 11L33 8Q44 6 52 0L65 3Z','#cf9b78','#a77860',1.3);
+      shape(c,'M66 -36Q51 -36 38 -37L25 -40Q17 -42 8 -36L-16 -21Q-23 -18 -27 -12L-17 -14Q1 -20 11 -23L28 -26Q40 -26 50 -25Z','#dfaf8a');
+      shape(c,'M14 4Q29 5 39 -5L52 -16Q47 -3 35 4L24 9 10 10Z','#b98566');
+      shape(c,'M-3 -23Q3 -29 10 -30 M36 -30Q43 -28 48 -29',null,'#b78569',1.1);
+    }else{
+      // The fingertips straighten on approach. At contact they curl back
+      // beneath the grip with the thumb opposing them on its right shoulder.
+      for(let i=3;i>=0;i--){
+        const x=[-23,-11,2,14][i],s=[1,1.075,.99,.84][i],curl=clamp(grip*1.22-i*.065);
+        c.save();c.translate(x,[-8,-10,-9,-6][i]);c.rotate(-.80*(1-curl)-.09+i*.055);c.scale(s,s);
+        shape(c,'M-7 -9Q-6 -17 1 -18Q8 -18 11 -9Q13 -2 9 5L6 12Q4 16 .3 16Q-5 16 -6 12L-7 6Q-11 0 -7 -9Z',
+          i%2?'#ce9875':'#d9a480','#ae7c61',.85);
+        shape(c,'M-5 -7Q-4 -14 1 -14Q5 -14 7 -8L7 -4Q2 -6 -4 -2Z','#e2b18c');
+        shape(c,'M-4 6Q-.5 3 4 5L4 8Q3 13 -.5 14Q-4 13 -5 11Z','#e6b899');
+        shape(c,'M-5 0Q-.5 -3 5 -1 M-3 2L1 1',null,'#b28164',.8);
+        c.restore();
+      }
+      // Across the metacarpals the skin reads as one back of a hand. Leave
+      // only the folded middle segments and their distal pads over the strap.
+      shape(c,'M-29 -14Q-28 -21 -22 -23Q-18 -26 -12 -26Q-8 -30 -1 -30Q4 -33 12 -33L26 -35Q37 -36 48 -32L55 -26Q42 -22 31 -21L17 -16Q12 -15 7 -17Q1 -20 -6 -16Q-11 -15 -15 -16Q-21 -19 -29 -14Z','#d4a17d');
+      shape(c,'M-23 -20Q-19 -23 -14 -21 M-10 -24Q-6 -26 -2 -24 M6 -26Q11 -27 15 -26 M28 -29Q36 -31 44 -30',null,'#bf8e6e',.9);
+      shape(c,'M-16 -23Q-9 -29 0 -29L6 -28 M12 -29Q22 -34 26 -32',null,'#dfaf88',1.45);
+      c.save();c.translate(30,-14);c.rotate(-.24*(1-grip));
+      shape(c,'M20 -13Q12 -18 5 -15L-3 -10 -15 -3Q-21 1 -19 6Q-17 11 -10 9L5 3 16 -1Q23 -5 25 -10Z','#d4a07b','#ad7c60',1.1);
+      shape(c,'M-17 3Q-16 0 -10 -2L-5 -3 -4 0Q-7 4 -14 6Q-16 6 -17 3Z','#efd0b0');
+      shape(c,'M6 -8Q8 -4 10 -4',null,'#b68365',1);c.restore();
+    }
+    c.restore();
+  }
+
+  function carryAway(c,t,rightEdge){
+    const reach=ease(0,.162,t),grip=ease(.145,.213,t),load=ease(.182,.254,t);
+    const drag=ease(.219,.343,t),travel=ease(.326,.505,t),lift=ease(.326,.448,t);
+    const slide=62*drag+(rightEdge+16-62)*travel;
+    // The rear feet keep their contact while the front is pulled up. Once
+    // airborne, the case rolls a little towards the loaded end of the handle.
+    const pitch=.21*ease(.288,.432,t),roll=.052*ease(.307,.439,t);
+    const cp=Math.cos(pitch),sp=Math.sin(pitch),cr=Math.cos(roll),sr=Math.sin(roll);
+    function model(x,z,h){
+      const aboveFeet=h+62,depth=z*depthUnit;
+      const rise=depth*sp+aboveFeet*cp;
+      return [x*cr-rise*sr,(depth*cp-aboveFeet*sp)/depthUnit+13*drag,
+        x*sr+rise*cr-62+108*lift];
+    }
+    function map(x,z,h=0){
+      const p=project(...model(x,z,h));return [p[0]+slide,p[1]];
+    }
+    groundedShadow(c,(x,z)=>{
+      const [u,v,h]=model(x,z,-62),clearance=h+62;
+      const p=project(u+clearance*.28,v+clearance*.13,-63);
+      return [p[0]+slide,p[1]];
+    },lift);
+    sidePanel(c,map);suitcaseTop(c,map);topStraps(c,map);baggageTag(c,map);
+    bodyFront(c,map,true);
+    for(const x of latchX)claspMetal(c,x,0,map);
+    // The handle swivels on its two brass rings as the fingers take tension.
+    const swivel=.70*load,cos=Math.cos(swivel),sin=Math.sin(swivel);
+    function loop(x,down){
+      return map(x,D+(down-24)*sin/depthUnit,-24-(down-24)*cos);
+    }
+    const gripPoint=loop(352,62),right=loop(385,62);
+    const angle=Math.atan2(right[1]-gripPoint[1],right[0]-gripPoint[0]);
+    const hand=moveHand([rightEdge+125,gripPoint[1]+24],gripPoint,reach,39);
+    if(reach>0)carryingHand(c,hand,rightEdge,angle,grip,true);
+    face(c,loop,()=>handle(c));
+    if(reach>0)carryingHand(c,hand,rightEdge,angle,grip,false);
   }
 
   function packedStack(c,itinerary,date,stack){
@@ -454,7 +603,7 @@
     const x=Number.isFinite(framing?.x)?framing.x:(width-906*scale)/2;
     const y=Number.isFinite(framing?.y)?framing.y:(height-493*scale)/2;
     const t=clamp(fraction);
-    const frame=[w,h,dpr,x,y,scale,t,date,itinerary?.offer,itinerary?.price,...(itinerary?.names||[])];
+    const frame=[w,h,dpr,x,y,scale,t,framing?.departure,date,itinerary?.offer,itinerary?.price,...(itinerary?.names||[])];
     const previous=previousFrames.get(canvas);
     if(canvas.width===w && canvas.height===h && previous?.length===frame.length && frame.every((n,i)=>n===previous[i]))return;
     if(canvas.width!==w)canvas.width=w;
@@ -463,6 +612,11 @@
     c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,w,h);
     c.setTransform(scale*dpr,0,0,scale*dpr,x*dpr,y*dpr);
     c.lineCap='round';c.lineJoin='round';
+    if(framing?.departure>0){
+      carryAway(c,framing.departure,(width-x)/scale);
+      previousFrames.set(canvas,frame);
+      return;
+    }
     const leftRelease=ease(.198,.246,t)*(1-ease(.913,.95,t));
     const rightRelease=ease(.232,.28,t)*(1-ease(.926,.967,t));
     const opening=ease(.288,.461,t),closing=ease(.764,.897,t);
@@ -492,13 +646,13 @@
     const incoming=ease(.348,.51,t), lower=ease(.495,.642,t), tuck=ease(.641,.708,t);
     const startX=(offRight+335-project(0,104,121)[0])/.83;
     const stack={
-      x:mix(startX,705,incoming)-84*tuck,
-      z:mix(91,106,lower)-5*tuck,
+      x:mix(startX,672,incoming)-51*tuck,
+      z:mix(154,111,lower)-8*tuck,
       height:mix(144,-26.9,lower)+9*Math.sin(lower*Math.PI),
       lower,tuck
     };
     const contact=project(stack.x,stack.z,stack.height);
-    const brace=project(633,D,-14);
+    const reset=[offRight+163,project(682,D+12,-14)[1]+25];
     let right,rightAngle,rightFlex;
     if(t<.348){
       const reach=ease(.16,.23,t),fetch=ease(.281,.347,t);
@@ -506,28 +660,48 @@
       right=moveHand(atClasp,[offRight+300,rightClasp[1]-38],fetch,36);
       rightAngle=mix(.14,-.12,fetch);rightFlex=reach*(1-fetch*.90);
     }else{
-      const clear=ease(.725,.817,t),secure=ease(.841,.923,t),away=ease(.971,.999,t);
-      const target=moveHand(brace,rightClasp,secure,7);
-      right=moveHand(moveHand(contact,target,clear,29),[offRight+24,rightClasp[1]+60],away,13);
-      rightAngle=mix(-.11+.18*lower,.05,clear);
-      rightFlex=(1-ease(.712,.751,t)+.95*ease(.785,.825,t))*(1-away);
+      const clear=ease(.716,.798,t),secure=ease(.815,.923,t),away=ease(.971,.999,t);
+      const returning=moveHand(reset,rightClasp,secure,15);
+      right=moveHand(moveHand(contact,returning,clear,28),[offRight+80,rightClasp[1]+60],away,13);
+      rightAngle=mix(-.08+.22*lower,.17,clear);
+      rightFlex=(1-ease(.710,.765,t)+secure)*(1-away);
     }
     const packVisible=itinerary && t>=.348 && revealInterior;
-    const holdingPapers=packVisible && t<.755;
+    const paperHand=t>=.348 && t<=.807;
+    const holdingPapers=packVisible && paperHand;
     groundedShadow(c);
     if(inside)openLid(c,angle,true);
     if(revealInterior){
       tray(c,angle);packedClothing(c);keeper(c,0);
       if(inside)supportStays(c,angle);
     }
-    if(holdingPapers)grip(c,right,1,rightAngle,rightFlex,'back');
+    if(holdingPapers){
+      c.save();clipToRim(c);
+      grip(c,right,1,rightAngle,rightFlex,'back');c.restore();
+    }
     if(packVisible)packedStack(c,itinerary,date,stack);
     if(revealInterior)lidShadow(c,angle);
     if(!inside)openLid(c,angle,false);
     bodyFront(c);
     claspMetal(c,latchX[0],leftRelease);claspMetal(c,latchX[1],rightRelease);
-    if(approach>0)liftingHand(c,left,holdingLid,leftAngle,leftFlex,shoulder,approach);
-    if(t>.16 && t<.999)grip(c,right,1,rightAngle,rightFlex,holdingPapers?'front':'both');
+    if(approach>0){
+      const lidFace=new Path2D();
+      [[0,0],[W,0],[W,D],[0,D]].forEach(([a,b],i)=>{
+        const p=lidPoint(a,b,0,angle);if(i)lidFace.lineTo(...p);else lidFace.moveTo(...p);
+      });
+      lidFace.closePath();
+      liftingHand(c,left,holdingLid,leftAngle,leftFlex,shoulder,approach,lidFace);
+    }
+    if(t>.16 && t<.999){
+      if(holdingPapers){
+        // The ticket hides a sliver of the index pad inside the well. Outside
+        // the opening the entire hand is in front of the sidewall and stays.
+        c.save();const exterior=wellOpening();exterior.rect(-10000,-10000,20000,20000);
+        c.clip(exterior,'evenodd');grip(c,right,1,rightAngle,rightFlex,'back');c.restore();
+        grip(c,right,1,rightAngle,rightFlex,'front');
+      }else if(paperHand)grip(c,right,1,rightAngle,rightFlex,'both');
+      else pressRight(c,right,offRight,rightFlex);
+    }
     previousFrames.set(canvas,frame);
   }
   window.drawWilderValise=drawWilderValise;

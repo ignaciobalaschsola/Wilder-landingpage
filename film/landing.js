@@ -111,7 +111,7 @@
     distance=Math.max(1,track.offsetHeight-stage.offsetHeight-lead());
   }
   function midpoint(shot){
-    return ({idea:.82,invitation:.65,'group-chat':.72,bureau:.65,offers:.72,shares:.48,tickets:.25,mountains:.55,midnight:.75})[shot.id]??.57;
+    return ({idea:.82,invitation:.65,'group-chat':.72,bureau:.65,offers:.72,shares:.30,tickets:.25,flyover:.77,mountains:.55,midnight:.75})[shot.id]??.57;
   }
   function locate(f){
     const u=clamp(f)*total;
@@ -136,7 +136,7 @@
     if(id==='invitation')return t<.30?0:t<.76?1:2;
     if(id==='bureau')return t<.47?0:t<.85?1:2;
     if(id==='offers')return t<.47?0:t<.79?1:2;
-    if(id==='shares')return t<.80?0:1;
+    if(id==='shares')return t<.85?0:1;
     if(id==='midnight')return t>.76?1:0;
     return 0;
   }
@@ -245,8 +245,9 @@
       else if(s.id==='invitation')filmT=[.22,.65,.87][beat];
       else if(s.id==='bureau')filmT=[.23,.67,.91][beat];
       else if(s.id==='offers')filmT=[.23,.70,.80][beat];
-      else if(s.id==='shares')filmT=beat?.95:.46;
+      else if(s.id==='shares')filmT=beat?.95:t<.54?midpoint(s):.68;
       else if(s.id==='tickets')filmT=.74;
+      else if(s.id==='flyover')filmT=t<.56?.28:midpoint(s);
       else filmT=midpoint(s);
     }
     currentT=t;

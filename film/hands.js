@@ -1,9 +1,9 @@
-/* A paper hand enters from the right. The pinch, not the wrist, is the origin. */
+/* Hands for the travelling mail. Each grip is drawn around its point of contact with the paper. */
 (() => {
   'use strict';
   const skin={
-    ticket:{base:'#cf9a74',light:'#ddb08a',lit:'#e7bd98',shade:'#bb8867',deep:'#a67558',nail:'#e0b398',crease:'#b78163',coat:'#627d6c',fold:'#536e60',rim:'#a3ad91',seam:'#9ca58a'},
-    share:{base:'#aa795a',light:'#bf8d69',lit:'#ce9c76',shade:'#956a50',deep:'#845f4a',nail:'#c49476',crease:'#986b51',coat:'#9b796d',fold:'#876b61',rim:'#c2a18b',seam:'#bf9d8a'}
+    ticket:{base:'#cf9a74',light:'#ddb08a',shade:'#bb8867',deep:'#a67558',nail:'#e0b398',crease:'#b78163',coat:'#627d6c',fold:'#536e60',rim:'#a3ad91',seam:'#9ca58a'},
+    share:{base:'#aa795a',light:'#bf8d69',shade:'#956a50',deep:'#845f4a',nail:'#c49476',crease:'#986b51',coat:'#9b796d',fold:'#876b61',rim:'#c2a18b',seam:'#bf9d8a'}
   };
   const pieces=new Map();
   function path(d){
@@ -28,57 +28,76 @@
     cut(c,'M116 26 L126 28 114 79 105 73 Z','#e5d4b2');
     cut(c,'M116 63 L118 69 114 79 105 73 Z','#cdbb9c');
   }
-  function fingers(c,k){
-    // Three fingertips curl loosely into the palm behind the index finger.
-    cut(c,'M64 6 Q54 7 49 15 L48 24 Q47 32 51 38 L58 45 Q63 48 67 44 L76 29 83 20 Z',k.shade);
-    cut(c,'M68 22 Q59 25 54 32 L54 39 60 48 Q64 52 69 49 L78 38 83 26 Z',k.deep);
-    cut(c,'M74 27 Q64 35 62 40 L64 48 70 54 Q75 57 80 50 L86 38 90 30 Z',k.shade);
-    cut(c,'M82 35 Q77 38 72 45 L73 51 79 55 Q84 56 89 49 L95 41 Z',k.deep);
-    cut(c,'M53 18 L57 14 63 16 58 24 55 29 51 28 Z',k.light);
-    cut(c,'M58 34 Q58 28 64 25 L67 26 61 34 60 37 Z',k.base);
-    cut(c,'M69 40 Q69 36 74 33 L77 33 71 42 Z',k.base);
+  // The paper rests on the index pad. The middle, ring and little fingers fold
+  // against the heel of the hand, with their tips partly hidden by one another.
+  function supportingHand(c,k){
+    sleeve(c,k);
+    cut(c,'M112 68 Q91 69 70 53 C63 51 56 48 52 41 Q46 39 44 34 Q36 32 32 25 Q25 23 22 17 Q19 11 25 6 L45 -2 Q61 -6 75 4 L113 32Z',k.shade);
+    // The foreshortened little and ring fingers end separately below the index.
+    cut(c,'M77 21 Q68 16 60 18 Q55 20 48 28 Q45 32 48 37 Q50 41 56 43 Q60 44 62 40 L61 35 Q65 32 71 30 L81 29Z',k.base);
+    score(c,'M50 32 Q52 36 58 37',k.deep,.9);
+    cut(c,'M67 10 Q57 5 48 9 Q40 12 33 21 Q30 26 34 31 Q37 35 44 36 Q49 37 50 32 L47 27 Q51 22 57 21 L70 19Z',k.base);
+    score(c,'M36 25 Q40 29 45 29',k.deep,.9);
+    cut(c,'M57 2 Q46 -3 37 0 Q28 2 21 9 Q18 13 20 18 Q23 23 29 25 Q34 27 37 23 Q38 21 35 18 L32 16 Q36 12 43 12 L57 13Z',k.light);
+    score(c,'M22 15 Q26 20 31 20',k.crease,1);
+    // One silhouette runs from the wrist over the knuckles to the underside
+    // of the index. The rounded pad at the origin meets the back of the sheet.
+    cut(c,'M125 29 Q109 25 99 17 C88 10 76 0 64 -4 Q56 -9 47 -10 Q40 -13 32 -12 L17 -10 Q7 -9 1 -5 Q-4 -2 -3 2 Q-2 6 4 6 Q11 6 20 3 L29 3 Q34 6 38 10 Q44 17 51 20 Q57 24 60 32 C65 44 72 51 83 56 Q96 64 105 72 Q110 75 115 74Z',k.base);
+    cut(c,'M-2 -1 Q4 -8 16 -9 L34 -11 Q42 -12 47 -9 Q55 -8 61 -5 Q51 -5 45 -6 L33 -7 18 -6 Q5 -5 0 0Z',k.light);
+    cut(c,'M51 -6 Q63 -3 72 3 L91 17 Q99 22 107 25 Q99 24 88 20 L69 9 Q58 3 51 3Z',k.light);
+    cut(c,'M68 39 Q78 48 89 51 Q103 56 117 62 L114 74 Q108 74 102 68 Q92 60 82 56 Q72 51 68 39Z',k.shade);
+    score(c,'M33 -6 Q37 -8 40 -7 M52 -3 Q55 -4 57 -3',k.crease,.8);
+    score(c,'M76 14 Q83 16 88 20 M99 48 Q109 51 116 49',k.crease,.78);
   }
-  function palmAndFingers(c,k) {
-    sleeve(c,k);fingers(c,k);
-    // The index arcs around the paper; the narrow opening between finger and thumb
-    // keeps the grasp readable against the cream stationery.
-    cut(c,'M119 28 Q107 25 100 19 L86 8 Q75 -1 66 -4 L48 -14 Q43 -17 36 -16 L19 -13 Q13 -13 8 -9 L.2 -3.3 Q-2.5 -.7 -.5 1.2 Q2.7 3.2 7.6 1.8 L21.6 -3.2 37.3 -4.5 Q42 -4.3 46.6 -.5 L58 10 65 22 Q70 34 72 47 L82 59 103 72 Q108 75 114 74 L126 29 Z',k.base);
-    cut(c,'M0 -2.1 L10 -10.2 20 -13 37 -16 47 -14 61 -7 55 -5.1 42 -10.6 23 -8.3 11.5 -4.1 4 1 Z',k.lit);
-    cut(c,'M22 -3.3 L36.6 -5.7 43.5 -4.7 56 4.2 64.5 13.8 66 22 58 10 46 -.5 38 -4.2 Z',k.shade);
-    cut(c,'M53 -9.5 L65 -5.5 78 .8 92 13 86 17 73 9.4 63 -2.6 Z',k.light);
-    cut(c,'M86 16 L100 20 111 25 120 28 111 36 98 29 Z',k.light);
-    cut(c,'M84 35 L100 27 113 32 103 47 95 53 76 51 Z',k.light);
-    cut(c,'M97 51 L111 42 119 34 114 66 111 72 104 70 98 63 Z',k.shade);
-    score(c,'M35 -6.3 Q37 -8 38 -9.8',k.crease,.76);
-    score(c,'M40 -6.4 L41 -8.4',k.crease,.51);
-    score(c,'M69 6.6 Q72 5.2 75.5 6.5',k.crease,.8);
-    score(c,'M83 19 Q86.3 17.8 89 17.6',k.crease,.65);
-  }
-  function thumb(c,k,flex,articulate) {
-    // When the pinch opens, the thumb swings away from the index at its joint in the palm.
-    c.save();
-    if(articulate){c.translate(66,40);c.rotate(-.27*(1-flex));c.translate(-66,-40);}
-    c.transform(1,0,0,1-.047*flex,0,0);
-    cut(c,'M0 .3 Q-2.5 1.3 -1.6 5.0 Q.8 9.4 4.1 12.0 L14.1 20.5 Q19.0 24.4 26 25.4 L39.2 31.5 Q49.4 38.8 55.7 45.1 Q63.3 54.6 74.7 60.1 Q85.6 65.1 97.0 66.1 L109.5 71.1 117.5 50.2 Q109.3 49.0 102.1 41.4 Q96.6 33.1 88.1 29.4 Q75.2 24.3 64.3 28.6 L51 28.9 36 20.6 24.4 15.2 12.3 4.5 Q6.8 .2 0 .3 Z',k.base);
-    cut(c,'M0 .4 Q6.5 .3 12 4.5 L24.3 15.1 36 20.5 51.5 28.7 66 28.0 62.3 33.0 50 33.6 34.2 25.9 20.4 21.3 10 11.7 Z',k.light);
-    cut(c,'M54.2 40.2 L71 48.3 86.8 55.4 97.4 55.6 109.5 61.7 110 71.1 97 66.2 81.6 63.0 70.5 57.8 61.7 52.0 Z',k.shade);
-    cut(c,'M73 31.6 L86.6 29.4 94.7 33.9 85.1 35.7 74.7 41.5 62.7 39.3 Z',k.light);
-    // A small nail and two tiny knuckle creases catch the same window light.
-    cut(c,'M1.1 1.2 Q4.3 .9 8.9 3.5 L14.1 7.8 Q14.6 9.5 12.9 10.2 L8.5 9.1 3.1 5.2 Q1.8 3.7 1.1 1.2 Z',k.nail);
-    score(c,'M3.2 2.1 Q7.7 2.7 10.4 5.2',k.lit,.73);
-    score(c,'M23.7 18.4 Q22.3 20.5 21.5 21.8 M26.6 19.4 L25.1 21.5',k.crease,.75);
-    score(c,'M69.2 44.7 Q75.1 40.3 80.3 39',k.crease,.77);
+  function thumb(c,k,flex){
+    // The thumb lies obliquely across the index, with its pad on the near
+    // face. Opening the thumb at its base separates the pads by a few pixels.
+    c.save();c.translate(45,22);c.rotate(-.18*(1-flex));c.translate(-45,-22);
+    cut(c,'M84 47 Q72 43 64 34 Q55 21 43 17 Q34 12 26 11 L13 3 Q7 -1 1 0 Q-6 0 -8 4 Q-10 9 -5 13 Q0 18 7 19 L19 22 Q28 26 35 29 Q45 32 53 40 Q67 52 80 51Z',k.base);
+    cut(c,'M-8 7 Q-7 12 0 15 Q6 17 13 18 Q26 21 36 26 C49 29 55 38 62 42 Q71 48 81 49 L80 51 Q65 52 52 40 Q45 33 34 30 Q24 26 17 23 L5 20 Q-4 18 -8 12 Q-10 9 -8 7Z',k.shade);
+    cut(c,'M16 6 Q23 11 31 12 Q43 14 51 20 Q56 24 61 32 Q51 23 43 21 Q34 17 27 16Z',k.light);
+    cut(c,'M-6.5 4 Q-4 1 1 1.1 Q6.5 1.5 10 5.3 Q11 7.8 9 10.1 Q7 12.1 3.2 11.6 Q-2.2 10.6 -5.8 8.2 Q-7.5 6.6 -6.5 4Z',k.nail);
+    score(c,'M22 17 Q24 14 27 13 M26 18 L28 16.3',k.crease,.9);
+    score(c,'M47 25 Q53 27 56 32',k.crease,.75);
     c.restore();
-    score(c,'M111.3 45.4 Q112.7 40.5 115.1 37',k.crease,.75);
   }
+  // From above the sheet, the backs of the fingers face the camera. Their
+  // curled tips wrap behind the edge and the broad thumb rests on the print.
+  window.paintWilderPaperGrip=function(c,pose,flex,layer){
+    const k=skin[pose];
+    c.save();c.lineJoin='round';c.lineCap='round';
+    c.rotate(pose==='share'?-.06:.035);
+    if(layer!=='front'){
+      c.save();c.rotate(-1.01);sleeve(c,k);c.restore();
+      cut(c,'M91 -92 Q83 -82 65 -74 C55 -69 51 -62 43 -58 Q32 -56 23 -49 Q9 -46 2 -38 Q-8 -35 -14 -26 Q-20 -17 -19 -5 L-18 2 Q-17 8 -12 8 Q-7 8 -6 3 L-6 -4 Q-4 -1 -4 5 Q-2 12 4 11 Q9 11 10 5 L11 -1 Q13 3 16 4 Q22 7 26 2 L30 -8 Q35 -5 39 -8 L47 -17 Q57 -21 64 -26 Q78 -34 91 -42 Q106 -50 123 -55Z',k.base);
+      cut(c,'M-18 -9 Q-13 -6 -11 -1 Q-10 3 -8 3 Q-7 -4 -6 -11 L-1 -17 -3 -5 -5 3 Q-7 9 -13 8 Q-18 7 -18 1Z',k.shade);
+      cut(c,'M-5 -2 Q0 -3 2 3 Q5 8 8 2 L11 -8 15 -14 14 -5 10 6 Q7 13 1 11 Q-4 10 -5 4Z',k.shade);
+      cut(c,'M10 -2 Q16 2 20 1 Q23 0 25 -6 L28 -16 33 -20 31 -8 26 2 Q22 8 16 5Z',k.shade);
+      cut(c,'M29 -8 Q35 -7 41 -15 L48 -24 Q53 -28 60 -31 Q56 -23 47 -17 L39 -8 Q34 -4 29 -8Z',k.shade);
+      cut(c,'M-14 -24 Q-6 -35 4 -37 Q11 -46 22 -47 Q31 -53 42 -55 L57 -65 Q48 -54 38 -50 Q25 -46 17 -39 Q4 -37 -5 -27Z',k.light);
+      cut(c,'M54 -55 Q71 -67 87 -75 Q75 -64 67 -57 L53 -45 Q44 -37 36 -34 Q41 -45 54 -55Z',k.light);
+      score(c,'M-13 -18 Q-10 -21 -7 -21 M-4 -24 Q-1 -27 3 -27 M7 -28 Q11 -32 15 -31 M21 -34 Q25 -37 29 -35',k.crease,.95);
+      score(c,'M-4 -4 Q-4 -12 2 -17 M12 -5 Q14 -13 19 -17 M29 -12 Q31 -17 35 -20',k.crease,1);
+      cut(c,'M69 -27 Q91 -39 109 -52 L122 -57 121 -52 Q102 -46 90 -39 Q79 -32 69 -27Z',k.shade);
+    }
+    if(layer!=='back'){
+      c.translate(44,-35);c.rotate(-.16*(1-flex));c.translate(-44,35);
+      cut(c,'M74 -47 Q64 -47 57 -42 C43 -40 32 -34 24 -28 Q15 -24 9 -18 Q5 -14 3 -7 L-1 3 Q-5 10 -2 14 Q1 18 7 16 Q13 14 16 8 L22 -2 Q23 -5 29 -8 L43 -16 Q51 -20 59 -25 Q70 -32 77 -42Z',k.base);
+      cut(c,'M-3 10 Q-2 16 4 14 Q10 13 14 6 L21 -5 Q24 -8 30 -11 L46 -20 Q53 -22 60 -28 Q72 -37 77 -42 Q71 -31 60 -24 Q51 -18 43 -16 L30 -8 Q25 -6 22 -2 L16 9 Q12 16 6 18 Q-2 20 -4 14Z',k.shade);
+      cut(c,'M1 7 Q3 1 8 -2 Q12 -3 15 0 Q16 3 13 8 Q10 13 6 14 Q2 15 .5 12 Q-.4 10 1 7Z',k.nail);
+      cut(c,'M10 -18 Q15 -24 25 -28 Q35 -34 43 -35 Q35 -30 29 -26 L15 -18 9 -12Z',k.light);
+      score(c,'M16 -9 Q19 -8 21 -10 M19 -12 Q22 -11 24 -13',k.crease,.85);
+    }
+    c.restore();
+  };
   // Draw in the paper slip's local coordinates so the pinch follows its edge
   // through its actual rotation, lift and withdrawal.
   window.paintWilderHand=function paintWilderHand(c,pose,x,y,size,flex,layer){
     c.save();c.translate(x,y);c.scale(size,size);
     c.rotate((pose==='share'?-.11:-.045)+.024*(flex-.5));
     c.lineCap='round';c.lineJoin='round';
-    if(layer!=='front')palmAndFingers(c,skin[pose]);
-    if(layer!=='back')thumb(c,skin[pose],flex,Boolean(layer));
+    if(layer!=='front')supportingHand(c,skin[pose]);
+    if(layer!=='back')thumb(c,skin[pose],flex);
     c.restore();
   };
 })();
