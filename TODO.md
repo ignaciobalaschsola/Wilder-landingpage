@@ -72,6 +72,10 @@ Take one item, do it, tick it here in the same commit. Since 1 Dec 2026 the site
 - **Home headline, Ignacio 2 Dec 2026:** "A social network for organising travel" (replaces "Trips, friends, no
   hassle" on Home and in link previews; the Story film's opening line still says the old words).
 - **Kept as they are, Ignacio 2 Dec 2026:** the warm colours ("I've gotten good feedback on it").
+- [x] **12. Show that Story is read top to bottom.** Ignacio, 2 Dec 2026: a slim upright bar on the right
+  (`story-guide.js`, `story-guide.css`): "Scroll the story" label, how far through the story (click to jump),
+  a dropping arrow when the reader stops, ▶ to scroll the page automatically and a speed button (½×, 1×, 2×, 3×).
+  On first visit a note says "This page is a story". Any wheel, touch or scroll key gives control back.
 
 ## Waiting on someone else
 

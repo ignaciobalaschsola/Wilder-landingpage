@@ -95,7 +95,9 @@
   function fromMark(k, room, all, b, tag, textLeft, fallen, bedProgress, pen) {
     const gap = Math.max(3.9, Math.min(8, W * .009));
     const lane = (k - 1.5) * gap;
-    const margin = Math.min(W * .068, 90);
+    // Keep the cords clear of the story guide on the right edge (story-guide.js).
+    const guide = window.wilderStoryGuide?.getBoundingClientRect();
+    const margin = Math.max(Math.min(W * .068, 90), guide?.width ? W - guide.left + 3 * gap + pen : 0);
     // Keep the text clear. The bundle crosses the paper in the space between the two headlines.
     const right = W - margin - lane;
     const spread = gap * 1.5;
