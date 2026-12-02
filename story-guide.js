@@ -1,10 +1,10 @@
 // The story guide: a slim upright bar on the right of the Story page. It tells the visitor that the page is a
 // story read from top to bottom, shows how far they have come, and can scroll the page for them at a chosen
-// speed. Example: press ▶ and the page moves down by itself at 1×; press "1×" to step to 2×, 3× or back to ½×;
+// speed. Example: press ▶ and the page moves down by itself at 1×; press "1×" to step to 2×, 4× or back to ½×;
 // touch, wheel or a scroll key hands control straight back to the reader.
 (() => {
-  const SPEEDS = [0.5, 1, 2, 3];
-  const BASE = 0.11;            // 1× moves the page by 11% of the screen's height each second
+  const SPEEDS = [0.5, 1, 2, 4];
+  const BASE = 0.35;            // 1× moves the page by 35% of the screen’s height each second (was 11%: too slow, Ignacio 2 Dec 2026)
   const guide = document.createElement("aside");
   guide.className = "story-guide";
   guide.setAttribute("aria-label", "Story controls");
