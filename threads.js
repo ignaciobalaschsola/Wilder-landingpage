@@ -92,7 +92,7 @@
     return r.top + r.height * .59 + h / 2 + (790.9 - 486.5) * unit;
   }
 
-  function fromMark(k, room, all, b, tag, textLeft, fallen, bedProgress, pen) {
+  function fromMark(k, b, tag, textLeft, fallen, bedProgress, pen) {
     const gap = Math.max(3.9, Math.min(8, W * .009));
     const lane = (k - 1.5) * gap;
     // Keep the cords clear of the story guide on the right edge (story-guide.js).
@@ -103,9 +103,6 @@
     const spread = gap * 1.5;
     const left = Math.max(spread + pen, Math.min(margin, textLeft - spread - pen - 5)) + lane;
     const by = b.top + b.height * .50, ty = tag.top + tag.height * .50;
-    const crown = all[0].rect.top;
-    const fan = crown - H * .34;
-    const stem = W * .50 + lane;
     // The cords come back in from the top edge, where the W left, and fall down the right margin.
     const top = -pen * 2;
     const curves = [
@@ -113,25 +110,18 @@
       [right, by - H * .07, right - W * .012, by + H * .16, right - W * .025, by + H * .23],
       [right - W * .12, by + H * .47, left + W * .11, ty - H * .47, left, ty - H * .28],
       [left, ty - H * .16, left, ty + H * .13, left, ty + H * .22],
-      [left + W * .036, ty + H * .43, stem, fan - H * .11, stem, fan],
     ];
-    const [ex, ey] = room.entry;
-    // In a two-row layout, reach the bottom pair along the outside edge of their own pictures.
-    const sideEntry = Math.abs(ex - room.rect.left) < 1 || Math.abs(ex - room.rect.right) < 1;
-    if (sideEntry) {
-      const sign = ex < W / 2 ? -1 : 1;
-      const gutter = ex + sign * Math.min(W * .026, 16);
-      curves.push([stem, fan + H * .1, gutter, crown - H * .18, gutter, crown - H * .035],
-        [gutter, crown + H * .06, gutter, ey, ex, ey]);
-    } else {
-      curves.push([stem, fan + H * .13, ex, ey - H * .15, ex, ey]);
-    }
+    // Since 2 Dec 2026 (Ignacio) the cords no longer run on to the rooms: past the tagline they
+    // fade away down the left margin, as if they vanish into the page.
+    const fadeFrom = ty + H * .02, fadeTo = ty + H * .22;
+    const ink = pageInk.createLinearGradient(0, fadeFrom, 0, fadeTo);
+    ink.addColorStop(0, colors[k]);
+    ink.addColorStop(1, colors[k] + "00");
     const readingLine = H * .70 + bedProgress * H * .65 - k * 2;
-    const lead = mix(readingLine, Math.max(readingLine, ey + pen), room.reveal);
     // The tip falls a little faster than the page scrolls, with the left-most cord leading,
     // until it reaches the reading line and then keeps pace with it.
-    const tip = Math.min(lead, top + Math.max(0, fallen * 1.8 - (3 - k) * pen * 2.5));
-    draw(pageInk, [right, top], curves, tip, colors[k], pen);
+    const tip = Math.min(readingLine, fadeTo, top + Math.max(0, fallen * 1.8 - (3 - k) * pen * 2.5));
+    draw(pageInk, [right, top], curves, tip, ink, pen);
   }
 
   // The gutter follows the order in which the strands leave the rooms. On a
@@ -243,7 +233,7 @@
       pageInk.clip('evenodd');
       const b = brand.getBoundingClientRect(), tag = tagline.getBoundingClientRect();
       const left = Math.min(...Array.from(tagline.querySelectorAll('.intro-head span'), el => el.getBoundingClientRect().left));
-      rooms.forEach((room, k) => fromMark(k, room, rooms, b, tag, left, fallen, bed.progress, bed.width));
+      rooms.forEach((room, k) => fromMark(k, b, tag, left, fallen, bed.progress, bed.width));
       pageInk.restore();
     } else sleep(pageInk);
 
