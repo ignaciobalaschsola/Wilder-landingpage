@@ -1,0 +1,181 @@
+/* The Home tour (home-guide.js). A paper veil and one play button on the phone, then a caption above it. */
+
+.hg-invite {
+  position: absolute;
+  z-index: 4;
+  top: var(--bezel);
+  left: var(--bezel);
+  right: var(--bezel);
+  height: calc(var(--phone-height) - var(--tab-height) - (2 * var(--bezel)));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 22px 18px 28px;
+  border-radius: 22px 22px 14px 14px;
+  background: color-mix(in srgb, #fbf5ea 78%, transparent);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+.hg-invite[hidden] { display: none !important; }
+
+.hg-start {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  width: min(100%, 230px);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #2b1219;
+  cursor: pointer;
+  font: 650 1.0625rem/1.25 WilderOutfit, Outfit, system-ui, sans-serif;
+  letter-spacing: -.02em;
+  text-wrap: balance;
+}
+.hg-start i {
+  width: 74px;
+  height: 74px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #2b1219;
+  box-shadow: 0 16px 28px -18px #2b1219;
+}
+.hg-start i::before {
+  content: "";
+  width: 16px;
+  height: 18px;
+  margin-left: 3px;
+  background: #fbf5ea;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+.hg-start:hover i, .hg-start:focus-visible i { background: #ec4274; }
+.hg-start:focus-visible { outline: 3px solid #ec4274; outline-offset: 6px; border-radius: 18px; }
+
+.hg-look, .hg-again {
+  margin: 0;
+  padding: 8px 10px;
+  border: 0;
+  background: transparent;
+  color: #5b483a;
+  cursor: pointer;
+  font: 560 .9375rem/1 WilderOutfit, Outfit, system-ui, sans-serif;
+  text-decoration: underline;
+  text-underline-offset: .22em;
+}
+.hg-look:hover, .hg-again:hover { color: #2b1219; }
+.hg-look:focus-visible, .hg-again:focus-visible, .hg-play:focus-visible {
+  outline: 3px solid #ec4274;
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+
+.hg-again { display: block; margin: 8px auto 0; color: #2b1219; }
+
+/* The sentence that changes as the phone changes, sitting where the mock-up note sits. */
+.home-guide {
+  position: relative;
+  z-index: 1;
+  max-width: 26rem;
+  margin: 12px auto 0;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+}
+.home-guide[hidden] { display: none !important; }
+.home-guide::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -1.4rem -.9rem -.5rem;
+  border-radius: 40%;
+  background: color-mix(in srgb, var(--site-paper) 72%, transparent);
+  filter: blur(12px);
+  pointer-events: none;
+}
+.home-guide .hg-line {
+  margin: 0;
+  color: #2b1219;
+  font-size: 1.0625rem;
+  font-weight: 560;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+.home-guide .hg-track {
+  width: 76px;
+  height: 3px;
+  border-radius: 2px;
+  background: #2b121926;
+  overflow: hidden;
+}
+.home-guide .hg-track i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #ec4274;
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+.home-guide .hg-actions { display: flex; align-items: center; gap: 8px; }
+.home-guide .hg-play {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #2b1219;
+  color: #fbf5ea;
+  cursor: pointer;
+}
+.home-guide .hg-play i {
+  width: 11px;
+  height: 12px;
+  margin-left: 2px;
+  background: currentColor;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+.home-guide.hg-on .hg-play i {
+  margin: 0;
+  clip-path: polygon(0 0, 35% 0, 35% 100%, 0 100%, 0 0, 65% 0, 100% 0, 100% 100%, 65% 100%, 65% 0);
+}
+.home-guide .hg-play span:empty { display: none; }
+.home-guide .hg-play:has(span:not(:empty)) {
+  width: auto;
+  height: auto;
+  padding: 8px 14px;
+  border-radius: 999px;
+  font: 640 .875rem/1 WilderOutfit, Outfit, system-ui, sans-serif;
+}
+.home-guide .hg-play:has(span:not(:empty)) i { display: none; }
+
+/* A stroke around whatever the sentence is about. It never takes the click. */
+.hg-ring {
+  position: absolute;
+  z-index: 5;
+  box-sizing: border-box;
+  border: 2px solid #ec4274;
+  border-radius: 14px;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hg-start i { animation: hg-arrive .7s cubic-bezier(.16, .84, .32, 1) both; }
+  .home-guide .hg-track i { transition: transform .5s cubic-bezier(.2, .7, .2, 1); }
+  .hg-ring { transition: left .45s cubic-bezier(.2, .7, .2, 1), top .45s cubic-bezier(.2, .7, .2, 1), width .45s cubic-bezier(.2, .7, .2, 1), height .45s cubic-bezier(.2, .7, .2, 1); }
+  @keyframes hg-arrive { from { opacity: 0; transform: scale(.88); } to { opacity: 1; transform: none; } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hg-ring, .home-guide .hg-track i, .hg-start i { transition: none; animation: none; }
+}
+@media (max-height: 760px) {
+  .hg-start i { width: 60px; height: 60px; }
+  .hg-invite { gap: 10px; padding-top: 12px; }
+}
+@media print {
+  .hg-invite, .home-guide, .hg-again, .hg-ring { display: none !important; }
+}

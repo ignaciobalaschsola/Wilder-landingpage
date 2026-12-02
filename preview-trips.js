@@ -41,6 +41,9 @@
     if (trip.section === "invites") return trip.passed ? "You passed · Change reply" : trip.people[0] + " invited you";
     if (trip.section === "booked") return "Booked · View itinerary";
     if (trip.section === "past") return "Trip memories";
+    if (trip.stage === "Questions") return "Questions · What to ask";
+    if (trip.stage === "Offers") return "Offers · Look at what came back";
+    if (trip.stage === "Pay") return "Pay · Your share is ready";
     if (trip.stage === "Who & when") return trip.pick === undefined ? "Who & when · Suggest dates" :
       (trip.pick === 0 ? "Who & when · Dates suggested" : "Who & when · Keeping dates open");
     if (trip.pick !== undefined) return trip.stage === "Vote" ? "Vote · Your vote is in" : "Brief · Your wish is saved";
@@ -65,6 +68,7 @@
     card.tabIndex = 0;
     card.className = "trip-card";
     card.dataset.tripId = trip.id;
+    if (trip.stage) card.dataset.stage = trip.stage;
     card.innerHTML = '<span class="trip-band"><img width="480" height="210" loading="lazy" alt="" src="' +
       picture(trip.place) + '">' + faces(trip.people) + '</span>' +
       '<span class="trip-card-copy"><span class="trip-place">' + place.place + ' · ' + place.country + '</span>' +
@@ -101,7 +105,8 @@
     }
   }
 
-  function showList(which = section, focusId, focusChat = false) {
+  // oneEach is for the Home tour: Planning then shows a single trip at each stage, in stage order.
+  function showList(which = section, focusId, focusChat = false, oneEach = false) {
     if (view === "list") positions.set(section, body.scrollTop);
     section = which;
     view = "list";
@@ -112,8 +117,15 @@
       tab.setAttribute("aria-selected", String(active));
       tab.tabIndex = active ? 0 : -1;
     }
-    const items = trips.filter(trip => trip.section === section);
+    let items = trips.filter(trip => trip.section === section);
     if (sharedTrip.dates && section === "planning") items.unshift(sharedTrip);
+    if (section === "planning") {
+      items.sort((a, b) => stages.indexOf(a.stage) - stages.indexOf(b.stage));
+      if (oneEach) {
+        const seen = new Set();
+        items = items.filter(trip => trip.stage && !seen.has(trip.stage) && seen.add(trip.stage));
+      }
+    }
     body.replaceChildren(...items.map(makeCard));
     if (!items.length) {
       const empty = document.createElement("p");
@@ -359,5 +371,9 @@
   });
   phone.addEventListener("wilder:shared-chat", () => showChat(sharedTrip, "offer"));
   phone.addEventListener("wilder:show-shared-trip", () => showList("planning", "shared-offer"));
+  // The Home tour asks for Planning with one trip per stage, then puts the full list back.
+  window.wilderTripsDemo = {
+    showPlanning(oneEach = false) { showList("planning", null, false, oneEach); }
+  };
   showList();
 })();

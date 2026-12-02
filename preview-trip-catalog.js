@@ -101,6 +101,30 @@ window.wilderTripCatalog = {
       question: "Where do we want to stay?"
     },
     {
+      id: "beirut-when", place: "beirut", title: "Dates for Beirut", dates: "Dates to decide",
+      people: ["Nour", "Sara"], section: "planning", stage: "Who & when",
+      question: "Which dates should we suggest?",
+      choices: ["11–14 June", "Keep the dates open"]
+    },
+    {
+      id: "costa-questions", place: "costa-brava", title: "Questions for the coves", dates: "19–23 Aug 2027",
+      people: ["Laia", "Tilda"], section: "planning", stage: "Questions",
+      question: "What should we ask the agencies?",
+      choices: ["A flat we can walk from", "A house above the cove"]
+    },
+    {
+      id: "annapurna-offers", place: "annapurna", title: "Offers for the walk", dates: "3–10 Apr 2027",
+      people: ["Ana", "Ebbe"], section: "planning", stage: "Offers",
+      question: "Which offer should we open first?",
+      choices: ["Teahouse walk · 6,400 SEK each", "Lodge and a guide · 7,100 SEK each"]
+    },
+    {
+      id: "ibiza-pay", place: "ibiza", title: "Your share for Ibiza", dates: "16–20 Sep 2027",
+      people: ["Marc", "Tilda"], section: "planning", stage: "Pay",
+      question: "Ready to pay your share?",
+      choices: ["Pay my share now", "I’ll pay this week"]
+    },
+    {
       id: "beirut-weekend", place: "beirut", title: "Beirut after hours", dates: "11–14 Jun 2027",
       people: ["Nour", "Marc", "Sara"], section: "invites"
     },

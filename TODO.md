@@ -76,6 +76,12 @@ Take one item, do it, tick it here in the same commit. Since 1 Dec 2026 the site
   (`story-guide.js`, `story-guide.css`): "Scroll the story" label, how far through the story (click to jump),
   a dropping arrow when the reader stops, ▶ to scroll the page automatically and a speed button (½×, 1×, 2×, 4×).
   On first visit a note says "This page is a story". Any wheel, touch or scroll key gives control back.
+- [x] **13. A guide on the Home mock-up.** Ignacio, 2 Dec 2026. One clear first tap on the phone
+  ("Show me how it works"), then a tour: Calendar (it marks 9–11 July, the days that also suit Ana and Lea),
+  Preferences, Feed › Proposals, a short look at Reels and the wishlist, then Trips › Planning with one trip
+  at each stage, in stage order. It ends with "That’s the core idea. You can explore the whole app."
+  Any tap inside the phone hands control back. Code: `home-guide.js`, `home-guide.css`. Planning gained one
+  sample trip each for Who & when, Questions, Offers and Pay, so the tour has a stage to point at.
 
 ## Waiting on someone else
 

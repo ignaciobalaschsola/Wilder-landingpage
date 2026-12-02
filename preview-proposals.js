@@ -18,6 +18,8 @@
     return node;
   }
 
+  let reset = () => {};
+
   function mount(root) {
     if (root.dataset.ready) return;
     root.dataset.ready = "1";
@@ -112,8 +114,9 @@
 
     pass.addEventListener("click", () => answer(false));
     yes.addEventListener("click", () => answer(true));
+    reset = () => { index = 0; answers.length = 0; status.textContent = ""; render(); };
     render();
   }
 
-  window.wilderProposals = {mount};
+  window.wilderProposals = {mount, restart() { reset(); }};
 })();

@@ -302,6 +302,16 @@
       if (day) openSheet([day]);
     });
 
+    // The Home tour marks a run of days the sample friends can also make (9–11 July).
+    root.addEventListener("wilder:guide-mark", event => {
+      const days = (event.detail?.days || [9, 10, 11]).filter(day => day >= 1 && day <= DAYS);
+      if (!days.length) return;
+      if (view !== "availability") { view = "availability"; sheet.hidden = true; editor.hidden = true; renderView(); }
+      picked = days;
+      choose("can");
+      document.activeElement?.blur();
+    });
+
     renderView();
   };
 })();
