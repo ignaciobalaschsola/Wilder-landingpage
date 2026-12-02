@@ -16,6 +16,7 @@
   const views = phone.querySelector(".reel-views");
   const wishlist = phone.querySelector(".reel-wishlist");
   const announcement = phone.querySelector(".reel-announcement");
+  const proposalsView = phone.querySelector(".reel-proposals");
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const liked = new Set();
   const saved = new Set();
@@ -28,6 +29,7 @@
   video.setAttribute("aria-hidden", "true");
 
   let index = 0;
+  let view = "reels";
   let cards;
   let onScreen = false;
   let wantsPlay = !motion.matches;
@@ -110,7 +112,7 @@
     if (!cards) return;
     const card = cards[index];
     const reel = reels[index];
-    const active = onScreen && !document.hidden && wishlist.hidden && wantsPlay;
+    const active = onScreen && !document.hidden && view === "reels" && wantsPlay;
     card.classList.toggle("reel-camera", !reel.clip);
     card.classList.toggle("reel-camera-playing", active && !reel.clip);
     if (active && reel.cutaway && !reel.clip && !card.querySelector(".reel-cutaway")) {
@@ -186,26 +188,30 @@
     });
   }
 
-  function showWishlist(show, target = index) {
-    stage.hidden = show;
-    navigator.hidden = show;
-    wishlist.hidden = !show;
+  // Feed has three views: Proposals (dates and people Wilder puts to you), Reels and your Wishlist.
+  // Only one shows at a time; the reels keep their place while another view is open.
+  function showView(name, target = index) {
+    view = name;
+    stage.hidden = navigator.hidden = name !== "reels";
+    wishlist.hidden = name !== "wishlist";
+    proposalsView.hidden = name !== "proposals";
     for (const button of views.children) {
-      button.setAttribute("aria-pressed", String((button.dataset.reelView === "wishlist") === show));
+      button.setAttribute("aria-pressed", String(button.dataset.reelView === name));
     }
-    if (show) renderWishlist();
-    else goTo(target, false);
+    if (name === "wishlist") renderWishlist();
+    if (name === "proposals") window.wilderProposals?.mount(proposalsView);
+    if (name === "reels") goTo(target, false);
     syncPlayback();
   }
 
   views.addEventListener("click", event => {
     const button = event.target.closest("[data-reel-view]");
-    if (button) showWishlist(button.dataset.reelView === "wishlist");
+    if (button) showView(button.dataset.reelView);
   });
   wishlist.addEventListener("click", event => {
     const button = event.target.closest("[data-reel-open]");
     if (!button) return;
-    showWishlist(false, Number(button.dataset.reelOpen));
+    showView("reels", Number(button.dataset.reelOpen));
     deck.focus({preventScroll: true});
   });
   actions.addEventListener("click", event => {

@@ -64,6 +64,14 @@ Take one item, do it, tick it here in the same commit. Since 1 Dec 2026 the site
   `workspace/style/`. Keep it simple enough to understand in a few taps. The Calendar tab was redone on 1 Dec to
   calendar.md; the other four have not been checked against the schema yet.
 
+- [x] **11. Feed › Proposals and "Invest in us".** Ignacio, 2 Dec 2026. The sample app's Feed now has three views,
+  Proposals · Reels · Wishlist (`preview-proposals.js`, styles at the end of `preview-feed.css`): one card at a time,
+  people, dates and budget band, no destination, swipe or tap right for Interested, left for Pass, as in
+  Wilder-planning `journeys/proposal.md`. Reels stays the view that opens first. The menu tab "Investors" is now
+  "Invest in us" on every page (the cousin expected "Investors" to list who had invested).
+- **Kept as they are, Ignacio 2 Dec 2026:** the headline "Trips, friends, no hassle" (open to alternatives such as
+  "The Social Network for Planning Travel", none chosen) and the warm colours ("I've gotten good feedback on it").
+
 ## Waiting on someone else
 
 - [ ] **The web address.** On 1 December the CNAME resolved to `ignaciobalaschsola.github.io`, but a fresh HTTPS client received a certificate for a different hostname. Check custom-domain certificate provisioning in GitHub Pages settings and enable HTTPS once it is ready.

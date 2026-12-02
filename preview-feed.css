@@ -234,3 +234,41 @@
 #app-preview .reel-screen :is(button,summary,.reel-deck):focus-visible { outline: 3px solid #d85380; outline-offset: -3px; }
 #app-preview .reel-announcement { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 #app-preview .reel-screen [hidden] { display: none; }
+
+/* Feed › Proposals: one card at a time, swipe right for Interested, left for Pass (preview-proposals.js). */
+#app-preview .reel-proposals { flex: 1; display: flex; flex-direction: column; gap: 8px; min-height: 0; overflow: hidden; background: #fcf6eb; color: #35212a; padding: 8px 12px 12px; }
+#app-preview .prop-head p { font-size: 13px; color: #67544f; }
+#app-preview .prop-stack { position: relative; flex: 1; min-height: 0; }
+#app-preview .prop-card, #app-preview .prop-under {
+  position: absolute; inset: 0; border: 1px solid #35212a4d; border-radius: 4px 20px 4px 20px; background: #fffaf3;
+}
+#app-preview .prop-under { inset: 8px 8px -4px; opacity: .6; }
+#app-preview .prop-card { overflow: hidden; touch-action: pan-y; cursor: grab; user-select: none; padding-bottom: 10px; }
+#app-preview .prop-card:active { cursor: grabbing; }
+#app-preview .prop-card:focus-visible { outline: 3px solid #d85380; outline-offset: -3px; }
+#app-preview .prop-art { position: relative; height: 45%; min-height: 70px; overflow: hidden; border-bottom: 1px solid #35212a33; }
+#app-preview .prop-art i { position: absolute; width: 70%; height: 46%; mix-blend-mode: multiply; }
+#app-preview .prop-art i:first-child { left: -12%; top: 18%; background: color-mix(in srgb, var(--app-blue, #648de2) 85%, transparent); transform: rotate(-7deg); }
+#app-preview .prop-art i:nth-child(2) { left: 30%; top: 26%; background: #e8843fcc; transform: rotate(5deg); }
+#app-preview .prop-art span { position: absolute; left: 12px; bottom: 8px; font-size: 13px; font-weight: 650; }
+#app-preview .prop-body { padding: 12px 14px; }
+#app-preview .prop-body h5 { margin-bottom: 8px; font-size: 18px; line-height: 1.15; letter-spacing: -.02em; }
+#app-preview .prop-body .prop-row { margin-top: 3px; font-size: 14px; font-weight: 560; }
+#app-preview .prop-body .prop-extra { margin-top: 8px; font-size: 13px; color: #67544f; }
+#app-preview .prop-card[data-lean]:not([data-lean=""])::after {
+  position: absolute; top: 10px; padding: 4px 10px; border: 1.5px solid currentColor; border-radius: 2px 12px 2px 12px; background: #fffaf3; font-size: 14px; font-weight: 700;
+}
+#app-preview .prop-card[data-lean=yes]::after { content: "Interested"; right: 10px; color: #b8325f; }
+#app-preview .prop-card[data-lean=no]::after { content: "Pass"; left: 10px; color: #35212a; }
+#app-preview .prop-buttons { display: flex; gap: 8px; }
+#app-preview .reel-screen .prop-buttons button, #app-preview .reel-screen .prop-again {
+  flex: 1; min-height: 42px; border-radius: 4px 14px 4px 14px; font-size: 14px; font-weight: 650;
+}
+#app-preview .reel-screen .prop-pass { background: #ece1d0; }
+#app-preview .reel-screen .prop-yes, #app-preview .reel-screen .prop-again { background: #39232c; color: #fffaf3; }
+#app-preview .prop-status { min-height: 1.2em; font-size: 13px; color: #67544f; }
+#app-preview .prop-end { padding: 16px 4px; }
+#app-preview .prop-end h5 { font-size: 18px; }
+#app-preview .prop-end p { margin: 6px 0 12px; font-size: 14px; color: #67544f; }
+#app-preview .reel-screen .prop-again { padding: 0 16px; }
+@media (prefers-reduced-motion: reduce) { #app-preview .prop-card { transition: none !important; } }

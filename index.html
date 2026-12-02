@@ -18,7 +18,7 @@
 <link rel="icon" href="film/wilder.svg" type="image/svg+xml">
   <link rel="stylesheet" href="app-preview.css?v=ec489f2a1">
   <link rel="stylesheet" href="preview-trips.css?v=fef47d550">
-  <link rel="stylesheet" href="preview-feed.css?v=30a5c6b50">
+  <link rel="stylesheet" href="preview-feed.css?v=4991f9706">
   <link rel="stylesheet" href="preview-prefs.css?v=111a933ce">
   <link rel="stylesheet" href="preview-profile.css?v=7d32dab11">
   <link rel="stylesheet" href="preview-calendar.css?v=b4815f517">
@@ -32,7 +32,7 @@
 <body>
 <header class="site-header">
   <a class="welcome-brand" href="./" aria-label="Wilder home"><i aria-hidden="true"></i>Wilder</a>
-  <nav aria-label="Wilder pages"><a href="./" aria-current="page">Home</a><a href="story.html"><span class="nav-long">See it in action</span><span class="nav-short">In action</span></a><a href="research.html">Research</a><a href="team.html">Team</a><a href="investors.html">Investors</a></nav>
+  <nav aria-label="Wilder pages"><a href="./" aria-current="page">Home</a><a href="story.html"><span class="nav-long">See it in action</span><span class="nav-short">In action</span></a><a href="research.html">Research</a><a href="team.html">Team</a><a href="investors.html">Invest in us</a></nav>
 </header>
 <main id="top">
 <div class="welcome-grid">
@@ -166,6 +166,7 @@
                 <div class="reel-header">
                   <h4>Feed</h4>
                   <div class="reel-views" aria-label="Feed view" role="group" hidden>
+                    <button type="button" data-reel-view="proposals" aria-pressed="false">Proposals</button>
                     <button type="button" data-reel-view="reels" aria-pressed="true">Reels</button>
                     <button type="button" data-reel-view="wishlist" aria-pressed="false">Wishlist</button>
                   </div>
@@ -226,11 +227,12 @@
                   <button type="button" data-reel-prev aria-label="Previous reel">↑</button>
                   <button type="button" data-reel-next aria-label="Next reel">↓</button>
                 </div>
+                <div class="reel-proposals" hidden></div>
                 <div class="reel-wishlist" hidden><h4>Your wishlist</h4><p data-reel-empty>Save a reel to find it here.</p><div data-reel-saved-items></div></div>
                 <span class="reel-announcement" role="status" aria-atomic="true"></span>
               </div>
             </div>
-            <h3>Feed</h3><p>Swipe for reels. Tap a caption for more.</p>
+            <h3>Feed</h3><p>Proposals, reels and your wishlist. Swipe for reels; tap a caption for more.</p>
           </li>
           <li style="--i:3">
             <div class="tb-phone" data-demo-prefs>
@@ -362,7 +364,8 @@
 <script src="preview-trip-catalog.js?v=d1b1aaad9"></script>
 <script src="preview-trips.js?v=73baeee61"></script>
 <script src="data/reel-catalog.js?v=4dc46cf50"></script>
-<script src="preview-feed.js?v=437021734"></script>
+<script src="preview-proposals.js?v=e5570a61f"></script>
+<script src="preview-feed.js?v=a128da90f"></script>
 <script src="preview-prefs.js?v=da0181219"></script>
 <script src="preview-profile.js?v=8d6e4bc89"></script>
 <script src="survey.js?v=a6c7a703a"></script>
