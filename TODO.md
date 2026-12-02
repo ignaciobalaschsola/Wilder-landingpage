@@ -69,8 +69,9 @@ Take one item, do it, tick it here in the same commit. Since 1 Dec 2026 the site
   people, dates and budget band, no destination, swipe or tap right for Interested, left for Pass, as in
   Wilder-planning `journeys/proposal.md`. Reels stays the view that opens first. The menu tab "Investors" is now
   "Invest in us" on every page (the cousin expected "Investors" to list who had invested).
-- **Kept as they are, Ignacio 2 Dec 2026:** the headline "Trips, friends, no hassle" (open to alternatives such as
-  "The Social Network for Planning Travel", none chosen) and the warm colours ("I've gotten good feedback on it").
+- **Home headline, Ignacio 2 Dec 2026:** "A social network for organising travel" (replaces "Trips, friends, no
+  hassle" on Home and in link previews; the Story film's opening line still says the old words).
+- **Kept as they are, Ignacio 2 Dec 2026:** the warm colours ("I've gotten good feedback on it").
 
 ## Waiting on someone else
 
