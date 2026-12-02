@@ -430,4 +430,4 @@ svg.bed-stitches, #wilder-press .wp-threads {
 #wilder-press .wp-transport { background: transparent; pointer-events: none; }
 
 /* Home headline since 2 Dec 2026 (Ignacio): one plain sentence, so it is set smaller than the old three-word one. */
-.welcome-copy h1.welcome-statement { font-size: clamp(34px, min(5.6vw, 8.6vh), 92px); line-height: .95; letter-spacing: -.045em; max-width: 11ch; text-wrap: balance; }
+.welcome-copy h1.welcome-statement { color: var(--pink, #EC4274); font-size: clamp(34px, min(5.6vw, 8.6vh), 92px); line-height: .95; letter-spacing: -.045em; max-width: 11ch; text-wrap: balance; }
