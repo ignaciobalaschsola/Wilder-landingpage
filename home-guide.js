@@ -1,7 +1,6 @@
-// The Home guide: one tap on the sample phone, then a short tour of how Wilder works.
+// The Home guide. When the sample phone is on screen the tour starts by itself:
 // Calendar → Preferences → Feed › Proposals → a look at Reels and the wishlist → Trips › Planning,
-// one trip at each stage. Example: press "Show me how it works" and the phone marks 9–11 July,
-// the days Ana and Lea can also make, then walks on by itself. Any tap inside the phone hands it back.
+// one trip at each stage. "End the tour" stops it. A tap inside the phone stops it too.
 (() => {
   const preview = document.querySelector("#app-preview");
   const frame = document.querySelector("#how .app-frame");
@@ -12,16 +11,6 @@
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const STAGES = ["Who & when", "Brief", "Questions", "Offers", "Vote", "Pay"];
 
-  const invite = document.createElement("div");
-  invite.className = "hg-invite";
-  invite.innerHTML = `
-    <button type="button" class="hg-start">
-      <i aria-hidden="true"></i>
-      <span>Show me how it works</span>
-    </button>
-    <button type="button" class="hg-look">I’ll look myself</button>`;
-  frame.append(invite);
-
   const caption = document.createElement("div");
   caption.className = "home-guide";
   caption.hidden = true;
@@ -29,8 +18,8 @@
     <p class="hg-line" role="status"></p>
     <div class="hg-track" role="progressbar" aria-label="How far through the tour" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
     <div class="hg-actions">
-      <button type="button" class="hg-play" aria-label="Pause the tour"><i aria-hidden="true"></i><span></span></button>
-      <button type="button" class="hg-look">I’ll look myself</button>
+      <button type="button" class="hg-next" hidden>Next</button>
+      <button type="button" class="hg-end">End the tour</button>
     </div>`;
   intro.append(caption);
 
@@ -50,18 +39,15 @@
   const line = caption.querySelector(".hg-line");
   const track = caption.querySelector(".hg-track");
   const fill = track.firstElementChild;
-  const play = caption.querySelector(".hg-play");
-  const playWord = play.querySelector("span");
+  const next = caption.querySelector(".hg-next");
 
   let run = 0;
   let touring = false;
-  let paused = false;
-  let driving = false;
   let release = null;
   let token = null;
   let synthetic = 0;
-  let stepLine = "";
   let narrowed = false;
+  let begun = false;
   let followEl = null;
   let followOn = false;
 
@@ -75,8 +61,7 @@
   }
 
   function say(text) {
-    stepLine = text;
-    if (!touring || driving) return;
+    if (!touring) return;
     line.textContent = text;
   }
 
@@ -86,11 +71,8 @@
     track.setAttribute("aria-valuenow", String(value));
   }
 
-  function paintPlay() {
-    const running = touring && !paused && !reduce;
-    caption.classList.toggle("hg-on", running);
-    playWord.textContent = reduce ? "Next" : "";
-    play.setAttribute("aria-label", reduce ? "Next step" : paused ? "Continue the tour" : "Pause the tour");
+  function paintControls() {
+    next.hidden = !(reduce && touring);
   }
 
   function makeToken() {
@@ -118,18 +100,8 @@
 
   function hold(ms) {
     if (reduce) return waitForNext();
-    let left = ms;
-    const step = () => {
-      if (!token || token.cut) return Promise.resolve("cut");
-      if (paused) return new Promise(resolve => { release = () => resolve("pause"); }).then(step);
-      const slice = Math.min(80, left);
-      return token.wait(slice).then(why => {
-        if (why === "cut") return "cut";
-        left -= slice;
-        return left > 0 ? step() : "ok";
-      });
-    };
-    return step();
+    if (!token || token.cut) return Promise.resolve("cut");
+    return token.wait(ms);
   }
 
   function waitForNext() {
@@ -287,12 +259,11 @@
 
   function finish() {
     touring = false;
-    paused = false;
-    driving = false;
     clearRing();
     caption.hidden = true;
     note.hidden = false;
     again.hidden = false;
+    paintControls();
     if (narrowed) {
       narrowed = false;
       window.wilderTripsDemo?.showPlanning(false);
@@ -301,8 +272,6 @@
 
   function stop() {
     run++;
-    paused = false;
-    driving = false;
     token?.stop();
     release?.();
     release = null;
@@ -312,15 +281,12 @@
   async function runTour() {
     const mine = ++run;
     touring = true;
-    paused = false;
-    driving = false;
     token?.stop();
     token = makeToken();
-    invite.hidden = true;
     note.hidden = true;
     again.hidden = true;
     caption.hidden = false;
-    paintPlay();
+    paintControls();
     for (let i = 0; i < steps.length; i++) {
       if (mine !== run || token.cut) return;
       progress((i + 1) / steps.length);
@@ -329,41 +295,30 @@
     if (mine === run && !token.cut) finish();
   }
 
-  function resume() {
-    if (!touring) return;
-    paused = false;
-    driving = false;
-    line.textContent = stepLine;
-    paintPlay();
-    release?.();
-    release = null;
+  function begin() {
+    if (begun) return;
+    begun = true;
+    runTour();
   }
 
-  function takeover() {
-    if (!touring || driving) return;
-    driving = true;
-    paused = true;
-    clearRing();
-    line.textContent = "You’re driving. Press play to continue the tour.";
-    paintPlay();
-  }
-
-  invite.querySelector(".hg-start").addEventListener("click", runTour);
-  invite.querySelector(".hg-look").addEventListener("click", () => { invite.hidden = true; again.hidden = false; });
-  caption.querySelector(".hg-look").addEventListener("click", stop);
-  play.addEventListener("click", () => {
-    if (!touring) return;
-    if (reduce || paused) resume();
-    else { paused = true; paintPlay(); }
-  });
+  caption.querySelector(".hg-end").addEventListener("click", stop);
+  next.addEventListener("click", () => { release?.(); release = null; });
   again.addEventListener("click", runTour);
-  frame.addEventListener("click", event => {
-    if (synthetic || event.target.closest(".hg-invite, .home-guide")) return;
-    if (!touring) {
-      if (!invite.hidden) { invite.hidden = true; again.hidden = false; }
-      return;
-    }
-    takeover();
+  frame.addEventListener("click", () => {
+    if (synthetic || !touring) return;
+    stop();
   });
-  paintPlay();
+
+  const box = frame.getBoundingClientRect();
+  const viewH = window.innerHeight || 800;
+  const onScreen = box.height > 0 && box.top < viewH * 0.75 && box.bottom > viewH * 0.2;
+  if (onScreen) begin();
+  else {
+    const watch = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      watch.disconnect();
+      begin();
+    }, { threshold: 0.55 });
+    watch.observe(frame);
+  }
 })();
