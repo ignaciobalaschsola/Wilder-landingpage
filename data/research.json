@@ -1,15 +1,15 @@
 {
- "updated": null,
+ "updated": "2026-12-03",
  "surveys": [
   {
    "key": "travellers",
    "name": "Travellers",
    "who": "People who travel with friends",
-   "title": "Wilder traveller survey – Trips with friends",
+   "title": "Trips with friends – a KTH student survey",
    "intro": "A KTH student survey about overnight trips with friends. There are up to 20 questions, and your answers determine which ones you see.",
-   "answer_url": "https://forms.office.com/Pages/ResponsePage.aspx?id=DQSIkWdsW0yxEjajBLZtrQAAAAAAAAAAAAN__iudqLlUMVpXN045OVJZMDNLNkk2MUg1QjVQMExDNy4u",
+   "answer_url": "https://forms.office.com/Pages/ResponsePage.aspx?id=DQSIkWdsW0yxEjajBLZtrQAAAAAAAAAAAAO__SHEHmpUQ0FKQThCUUE1QkdXQldTUzNKSlI3VlZETy4u",
    "minutes": null,
-   "responses": null,
+   "responses": 0,
    "sections": [
     {
      "title": "A real trip with friends",
@@ -166,7 +166,7 @@
        ]
       },
       {
-       "title": "Has this group ever shared everyone’s availability in a calendar or date poll?",
+       "title": "Has your group ever used a shared calendar or a poll (Doodle, a WhatsApp poll) to see when everyone is free?",
        "kind": "single",
        "answered": null,
        "choices": [
@@ -177,11 +177,11 @@
        ]
       },
       {
-       "title": "In the past 12 months, did too few friends being able to come cause a trip to be cancelled or to go ahead with fewer people?",
+       "title": "In the last year, has a trip you planned been cancelled, or gone ahead with fewer people, because not enough friends could come?",
        "kind": "single",
        "answered": null,
        "choices": [
-        "No",
+        "No, or for another reason",
         "Yes, a trip was cancelled",
         "Yes, a trip went ahead with fewer people",
         "Both happened on different trips",
@@ -270,11 +270,11 @@
    "key": "agencies",
    "name": "Travel agencies",
    "who": "People who work at a travel agency or a travel start-up",
-   "title": "Wilder agency survey – Group enquiries",
+   "title": "Group trip enquiries – a KTH student survey",
    "intro": "A KTH student survey about how travel businesses handle enquiries from groups of friends. There are up to 20 questions, and your answers determine which ones you see.",
-   "answer_url": "https://forms.office.com/Pages/ResponsePage.aspx?id=DQSIkWdsW0yxEjajBLZtrQAAAAAAAAAAAAN__iudqLlUNkFQT1U1R0lSNlkzU1M5RVdCWVdRUDJLUy4u",
+   "answer_url": "https://forms.office.com/Pages/ResponsePage.aspx?id=DQSIkWdsW0yxEjajBLZtrQAAAAAAAAAAAAO__SHEHmpUMUQ2Uks2VVcySlBWV1U0OEVCNkRBOExHUy4u",
    "minutes": null,
-   "responses": null,
+   "responses": 0,
    "sections": [
     {
      "title": "Recent friend-group enquiries",
