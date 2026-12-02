@@ -44,7 +44,6 @@
   const filmPaths = stitches(film, 'wp-threads');
   const clamp = n => Math.max(0, Math.min(1, n));
   const mix = (a, b, t) => a + (b - a) * t;
-  const smooth = t => { t = clamp(t); return t * t * (3 - 2 * t); };
   let W = 0, H = 0, raf = 0;
 
   // Stop a downward-running Bézier precisely at the moving tip, with a round cap.
@@ -80,48 +79,20 @@
     ctx.stroke();
   }
 
-  // The opening writes all four lanes from left to right. Continue each lane where it meets
-  // the rounded end of the last upstroke. The fallback projects the same source SVG.
-  function wOrigin(k) {
+  // The W's lowest point on screen (790.9 in the logo's own units, as in opening/opening.js).
+  // The cords stay away until this has left the top of the screen.
+  function wBottom() {
     const r = mark.getBoundingClientRect();
     const a = window.WilderOpeningAssets;
-    const cap = a?.tipR ?? { c: [843.73, 310.48], dir: [.569435, -.822036], r: 26.9, off: -.534, hw: 27.39 };
-    const [dx, dy] = cap.dir;
-    const offset = cap.off + (k * .5 - .75) * cap.hw;
-    const forward = Math.sqrt(cap.r * cap.r - offset * offset) - .8;
-    const x = cap.c[0] + dx * forward - dy * offset;
-    const y = cap.c[1] + dy * forward + dx * offset;
     if (a && mark.classList.contains("intro-ready")) {
-      const unit = r.width / a.phone[0];
-      return [r.left + (a.tx + a.k * x) * unit, r.top + (a.ty + a.k * y) * unit];
+      return r.top + (a.ty + a.k * 790.9) * (r.width / a.phone[0]);
     }
     const w = r.width * .76, h = r.height * .39;
     const unit = Math.min(w / 797, h / 625);
-    return [r.left + r.width / 2 + (x - 522.5) * unit,
-      r.top + r.height * .59 + h / 2 + (y - 486.5) * unit];
+    return r.top + r.height * .59 + h / 2 + (790.9 - 486.5) * unit;
   }
 
-  // The first bend runs upward. Reveal it along its own curve until the tip has turned
-  // back down, where the normal page-following stroke can pick it up.
-  function leaveMark(ctx, start, right, lift, lane, progress, color, pen) {
-    const [x, y] = start;
-    const bottom = y + lift * .6;
-    if (bottom < -pen || !progress) return bottom;
-    const cx = x + lift * .693;
-    const cy = y - lift;
-    const crest = y - lift + lane;
-    const t = Math.min(1, progress / .45);
-    const ax = mix(x, cx, t), ay = mix(y, cy, t);
-    ctx.beginPath();
-    ctx.moveTo(x, y);
-    ctx.bezierCurveTo(ax, ay, mix(ax, mix(cx, right, t), t), mix(ay, mix(cy, crest, t), t),
-      pointOn(x, cx, right, right, t), pointOn(y, cy, crest, bottom, t));
-    ctx.strokeStyle = color; ctx.lineWidth = pen; ctx.stroke();
-    return bottom;
-  }
-
-  function fromMark(k, room, all, b, tag, textLeft, unspool, bedProgress, pen) {
-    const start = wOrigin(k);
+  function fromMark(k, room, all, b, tag, textLeft, fallen, bedProgress, pen) {
     const gap = Math.max(3.9, Math.min(8, W * .009));
     const lane = (k - 1.5) * gap;
     const margin = Math.min(W * .068, 90);
@@ -133,11 +104,10 @@
     const crown = all[0].rect.top;
     const fan = crown - H * .34;
     const stem = W * .50 + lane;
-    const lift = Math.min(H * .16, (right - start[0]) * .86);
-    const turned = leaveMark(pageInk, start, right, lift, lane, unspool, colors[k], pen);
-    if (unspool <= .45) return;
+    // The cords come back in from the top edge, where the W left, and fall down the right margin.
+    const top = -pen * 2;
     const curves = [
-      [right, mix(turned, by - H * .31, .3), right, by - H * .47, right, by - H * .31],
+      [right, mix(top, by - H * .31, .3), right, by - H * .47, right, by - H * .31],
       [right, by - H * .07, right - W * .012, by + H * .16, right - W * .025, by + H * .23],
       [right - W * .12, by + H * .47, left + W * .11, ty - H * .47, left, ty - H * .28],
       [left, ty - H * .16, left, ty + H * .13, left, ty + H * .22],
@@ -156,8 +126,10 @@
     }
     const readingLine = H * .70 + bedProgress * H * .65 - k * 2;
     const lead = mix(readingLine, Math.max(readingLine, ey + pen), room.reveal);
-    const tip = mix(turned, Math.max(turned + H * .22, lead), (unspool - .45) / .55);
-    draw(pageInk, [right, turned], curves, tip, colors[k], pen);
+    // The tip falls a little faster than the page scrolls, with the left-most cord leading,
+    // until it reaches the reading line and then keeps pace with it.
+    const tip = Math.min(lead, top + Math.max(0, fallen * 1.8 - (3 - k) * pen * 2.5));
+    draw(pageInk, [right, top], curves, tip, colors[k], pen);
   }
 
   // The gutter follows the order in which the strands leave the rooms. On a
@@ -258,9 +230,10 @@
     if (!bed || !W || !H) return;
     const rooms = bed.rooms, bedroom = bedrooms.getBoundingClientRect();
     const p = clamp(-opening.top / Math.max(1, opening.height - H));
-    const unspool = smooth((p - .81) / .19);
+    // How far the W's lowest point has gone above the top of the screen. Nothing shows before that.
+    const fallen = -wBottom() - bed.width;
     const arrival = Math.max(...rooms.map(room => room.rect.bottom)) > -bed.width;
-    if (!still.matches && unspool && arrival && opening.top <= 0) {
+    if (!still.matches && p >= 1 && fallen > 0 && arrival && opening.top <= 0) {
       prepare(pageInk, W, H, window.WilderPaper.density(W, H));
       pageInk.save();
       pageInk.beginPath(); pageInk.rect(0, 0, W, H);
@@ -268,7 +241,7 @@
       pageInk.clip('evenodd');
       const b = brand.getBoundingClientRect(), tag = tagline.getBoundingClientRect();
       const left = Math.min(...Array.from(tagline.querySelectorAll('.intro-head span'), el => el.getBoundingClientRect().left));
-      rooms.forEach((room, k) => fromMark(k, room, rooms, b, tag, left, unspool, bed.progress, bed.width));
+      rooms.forEach((room, k) => fromMark(k, room, rooms, b, tag, left, fallen, bed.progress, bed.width));
       pageInk.restore();
     } else sleep(pageInk);
 
