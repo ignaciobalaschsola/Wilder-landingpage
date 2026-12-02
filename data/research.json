@@ -6,10 +6,10 @@
    "name": "Travellers",
    "who": "People who travel with friends",
    "title": "Trips with friends – a KTH student survey",
-   "intro": "A KTH student survey about overnight trips with friends. There are up to 20 questions, and your answers determine which ones you see.",
+   "intro": "A KTH student survey about overnight trips with friends. Depending on your answers, you’ll see up to 20 survey questions, followed by an optional comment.",
    "answer_url": "https://forms.office.com/Pages/ResponsePage.aspx?id=DQSIkWdsW0yxEjajBLZtrQAAAAAAAAAAAAO__SHEHmpUQ0FKQThCUUE1QkdXQldTUzNKSlI3VlZETy4u",
    "minutes": null,
-   "responses": 0,
+   "responses": 1,
    "sections": [
     {
      "title": "A real trip with friends",
@@ -271,10 +271,10 @@
    "name": "Travel agencies",
    "who": "People who work at a travel agency or a travel start-up",
    "title": "Group trip enquiries – a KTH student survey",
-   "intro": "A KTH student survey about how travel businesses handle enquiries from groups of friends. There are up to 20 questions, and your answers determine which ones you see.",
+   "intro": "A KTH student survey about how travel businesses handle enquiries from groups of friends. Depending on your answers, you’ll see up to 20 survey questions, followed by an optional comment.",
    "answer_url": "https://forms.office.com/Pages/ResponsePage.aspx?id=DQSIkWdsW0yxEjajBLZtrQAAAAAAAAAAAAO__SHEHmpUMUQ2Uks2VVcySlBWV1U0OEVCNkRBOExHUy4u",
    "minutes": null,
-   "responses": 0,
+   "responses": 1,
    "sections": [
     {
      "title": "Recent friend-group enquiries",
