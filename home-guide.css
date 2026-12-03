@@ -1,4 +1,4 @@
-/* The Home tour (home-guide.js). It starts on its own. The caption sits above the phone, with one way out. */
+/* The Home tour (home-guide.js). A slideshow: a sentence, an arrow, and Next. */
 
 .hg-again, .home-guide .hg-end {
   margin: 0;
@@ -74,26 +74,34 @@
   cursor: pointer;
   font: 640 .875rem/1 WilderOutfit, Outfit, system-ui, sans-serif;
 }
-.home-guide .hg-next[hidden] { display: none !important; }
 .home-guide .hg-next:hover { background: #ec4274; }
 
-/* A stroke around whatever the sentence is about. It never takes the click. */
-.hg-ring {
+/* A curve from the sentence to the thing this step is about. It never takes the click. */
+.hg-arrow {
   position: absolute;
-  z-index: 5;
-  box-sizing: border-box;
-  border: 2px solid #ec4274;
-  border-radius: 14px;
+  z-index: 6;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
   pointer-events: none;
 }
+.hg-arrow[hidden] { display: none !important; }
+.hg-arrow .hg-shaft {
+  fill: none;
+  stroke: #ec4274;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+.hg-arrow .hg-head,
+.hg-arrow .hg-tail { fill: #ec4274; }
 
 @media (prefers-reduced-motion: no-preference) {
   .home-guide .hg-track i { transition: transform .5s cubic-bezier(.2, .7, .2, 1); }
-  .hg-ring { transition: left .45s cubic-bezier(.2, .7, .2, 1), top .45s cubic-bezier(.2, .7, .2, 1), width .45s cubic-bezier(.2, .7, .2, 1), height .45s cubic-bezier(.2, .7, .2, 1); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hg-ring, .home-guide .hg-track i { transition: none; animation: none; }
+  .home-guide .hg-track i { transition: none; }
 }
 @media print {
-  .home-guide, .hg-again, .hg-ring { display: none !important; }
+  .home-guide, .hg-again, .hg-arrow { display: none !important; }
 }

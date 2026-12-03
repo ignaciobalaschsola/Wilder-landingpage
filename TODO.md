@@ -80,8 +80,9 @@ Take one item, do it, tick it here in the same commit. Since 1 Dec 2026 the site
   phone is on screen: Calendar (it marks 9–11 July, the days that also suit Ana and Lea), Preferences,
   Feed › Proposals, a short look at Reels and the wishlist, then Trips › Planning with one trip at each
   stage, in stage order. It ends with "That’s the core idea. You can explore the whole app." "End the tour"
-  stops it early, and so does a tap inside the phone. (The first version asked for a tap to start. Ignacio
-  dropped that on 3 Dec: no play veil.) Code: `home-guide.js`, `home-guide.css`. Planning gained one sample
+  stops it early. (The first version asked for a tap to start. Ignacio dropped that on 3 Dec: no play veil.
+  The same day he asked for a slideshow, not a video: the sentence waits, an arrow points at the thing,
+  and Next moves on.) Code: `home-guide.js`, `home-guide.css`. Planning gained one sample
   trip each for Who & when, Questions, Offers and Pay, so the tour has a stage to point at.
 
 ## Waiting on someone else

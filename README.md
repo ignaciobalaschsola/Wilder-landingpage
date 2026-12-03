@@ -62,7 +62,7 @@ page within about a minute.
 | `team.html` + `team.css` | Team: Ignacio, Akiki and Pep, each in their thread's colour |
 | `investors.html`, `investors.css` | Invest in us (menu name since 2 Dec 2026; was "Investors"): not raising yet, the round opens 15–19 Feb 2027, a button opens the investor list (Microsoft Form "Wilder: VC Contact Form") in the survey dialog. |
 | `index.html` + `home.css` | Home: the headline, three identical buttons (traveller survey, agency survey, "Leave a thought") and the sample app on its harbour drawing, which runs to the right edge of the window. "Leave a thought" is a Microsoft Form in Ignacio's account ("Wilder: leave a thought", made 1 Dec 2026); answers arrive there, not by email |
-| `home-guide.js` + `home-guide.css` | The tour on Home's sample phone. It starts on its own and walks Calendar, Preferences, Proposals, Reels, the wishlist and Planning. "End the tour" stops it |
+| `home-guide.js` + `home-guide.css` | The tour on Home's sample phone. A slideshow: each step is a sentence, a pink arrow on the thing to look at, and Next. It walks Calendar, Preferences, Proposals, Reels, the wishlist and Planning. "End the tour" stops it |
 | `preview-calendar.js` + `.css` | The sample app's Calendar tab: a July grid in the app's four colours; mark 9–11 July and it finds the shared weekend |
 | `story.html` | Story: the W is drawn, four threads run to four friends' rooms, the cords turn along the chapter bar beside the July calendar, then the trip film and the four doors (menu label "See it in action", "In action" on phones) |
 | `research.html` | Research: the two surveys' questions and totals |
