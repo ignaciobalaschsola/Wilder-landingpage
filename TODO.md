@@ -29,6 +29,7 @@ Take one item, do it, tick it here in the same commit. Since 1 Dec 2026 the site
   presentation of information to be much more aesthetic." Code: `research.js` and the research part of
   `style.css`. Data: `data/research.json` (totals only). Privacy stays as it is: totals only, shown
   from 5 answers, never anyone's written answers.
+  Since 3 Dec 2026 this is part of item 14 (a complete redesign), not a restyle of the current bars.
 - [x] **5. The app’s five tabs.** The entry screen includes a selectable Trips, Calendar, Feed, Prefs and Profile preview. Desktop Chromium and phone-sized WebKit checks covered all five tabs, keyboard navigation and the JavaScript-disabled layout.
 
 - [ ] **6. Four people on the trip, everywhere.** Ignacio decided, 1 Dec 2026: four people go on the trip, to match
@@ -55,6 +56,7 @@ Take one item, do it, tick it here in the same commit. Since 1 Dec 2026 the site
   and thread colours, the numbers shown big and drawn (not a list of rows), and something to see even before 5
   answers arrive. Code: `research.js`, the research part of `style.css`, `data/research.json`. The privacy rules
   stay exactly as they are (totals only, from 5 answers, never typed answers).
+  Since 3 Dec 2026 the brief is item 14: rebuild the page, and take this look with it.
 - [ ] **10. Improve the sample app on Home and bring it closer to the current UI/UX schema.** Ignacio, 1 Dec 2026:
   "improve the mock-up further and try to align it even more with the current UI/UX schema". The phone on Home
   (index.html `#app-preview`, `tabs.js`, `preview-*.js`, `preview-*.css`) is a simplified mock-up; its note says
@@ -84,6 +86,24 @@ Take one item, do it, tick it here in the same commit. Since 1 Dec 2026 the site
   The same day he asked for a slideshow, not a video: the sentence waits, an arrow points at the thing,
   and Next moves on.) Code: `home-guide.js`, `home-guide.css`. Planning gained one sample
   trip each for Who & when, Questions, Offers and Pay, so the tour has a stage to point at.
+- [ ] **14. Complete redesign of the Research tab.** Ignacio, 3 Dec 2026: "complete redesign of the research tab."
+  The Research page (`research.html`, the Research link in the header) is rebuilt, not polished. Items 4 and 9
+  are the same job at a smaller size; do them inside this redesign. Today it is a heading, a cork board, two
+  survey tabs and collapsed question groups (`research.js`, the research part of `style.css`, `data/research.json`).
+  Privacy stays exactly as it is: totals only, shown from 5 answers, never written answers or contact details.
+
+- [ ] **15. Photographs at a considered level. The page stays. Akiki's agent picks the tool.** Ignacio, 3 Dec 2026.
+  The conceptual structure of this site stays: the same pages, the same story (one group, four people, the door, the trip). Do not turn the site into a different layout. Items 3, 4, 7, 9 and 14 still stand inside that structure. The cork boards stay out. The paper colour, what replaces the boards, the 2026 phone and a wardrobe stay not decided.
+  The pictures change. Every picture becomes a realistic retro black-and-white photograph of contemporary people, contemporary clothes and contemporary technology, in the line of Ines Balasch Sola's sheet (planning repo, `workspace/style/references/taste/20261203-ines-retro-bw`). Colour on the page is for the app and for what we choose to highlight. The photographs stay black and white.
+  The standard of the image and the composition is https://halcy.site, looked at 3 Dec 2026. The first screen is one photograph across the whole width: friends from above, hard sun, a game of cards, the name and one sentence sitting on the picture. Further down, a quieter photograph sits in a wide empty page beside a short line, and another runs the full width. That is the bar for the crop, the light and what is left out. Imagine that bar in black and white, in the line of the sheet. Do not copy Halcy's type, product or layout.
+  The motion has to be better than the canvas film on the page now. Same story. Items 3 and 7 still say how (springs, easing, nothing popping in), and they apply to a photograph once one is accepted. Do not animate a drawing and call it done.
+  Grok Imagine is out for these pictures. Ignacio rejected the frames the same day: first an ordinary kitchen snapshot, then frames that read as a fashion advertisement. The prompt was part of that, and a general picture model was the other part. Do not generate another frame in that tool.
+  **Akiki's agent:** find the tool setup that can reach that photograph, and write the result back on this item. Do not subscribe. Do not spend money. Do not put a picture on the site. Check every price on the tool's own page before treating it as current. What was read on 3 Dec 2026:
+  - Midjourney is the specialist for a considered still. Its plan page did not load (a Cloudflare wall). Four write-ups that day, each citing docs.midjourney.com, agree: Basic $10 a month, Standard $30, Pro $60, Mega $120, about 20% less if the whole year is paid at once, no free plan. The test is one month of Basic, not the year. The sheet is the style reference, with one sentence: black and white, people now, clothes now, a current phone, tight crop, hard side light. A secondary report, not their terms page, says a company over $1,000,000 a year in revenue needs Pro or Mega to use the pictures commercially. That page did not load. Mark it not verified until you open it.
+  - Krea is the second test: a desk of many models. Their pricing page that day: Free is $0 with 100 compute units a day and no commercial licence. Basic is $9 a month, or $5.25 a month if the year is paid up front. Flux, on that desk, is the plainer photographic model. A picture that will be published has to be made on a plan that includes the commercial licence. Use Krea if Midjourney's house look is too polished.
+  - Higgsfield is the wrong tool for a still. It is a video and advertising studio. From its pricing page as recorded the same day: the free plan has no monthly credits, and Starter is $19 a month for 270 credits. Do not subscribe for these photographs.
+  Hand back which setup, the cost of one month, what a person does in the tool, and what would make that setup fail. Paying is not decided. If both still tests miss the Halcy bar, say so. A person with a camera is the specialist if a model cannot reach it. Do not invent what that person would cost.
+  The same job is the open note in Wilder-planning, `apps/style/notes/20261203-184200-ibs-grok-photograph-tool.md`.
 
 ## Waiting on someone else
 
