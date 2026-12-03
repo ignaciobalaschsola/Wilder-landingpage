@@ -30,7 +30,7 @@
         await Promise.all([import("./opening/assets.js"), import("./opening/timing.js")]);
         await import("./opening/opening.js?v=14e2d9b71");
       }
-      window.WilderOpeningAssets.colors.paper = "#F2E5CF";
+      window.WilderOpeningAssets.colors.paper = "#F6F2EA";
       await window.WilderOpening.mount(mark, { word: false, viewport: intro.querySelector(".intro-stage") });
       opening = window.WilderOpening;
       mark.classList.add("intro-ready");

@@ -1,10 +1,11 @@
 /* Wilder's typeface for the menu on every page (Home loads no other copy of it). */
 @font-face { font-family: WilderOutfit; src: url("film/outfit.ttf") format("truetype"); font-weight: 100 900; font-display: swap; }
 /* Pages start flush with the window edge (the browser adds an 8px margin by default). */
-:root { --site-paper: #f2e5cf; background: var(--site-paper); }
+/* Trial paper, 3 Dec 2026: one step less yellow than #f2e5cf. Not a lock. */
+:root { --site-paper: #f6f2ea; background: var(--site-paper); }
 body { margin: 0; background: var(--site-paper); }
-/* The one header every page shares: the Wilder mark on the left, three page links on the right.
-   The page you are on is marked with a pink underline (and aria-current="page" for screen readers).
+/* The one header every page shares: the Wilder mark on the left, the page names on the right.
+   The page you are on is heavier and pink. No box, pill, or filled chip (Ines, 3 Dec 2026).
    It is a plain block at the top of the page, so on the story page it scrolls away with the page. */
 .site-header {
   box-sizing: border-box;
@@ -30,16 +31,17 @@ body { margin: 0; background: var(--site-paper); }
 }
 @media (max-width: 365px) { .site-header { width: calc(100% - 28px); } .site-header nav { gap: 9px; } }
 
-/* 1 Dec 2026: the page names are easier to read and to hit. Each is a pill with bigger, darker words;
-   the page you are on is filled in ink, so it stands out at a glance. */
-.site-header nav { gap: 6px; }
-.site-header nav a { min-height: 44px; padding: 0 18px; border: 0; border-radius: 99px; font-size: 18px; font-weight: 650;
-  letter-spacing: -.01em; color: #2b1219; transition: background-color .2s ease, color .2s ease; }
-.site-header nav a:hover { background: #e9dcc5; }
-.site-header nav a[aria-current="page"] { background: #2b1219; color: #fffaf3; }
+/* 3 Dec 2026: Ines. The boxes are gone. The page you are on is heavier type in pink.
+   The words stay large enough to read and tall enough to tap. */
+.site-header nav { gap: clamp(16px, 2.2vw, 32px); }
+.site-header nav a { min-height: 44px; padding: 0 2px; border: 0; border-radius: 0; background: none;
+  font-size: 18px; font-weight: 520; letter-spacing: -.01em; color: #2b1219;
+  transition: color .2s ease; }
+.site-header nav a:hover { background: none; border-bottom-color: transparent; color: #EC4274; }
+.site-header nav a[aria-current="page"] { background: none; border-bottom-color: transparent; color: #EC4274; font-weight: 780; }
 @media (max-width: 720px) {
-  .site-header nav { gap: 2px; }
-  .site-header nav a { padding: 0 10px; font-size: 15px; min-height: 40px; }
+  .site-header nav { gap: 12px; }
+  .site-header nav a { padding: 0 2px; font-size: 15px; min-height: 44px; }
 }
 @media (max-width: 560px) {
   .site-header .welcome-brand { font-size: 0; gap: 0; }

@@ -1,7 +1,7 @@
 @font-face{font-family:WilderOutfit;src:url("outfit.ttf") format("truetype");font-style:normal;font-weight:100 900;font-display:swap}
 html{scroll-behavior:auto}
 body{margin:0}
-#wilder-press{--stock:var(--site-paper, #f2e5cf);--oat:#e7d5b6;--biscuit:#d6bc94;--ink:#2b1219;--green:#3fa77d;--pink:#ec4274;--rule:#b8a485;--mark:url("wilder.svg");--header:70px;--stage:100vh;--nav-height:66px;--ride:clamp(2350px,330vh,3600px);--gutter:clamp(22px,4vw,80px);color-scheme:light;width:100%;background:var(--stock);color:var(--ink);font:450 17px/1.32 WilderOutfit,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+#wilder-press{--stock:var(--site-paper, #f6f2ea);--oat:#e7d5b6;--biscuit:#d6bc94;--ink:#2b1219;--green:#3fa77d;--pink:#ec4274;--rule:#b8a485;--mark:url("wilder.svg");--header:70px;--stage:100vh;--nav-height:66px;--ride:clamp(2350px,330vh,3600px);--gutter:clamp(22px,4vw,80px);color-scheme:light;width:100%;background:var(--stock);color:var(--ink);font:450 17px/1.32 WilderOutfit,Arial,sans-serif;-webkit-font-smoothing:antialiased}
 @supports(height:100svh){#wilder-press{--stage:100svh}}
 #wilder-press *{box-sizing:border-box}
 #wilder-press [hidden]{display:none!important}
@@ -12,7 +12,7 @@ body{margin:0}
 #wilder-press :is(a,button,summary):focus-visible{outline:3px solid #305f4b;outline-offset:3px}
 #wilder-press .wp-sr{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
 #wilder-press .wp-viewport{position:relative;background:var(--stock)}
-#wilder-press .wp-header{position:sticky;top:0;height:var(--header);z-index:12;margin-bottom:calc(-1 * var(--header));background:linear-gradient(var(--stock) 0%,rgb(242 229 207 / .84) 64%,transparent);display:flex;justify-content:space-between;align-items:center;padding:0 var(--gutter);pointer-events:none}
+#wilder-press .wp-header{position:sticky;top:0;height:var(--header);z-index:12;margin-bottom:calc(-1 * var(--header));background:linear-gradient(var(--stock) 0%,rgb(246 242 234 / .84) 64%,transparent);display:flex;justify-content:space-between;align-items:center;padding:0 var(--gutter);pointer-events:none}
 #wilder-press .wp-brand,#wilder-press .wp-wordmark{display:inline-flex;gap:8px;align-items:center;font-weight:700;letter-spacing:-.075em;font-size:30px;line-height:1}
 #wilder-press :is(.wp-brand i,.wp-icon){width:34px;height:27px;display:inline-block;background:currentColor;mask:var(--mark) center/contain no-repeat}
 #wilder-press .wp-brand i{color:var(--ink)}

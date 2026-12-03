@@ -457,7 +457,7 @@
   function home(c,w,h,t,drift,light) {
     const p=w/h<.92,u=Math.min(w/(p?505:1120),h/(p?735:715));
     const wallY=h*(p?.615:.626);
-    rect(c,0,0,w,h,gradient(c,0,0,w,h*.83,[[0,'#f2e5cf'],[.52,'#efdec1'],[1,'#ddc6a4']]));
+    rect(c,0,0,w,h,gradient(c,0,0,w,h*.83,[[0,'#f6f2ea'],[.52,'#efdec1'],[1,'#ddc6a4']]));
     // Travel prints and a folded atlas gather over this table, like a friend's flat.
     const size=p?Math.min(w*.0019,h*.00080):Math.min(w*.0012,h*.00139);
     const ax=w*(p?.67:.70),ay=h*(p?.418:.321);

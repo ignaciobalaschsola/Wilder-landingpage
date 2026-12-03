@@ -567,7 +567,7 @@
       c.beginPath(); c.roundRect(0, 0, 100, 80, 2.4); c.clip();
       room(FRIENDS[k], k, t, rm, handoff);
       c.shadowColor = "rgba(110,76,40,.4)"; c.shadowBlur = 5 * rm.u * dpr; c.shadowOffsetY = 1.2 * rm.u * dpr;
-      c.lineWidth = 6; c.strokeStyle = "#f2e5cf"; c.beginPath(); c.roundRect(-3, -3, 106, 86, 4); c.stroke();
+      c.lineWidth = 6; c.strokeStyle = "#f6f2ea"; c.beginPath(); c.roundRect(-3, -3, 106, 86, 4); c.stroke();
       c.restore();
     });
     if (visible && !still.matches) schedule();

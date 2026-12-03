@@ -2,7 +2,7 @@
 (() => {
   'use strict';
 
-  const paper = '#f2e5cf';
+  const paper = '#f6f2ea';
   const biscuit = '#d6bc94';
   const green = '#3fa77d';
   const tau = Math.PI * 2;

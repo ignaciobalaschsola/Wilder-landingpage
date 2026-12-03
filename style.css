@@ -87,7 +87,7 @@
 .wp-project footer .small { font-size: 14px; opacity: .55; margin: 4px 0; }
 
 #wilder-press > .wp-viewport > footer { display: none; }
-#wilder-press.wp-past .wp-header { background: var(--stock, #f2e5cf); box-shadow: 0 1px 0 #d9c6a6; }
+#wilder-press.wp-past .wp-header { background: var(--stock, #f6f2ea); box-shadow: 0 1px 0 #d9c6a6; }
 #wilder-press .wp-header .wp-research { font-size: 15px; font-weight: 520; }
 #wilder-press .wp-header .wp-research:hover { text-decoration: underline; }
 

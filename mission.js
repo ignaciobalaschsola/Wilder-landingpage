@@ -593,7 +593,7 @@
     c.lineCap = "round"; c.lineJoin = "round";
     // 1. The door (fades as the first photo lands on it).
     const doorFade = 1 - span(.207, .26, q);
-    if (doorFade > 0) { c.save(); c.globalAlpha = doorFade; c.fillStyle = "#f2e5cf"; c.fillRect(0, 0, W, H); doors(q); c.restore(); }
+    if (doorFade > 0) { c.save(); c.globalAlpha = doorFade; c.fillStyle = "#f6f2ea"; c.fillRect(0, 0, W, H); doors(q); c.restore(); }
     // 2-4. The photos: dealt onto the pile, then flown up onto the strings.
     const wide = W > H * 1.1, big = Math.min(W * (wide ? 0.42 : 0.8), H * 0.62 / 0.88);
     const {small, lines} = garland(wide);

@@ -372,9 +372,9 @@
     restore(window.openai?.widgetState);
     window.addEventListener('openai:set_globals',e=>restore(e.detail?.globals?.widgetState));
     if(globalThis.Tweak){
-      const paper={stock:'#f2e5cf'};
+      const paper={stock:'#f6f2ea'};
       const preview=new Tweak({container:root,onChange:()=>root.style.setProperty('--stock',paper.stock)});
-      preview.addSelect(paper,'stock',{label:'Paper colour',options:[{label:'Warm stock',value:'#f2e5cf'},{label:'Current paper',value:'#f4eee2'},{label:'Oat',value:'#e7d5b6'},{label:'Biscuit',value:'#d6bc94'}]});
+      preview.addSelect(paper,'stock',{label:'Paper colour',options:[{label:'Trial paper',value:'#f6f2ea'},{label:'Cream she saw',value:'#f2e5cf'},{label:'App paper',value:'#f4eee2'},{label:'Oat',value:'#e7d5b6'},{label:'Biscuit',value:'#d6bc94'}]});
     }
   }
   root.classList.toggle('wp-screening',screening);

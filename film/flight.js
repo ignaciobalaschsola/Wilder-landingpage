@@ -4,7 +4,7 @@
 
   const ink = '#2b1219';
   const pink = '#ec4274';
-  const stock = '#f2e5cf';
+  const stock = '#f6f2ea';
   const tau = Math.PI * 2;
 
   function polygon(ctx, points, fill) {
