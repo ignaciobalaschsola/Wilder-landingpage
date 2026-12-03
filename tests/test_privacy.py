@@ -2,6 +2,7 @@
 import json
 import sys
 import unittest
+from copy import deepcopy
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
@@ -33,7 +34,7 @@ class Privacy(unittest.TestCase):
         text = json.dumps(out)
         for secret in ["Anna", "Lisbon", "anna@kth.se", "70 123", "Marta", "Can we call you"]:
             self.assertNotIn(secret, text)
-        self.assertEqual(leaked({"surveys": [out]}, {"t": {"form": FORM, "responses": rs}}), [])
+        self.assertEqual(leaked({"surveys": [out]}, {"t": {"form": FORM, "responses": rs}}, [CFG]), [])
         opts = {o["label"]: o["count"] for q in out["sections"][0]["questions"] if q["kind"] == "multi" for o in q["options"]}
         self.assertEqual(opts, {"Dates": 6, "Money": 6, "Other": 6})
 
@@ -66,8 +67,70 @@ class Privacy(unittest.TestCase):
 
     def test_guard_catches_a_leak(self):
         rs = [resp("21-24", "Dates", "secret story here", "")]
-        self.assertTrue(leaked({"x": "secret story here"}, {"t": {"form": FORM, "responses": rs}}))
-        self.assertTrue(leaked({"x": "mail me at a@b.se"}, {"t": {"form": FORM, "responses": []}}))
+        self.assertTrue(leaked({"x": "secret story here"}, {"t": {"form": FORM, "responses": rs}}, [CFG]))
+        self.assertTrue(leaked({"x": "mail me at a@b.se"}, {"t": {"form": FORM, "responses": []}}, [CFG]))
+
+    def test_authored_words_are_allowed_only_in_their_source_fields(self):
+        extra_form = {**FORM, "id": "second", "title": "Cobalt weekend"}
+        extra_cfg = {**CFG, "key": "second", "form_id": "second"}
+        form = deepcopy(FORM)
+        form["questions"][1]["title"] = "Which weekend age band applies?"
+        form["questions"][2]["questionInfo"] = CHOICE(["Dates", "Money", "A long weekend"], True)
+        for n in (1, MIN_RESPONSES):
+            with self.subTest(responses=n):
+                rs = [resp("21-24", "Dates", "weekend", "About the trip")] * n
+                raw = {"t": {"form": form, "responses": rs}, "second": {"form": extra_form, "responses": []}}
+                public = {"surveys": [count_survey(CFG, form, rs), count_survey(extra_cfg, extra_form, [])]}
+                configs = [CFG, extra_cfg]
+                self.assertEqual(leaked(public, raw, configs), [])
+                for value in ("weekend", "About the trip", "Cobalt weekend", "unseen private text"):
+                    bad = deepcopy(public)
+                    bad["surveys"][0]["sections"][0]["questions"][0]["title"] = value
+                    self.assertTrue(leaked(bad, raw, configs))
+                bad = deepcopy(public)
+                question = bad["surveys"][0]["sections"][0]["questions"][0]
+                if n < MIN_RESPONSES:
+                    question["choices"][0] = "Dates"
+                else:
+                    question["options"][0]["label"] = "Dates"
+                self.assertTrue(leaked(bad, raw, configs))
+
+    def test_public_schema_counts_and_minimum_are_enforced(self):
+        rs = [resp("21-24", "Dates", "weekend", "")] * MIN_RESPONSES
+        raw = {"t": {"form": FORM, "responses": rs}}
+        out = count_survey(CFG, FORM, rs)
+        for path, value in [
+                (["sections", 0, "questions", 1, "options", 0, "count"], "weekend"),
+                (["sections", 0, "questions", 2, "answered"], True),
+                (["sections", 0, "questions", 2, "answered"], len(rs) + 1),
+                (["sections", 0, "questions", 2, "raw_answers"], ["weekend"]),
+                (["sections", 0, "questions", 0, "options", 0, "extra"], "Dates"),
+                (["sections", 0, "questions", 0, "kind"], "text"),
+                (["responses"], "5"),
+                (["responses"], len(rs) + 1),
+                (["minutes"], True),
+                (["sections"], [])]:
+            with self.subTest(path=path, value=value):
+                bad = deepcopy(out)
+                target = bad
+                for key in path[:-1]:
+                    target = target[key]
+                target[path[-1]] = value
+                self.assertTrue(leaked({"surveys": [bad]}, raw, [CFG]))
+        fewer = rs[:-1]
+        self.assertTrue(leaked({"surveys": [out]}, {"t": {"form": FORM, "responses": fewer}}, [CFG]))
+        private_choice = [resp("21-24", "Dates;Self supplied choice", "", "")]
+        out = count_survey(CFG, FORM, private_choice)
+        self.assertEqual(out["sections"][0]["questions"][1]["choices"], ["Dates", "Money"])
+        out["sections"][0]["questions"][1]["answered"] = 1
+        self.assertTrue(leaked({"surveys": [out]}, {"t": {"form": FORM, "responses": private_choice}}, [CFG]))
+
+    def test_guard_rejects_contact_details_even_in_an_authored_field(self):
+        for contact in ("invented@example.org", "+44 7000 123456"):
+            form = {**FORM, "title": contact}
+            found = leaked({"surveys": [count_survey(CFG, form, [])]}, {"t": {"form": form, "responses": []}}, [CFG])
+            self.assertTrue(found)
+            self.assertNotIn(contact, str(found))
 
 
 if __name__ == "__main__":

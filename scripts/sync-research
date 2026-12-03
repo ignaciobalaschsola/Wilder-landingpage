@@ -2,9 +2,9 @@
 """sync-research: refresh the research section of landingpage.wildertrips.app.
 
 Reads both Wilder surveys from Tally (key: the TALLY_API_KEY secret in GitHub, or the Mac's Keychain), keeps a
-private copy of the raw answers in the Wilder team drive when run on the Mac, writes only the totals to
-data/research.json, and with --push commits and pushes them so GitHub Pages republishes the page.
-GitHub runs it every hour (.github/workflows/sync-research.yml).
+private copy of the raw answers in the Wilder team drive when run on the Mac, and writes the approved questions
+and anonymised totals to data/research.json. With --push it commits and pushes changes to the snapshot.
+The hourly GitHub workflow also checks the public snapshot and requests a Pages build when it is stale.
 
     scripts/sync-research            # fetch, count, write data/research.json
     scripts/sync-research --push     # ... and commit + push if the totals changed
@@ -31,7 +31,7 @@ PRIVATE_COPY = Path.home() / ("Library/CloudStorage/OneDrive-KTH/Wilder/Wilder T
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--push", action="store_true", help="commit and push data/research.json if it changed")
-    ap.add_argument("--from-file", type=Path, help="count a saved raw fetch instead of opening Safari (for testing)")
+    ap.add_argument("--from-file", type=Path, help="count a saved raw fetch instead of querying Tally (for testing)")
     args = ap.parse_args()
 
     cfg = json.loads((REPO / "research/config.json").read_text())
@@ -44,14 +44,14 @@ def main() -> int:
             (PRIVATE_COPY / f"forms {time.strftime('%Y-%m-%d %H%M')}.json").write_text(json.dumps(raw, ensure_ascii=False))
 
     surveys = [count_survey(s, raw[s["key"]]["form"], raw[s["key"]]["responses"]) for s in cfg["surveys"]]
-    problems = leaked({"surveys": surveys}, raw)
+    problems = leaked({"surveys": surveys}, raw, cfg["surveys"])
     if problems:
-        sys.exit(f"STOPPED, nothing written: personal text would be published: {problems[:5]}")
+        sys.exit("Stopped before writing public research data: the privacy check found possible personal text.")
     out = REPO / "data/research.json"
     old = json.loads(out.read_text()) if out.exists() else {}
     new = {"updated": old.get("updated"), "surveys": surveys}
     if old.get("surveys") != surveys:
-        new["updated"] = time.strftime("%Y-%m-%d")
+        new["updated"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     out.write_text(json.dumps(new, ensure_ascii=False, indent=1) + "\n")
     print(" · ".join(f"{s['name']}: {s['responses']} answers" for s in surveys))
 

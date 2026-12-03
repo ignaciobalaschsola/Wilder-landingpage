@@ -9,8 +9,8 @@ question IDs appear in public results. A missing consent or an unknown form stop
 Two more guards keep any single person from being recognisable:
 - Below MIN_RESPONSES answers, no option counts are published at all: with 2 answers, a friend who knows
   one of the two people could read off what that person picked.
-- leaked() checks the finished public data for any free text a person typed (a story, an email, a phone
-  number, an "Other" answer). sync-research refuses to write the file if it finds one.
+- leaked() verifies each public string against its approved source field and checks
+  that respondent-derived fields contain only aggregate counts.
 """
 from __future__ import annotations
 
@@ -34,15 +34,21 @@ def _split_multi(raw: str, options: list[str]) -> list[str]:
             picked.append(opt)
             rest = rest.replace(opt, "")
     leftover = [p for p in (x.strip() for x in rest.split(";")) if p]
-    return picked + (["Other"] if leftover else [])
+    return picked + (["Other"] if leftover and "Other" not in picked else [])
+
+
+def _consenting_answers(responses: list[dict], gates: dict) -> list[dict]:
+    kept = []
+    for response in responses:
+        answers = {a["questionId"]: (a.get("answer1") or "").strip() for a in json.loads(response["answers"])}
+        if all(answers.get(q) in accepted for q, accepted in gates.items()):
+            kept.append(answers)
+    return kept
 
 
 def count_survey(cfg: dict, form: dict, responses: list[dict]) -> dict:
     questions = sorted(form["questions"], key=lambda q: q["order"])
     by_id = {q["id"]: q for q in questions}
-
-    def answers_of(resp: dict) -> dict[str, str]:
-        return {a["questionId"]: (a.get("answer1") or "").strip() for a in json.loads(resp["answers"])}
 
     if form.get("id") != cfg["form_id"]:
         raise ValueError(f"Unexpected Microsoft form for {cfg['key']}")
@@ -52,7 +58,8 @@ def count_survey(cfg: dict, form: dict, responses: list[dict]) -> dict:
     for gate_id, accepted in gates.items():
         if gate_id not in by_id or not accepted or not set(accepted).issubset(_choices(by_id[gate_id])[0]):
             raise ValueError(f"Missing consent or eligibility question/choices for {cfg['key']}")
-    kept = [a for a in map(answers_of, responses) if all(a.get(g) in allowed for g, allowed in gates.items())]
+    kept = _consenting_answers(responses, gates)
+    show_counts = len(kept) >= MIN_RESPONSES
 
     sections = []
     groups = {}
@@ -70,24 +77,20 @@ def count_survey(cfg: dict, form: dict, responses: list[dict]) -> dict:
             continue
         title = q["title"].strip()
         given = [a[q["id"]] for a in kept if a.get(q["id"])]
-        if q["type"] == "Question.Choice":
-            options, multi = _choices(q)
-            tally = {o: 0 for o in options}
-            for raw in given:
-                for pick in (_split_multi(raw, options) if multi else [raw if raw in tally else "Other"]):
-                    tally[pick] = tally.get(pick, 0) + 1
-            current["questions"].append({"title": title, "kind": "multi" if multi else "single",
-                                         "answered": len(given),
-                                         "options": [{"label": k, "count": v} for k, v in tally.items()]})
-        else:
-            current["questions"].append({"title": title, "kind": "text", "answered": len(given)})
-
-    if len(kept) < MIN_RESPONSES:
-        for sec in sections:
-            for q in sec["questions"]:
-                if "options" in q:
-                    q["choices"] = [o["label"] for o in q.pop("options")]
-                q["answered"] = None
+        question = {"title": title, "kind": "text", "answered": len(given) if show_counts else None}
+        current["questions"].append(question)
+        if q["type"] != "Question.Choice":
+            continue
+        options, multi = _choices(q)
+        question["kind"] = "multi" if multi else "single"
+        if not show_counts:
+            question["choices"] = options
+            continue
+        tally = {o: 0 for o in options}
+        for raw in given:
+            for pick in (_split_multi(raw, options) if multi else [raw if raw in tally else "Other"]):
+                tally[pick] = tally.get(pick, 0) + 1
+        question["options"] = [{"label": k, "count": v} for k, v in tally.items()]
 
     return {"key": cfg["key"], "name": cfg["name"], "who": cfg["who"], "title": form["title"],
             "intro": form.get("description", ""), "answer_url": cfg["answer_url"], "minutes": cfg.get("minutes"),
@@ -97,22 +100,59 @@ def count_survey(cfg: dict, form: dict, responses: list[dict]) -> dict:
 _CONTACT = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+|\+?\d[\d ()-]{7,}\d")
 
 
-def leaked(public: dict, raw_by_key: dict[str, dict]) -> list[str]:
-    """Every piece of typed text from the raw answers that appears in the public data. Must be empty."""
-    text = json.dumps(public, ensure_ascii=False)
-    allowed = set()
-    for raw in raw_by_key.values():
-        for q in raw["form"]["questions"]:
-            allowed.add(q["title"].strip())
-            allowed.update(_choices(q)[0])
-    found = []
-    for raw in raw_by_key.values():
-        for resp in raw["responses"]:
-            for a in json.loads(resp["answers"]):
-                v = (a.get("answer1") or "").strip()
-                for piece in [v, *v.split(";")]:
-                    piece = piece.strip()
-                    if len(piece) >= 4 and piece not in allowed and piece in text:
-                        found.append(piece[:40])
-    found += _CONTACT.findall(text)
-    return found
+def _count_in_range(value: object, maximum: int) -> bool:
+    return type(value) is int and 0 <= value <= maximum
+
+
+def _approved_survey(survey: dict, cfg: dict, raw: dict) -> bool:
+    # This reference contains only the approved configuration and authored form fields.
+    # Fill in only the numeric counts allowed for this survey, then compare the entire object.
+    expected = count_survey(cfg, raw["form"], [])
+    total = len(_consenting_answers(raw["responses"], cfg["required_answers"]))
+    if type(survey["responses"]) is not int or survey["responses"] != total:
+        return False
+    expected["responses"] = total
+    if total >= MIN_RESPONSES:
+        for section, approved_section in zip(survey["sections"], expected["sections"]):
+            for question, approved in zip(section["questions"], approved_section["questions"]):
+                answered = question["answered"]
+                if not _count_in_range(answered, total):
+                    return False
+                approved["answered"] = answered
+                if "choices" not in approved:
+                    continue
+                labels = approved.pop("choices")
+                options = question["options"]
+                if len(options) == len(labels) + 1 and "Other" not in labels:
+                    if not _count_in_range(options[-1]["count"], answered) or options[-1]["count"] == 0:
+                        return False
+                    labels.append("Other")
+                if len(options) != len(labels):
+                    return False
+                counts = [option["count"] for option in options]
+                if not all(_count_in_range(n, answered) for n in counts):
+                    return False
+                total_selections = sum(counts)
+                if total_selections < answered or (approved["kind"] == "single" and total_selections != answered):
+                    return False
+                approved["options"] = [{"label": label, "count": n} for label, n in zip(labels, counts)]
+    # JSON distinguishes true, 1, and 1.0; Python's ordinary dict equality does not.
+    return json.dumps(survey, sort_keys=True) == json.dumps(expected, sort_keys=True)
+
+
+def leaked(public: dict, raw_by_key: dict[str, dict], configs: list[dict]) -> list[str]:
+    """Return a non-sensitive diagnostic when the public payload fails its source or shape checks."""
+    failure = ["Unapproved survey data"]
+    try:
+        if set(public) != {"surveys"} or not isinstance(public["surveys"], list):
+            return failure
+        if len(public["surveys"]) != len(configs) or set(raw_by_key) != {cfg["key"] for cfg in configs}:
+            return failure
+        if _CONTACT.search(json.dumps(public, ensure_ascii=False)):
+            return ["Possible contact details"]
+        for survey, cfg in zip(public["surveys"], configs):
+            if not _approved_survey(survey, cfg, raw_by_key[cfg["key"]]):
+                return failure
+    except (KeyError, TypeError, ValueError, IndexError):
+        return failure
+    return []

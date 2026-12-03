@@ -40,7 +40,7 @@ there as Word, PowerPoint and Excel files, not in git. Start with `00 Read me fi
 
 Inside `05 Business Model/IBM Team Project`:
 
-- `Forms/`: links to the two Microsoft Forms surveys (Form 1 travellers, Form 2 travel agencies), to answer or to edit and see results.
+- `Forms/` contains the team’s Tally workspace link and archived versions of the surveys.
 - `Data and scripts/Interviews/`: the survey questions as Word files, backups, and `raw answers/`, the private copies `scripts/sync-research` saves. **Personal data: never copy anything from here into this repository.**
 - `Data and scripts/Assumption map`, `Points model`, `Evidence`: the business-model analysis (Python scripts and their outputs) and the sources behind them.
 - `Business model design/`: the assumption map and hypotheses, and the token, tier and commission model.
@@ -72,7 +72,7 @@ page within about a minute.
 | `tabs.js` + `app-preview.css` | The five example screens and the date-matching demo, using the same sample calendars as the film |
 | `preview-trips.*` + `preview-trip-catalog.js` | The sample trip lists, destinations, invitations, group votes, and booked itineraries. Changes last for the current visit. |
 | `preview-feed.*`, `preview-prefs.*`, `preview-profile.*` | Scrollable reels and wishlist, editable preferences, and the sample traveller’s profile and private reviews |
-| `survey.js` + `survey.css` | Opens the two Microsoft research surveys and the separate feedback box in a shared dialog |
+| `survey.js` + `survey.css` | Opens the Tally research surveys and the separate feedback and investor forms in a shared dialog |
 | `feedback.js` | Sends the visitor’s thought through FormSubmit to marketingwilderapp@gmail.com, independently of the research totals. On first use, FormSubmit emails the mailbox an activation link. |
 | `research.js` | Draws the research section from `data/research.json` |
 | `data/research.json` | Survey totals only (written by the script below, never by hand) |
@@ -81,18 +81,15 @@ page within about a minute.
 
 ## Refreshing the research
 
-    scripts/sync-research --push
+The Home and Research survey buttons open the published forms directly from Tally. The **Sync survey results** GitHub Actions workflow checks Tally hourly and when the sync code or survey configuration changes. It updates `data/research.json` with the approved questions, choices and qualifying response totals, then checks whether GitHub Pages needs to republish them. Newly added questions need approval in `research/config.json` before their results appear.
 
-Run it in Safari while signed in to a Microsoft account authorised to read both current forms’ responses. It reads both surveys, closes its tab, counts, and pushes `data/research.json` if the totals changed.
-A private copy of the raw answers goes to the Wilder team drive (`05 Business Model/IBM Team Project/Data and
-scripts/Interviews/raw answers/`), never to this repository.
+To refresh immediately, use **Actions → Sync survey results → Run workflow** on `main`. GitHub supplies the Tally API key from the repository secret. Running `scripts/sync-research` locally uses `TALLY_API_KEY` or the configured Mac Keychain entry. It also writes a private backup if the configured team-drive folder is mounted.
 
 ## What is never published
 
 The repository is public, so personal data must never reach it:
 
-- **Typed text never leaves the Mac**: stories, contact details and "Other" answers. For a written question the
-  page says only that it exists.
+- **Written answers stay private.** For an approved written question, the page can show how many people answered it once the survey reaches the publication threshold.
 - **Consent and contact questions are left out.** The current form IDs, exact consent choices and approved question IDs are configured per survey. A changed or missing gate stops the refresh. The questions can appear before the first results update.
 - **No counts below 5 answers per survey.** With 2 answers, someone who knows one of the two people could
   read off what that person picked.

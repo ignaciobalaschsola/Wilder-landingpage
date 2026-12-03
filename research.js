@@ -33,9 +33,11 @@
     return;
   }
   if (data.updated) {
-    const date = new Date(data.updated).toLocaleDateString("en-GB", {
-      day: "numeric", month: "long", year: "numeric", timeZone: "UTC"
-    });
+    const format = { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" };
+    if (data.updated.includes("T")) {
+      Object.assign(format, { hour: "2-digit", minute: "2-digit", timeZoneName: "short" });
+    }
+    const date = new Intl.DateTimeFormat("en-GB", format).format(new Date(data.updated));
     document.getElementById("updated").textContent = `Results last updated ${date}.`;
   }
 
@@ -138,4 +140,5 @@
     buttons[target].focus();
   });
   show(data.surveys[0]);
+  document.dispatchEvent(new Event("research-ready"));
 })();

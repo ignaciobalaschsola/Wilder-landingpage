@@ -9,7 +9,7 @@
   dialog.innerHTML = `
     <header class="survey-dialog-bar">
       <h2 id="survey-dialog-title"></h2>
-      <a class="survey-direct" target="_blank" rel="noopener">Open in Microsoft Forms ↗</a>
+      <a class="survey-direct" target="_blank" rel="noopener"></a>
       <button type="button" class="survey-close" autofocus>Close</button>
     </header>
     <div class="survey-frame-box">
@@ -41,20 +41,24 @@
   }
 
   function showSurvey(link, key) {
+    const url = new URL(link.href);
+    const tally = url.hostname === "tally.so";
+    const provider = tally ? "Tally" : "Microsoft Forms";
     direct.href = link.href;
+    direct.textContent = `Open in ${provider} ↗`;
     // Keep each browsing context attached so closing the dialog or switching
     // audiences does not discard the respondent's place or unfinished answers.
     for (const [otherKey, frame] of frames) frame.hidden = otherKey !== key;
     let frame = frames.get(key);
     if (!frame) {
       frame = document.createElement("iframe");
-      frame.title = titles[key] + " on Microsoft Forms";
+      frame.title = titles[key] + " on " + provider;
       frame.addEventListener("load", () => {
         frame.dataset.loaded = "true";
         if (!frame.hidden) loading.hidden = true;
       }, { once: true });
-      const url = new URL(link.href);
-      url.searchParams.set("embed", "true");
+      if (tally) url.pathname = url.pathname.replace(/^\/r\//, "/embed/");
+      else url.searchParams.set("embed", "true");
       frame.src = url.href;
       frames.set(key, frame);
       box.append(frame);
@@ -77,6 +81,12 @@
 
   function syncFromLocation() {
     const key = new URL(location.href).searchParams.get("survey");
+    // Research creates the entry links after fetching its data, one tab at a time.
+    const tabs = document.getElementById("tabs");
+    if (tabs && !tabs.children.length) return;
+    const tabKey = key || history.state?.wilderSurveyReturn?.key || returnTo?.key;
+    const tab = document.getElementById("research-tab-" + tabKey);
+    if (tab && tab.getAttribute("aria-selected") !== "true") tab.click();
     if (!Object.hasOwn(titles, key)) {
       if (dialog.open) dialog.close();
       const { wilderSurveyReturn, ...state } = history.state || {};
@@ -147,5 +157,6 @@
   });
   window.addEventListener("popstate", syncFromLocation);
   window.addEventListener("pageshow", syncFromLocation);
+  document.addEventListener("research-ready", syncFromLocation);
   syncFromLocation();
 })();
