@@ -2,6 +2,10 @@
 
 The page opens with a sample group trip. Visitors choose dates, explore an agency offer, or take either KTH survey. The research section shows the latest published totals, and the optional illustrated film runs for 40 seconds. GitHub Pages serves the public version at **https://landingpage.wildertrips.app**.
 
+## Before you draw or edit
+
+Read `AGENTS.md` in this repository first. Ines Balasch Sola locked parts of this page on 3 Dec 2026. The record, the photos of the page she saw, and the door animation are in Wilder Style (planning repository, `workspace/style/recorded-choices/feedback/20261203-ines-landing.md`, and the "Public website" rows of `DECISIONS.md`). Do not change a colour, a picture, the film, the header or the words until that record has been read. The same words are in `CLAUDE.md` and `.github/copilot-instructions.md`.
+
 ## Read these first: where Wilder's context lives
 
 This repository is only the public page. What Wilder is, how the app works and what the team has decided
