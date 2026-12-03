@@ -1,0 +1,282 @@
+{
+ "title": "Trips with friends – a KTH student survey",
+ "description": "A KTH student survey about overnight trips with friends. Your answers determine which questions you see. The background questions and final comment are optional.",
+ "items": [
+  {
+   "section": "A real trip with friends",
+   "subtitle": "We are KTH students studying how groups of friends plan overnight trips. Your answers will help our Innovative Business Models course project and guide Wilder’s product research. Only combined results may appear on Wilder’s website. Participation is voluntary. Please leave names and contact details out of your answers. Think of one friend group and count overnight trips only."
+  },
+  {
+   "q": "Are you at least 18 years old, and do you agree to take part on the terms above?",
+   "required": true,
+   "options": [
+    "Yes, I am 18 or older and agree",
+    "No"
+   ],
+   "branch": {
+    "No": "END"
+   }
+  },
+  {
+   "q": "Think of the latest overnight trip your friends stopped planning in the past year, or the last one you discussed if none fell through. What happened after it was suggested? Leave blank if you discussed no trip.",
+   "type": "text"
+  },
+  {
+   "q": "In the last 12 months, did your friends talk about a trip that never happened?",
+   "required": true,
+   "options": [
+    "Yes, more than one",
+    "Yes, one",
+    "No, all the trips we discussed went ahead",
+    "No, we still have one or more trips in the works",
+    "No, we discussed no overnight trip",
+    "Unsure"
+   ],
+   "branch": {
+    "No, all the trips we discussed went ahead": "In the past 12 months, how many different overnight trips did this friend group discuss taking?",
+    "No, we still have one or more trips in the works": "In the past 12 months, how many different overnight trips did this friend group discuss taking?",
+    "No, we discussed no overnight trip": "section:About you and any final comments",
+    "Unsure": "In the past 12 months, how many different overnight trips did this friend group discuss taking?"
+   }
+  },
+  {
+   "q": "Thinking of the latest of those trips, what is its status today?",
+   "required": true,
+   "options": [
+    "The group stopped planning",
+    "We still want to go but have no date",
+    "We have a future date",
+    "Something else",
+    "I’m unsure"
+   ],
+   "branch": {
+    "We still want to go but have no date": "In the past 12 months, how many different overnight trips did this friend group discuss taking?",
+    "We have a future date": "In the past 12 months, how many different overnight trips did this friend group discuss taking?",
+    "Something else": "In the past 12 months, how many different overnight trips did this friend group discuss taking?",
+    "I’m unsure": "In the past 12 months, how many different overnight trips did this friend group discuss taking?"
+   }
+  },
+  {
+   "q": "What contributed to that trip falling through? Tick every reason that applied. If you’re unsure, tick only “Unsure”.",
+   "options": [
+    "Dates didn’t line up",
+    "The total cost was too high",
+    "We disagreed about the budget",
+    "Nobody took the lead",
+    "We disagreed about the destination",
+    "Too few people could come",
+    "Booking was too complicated",
+    "Other",
+    "Unsure"
+   ],
+   "multi": true
+  },
+  {
+   "q": "In the past 12 months, how many different overnight trips did this friend group discuss taking?",
+   "required": true,
+   "options": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5 or more",
+    "Unsure"
+   ],
+   "branch": {
+    "0": "section:About you and any final comments"
+   }
+  },
+  {
+   "q": "Of the trips your group discussed in the past 12 months, how many has it actually taken? Count only those trips. For example, if you discussed two, choose 0, 1 or 2.",
+   "required": true,
+   "options": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5 or more",
+    "Unsure"
+   ],
+   "branch": {
+    "0": "section:How your group plans",
+    "Unsure": "section:How your group plans"
+   }
+  },
+  {
+   "q": "On the most recent overnight trip this group actually took, who handled most of the bookings?",
+   "options": [
+    "One friend booked for the group",
+    "Several friends booked for the group",
+    "Everyone booked separately",
+    "An outside organiser",
+    "Nothing needed booking",
+    "Other",
+    "Unsure"
+   ]
+  },
+  {
+   "section": "How your group plans",
+   "subtitle": "Think about the same friend group. For questions about the most recent attempt, the trip may have gone ahead, fallen through or still be in the works."
+  },
+  {
+   "q": "What has been hardest about organising trips with this group? Tick every difficulty that applied. If none applied, tick only “Nothing was hard”.",
+   "options": [
+    "Finding dates",
+    "Getting enough people",
+    "Choosing where to go",
+    "Agreeing a budget",
+    "One person doing the work",
+    "Chasing payments",
+    "Comparing options",
+    "Other",
+    "Nothing was hard"
+   ],
+   "multi": true
+  },
+  {
+   "q": "Which tools did the group use on its most recent planning attempt? Tick every tool used. If the group used no tools, tick only “None”.",
+   "options": [
+    "Group chat",
+    "Date poll",
+    "Shared calendar",
+    "Shared document",
+    "Expense-sharing app",
+    "Trip-planning app",
+    "Other",
+    "None"
+   ],
+   "multi": true
+  },
+  {
+   "q": "On that planning attempt, how important was it to find a date everyone could make?",
+   "required": true,
+   "options": [
+    "Not at all important",
+    "Slightly important",
+    "Moderately important",
+    "Very important",
+    "Extremely important",
+    "Unsure",
+    "We did not try to agree on dates"
+   ],
+   "branch": {
+    "We did not try to agree on dates": "Has your group ever used a shared calendar or a poll (Doodle, a WhatsApp poll) to see when everyone is free?"
+   }
+  },
+  {
+   "q": "How satisfied were you with the way your group tried to find that date?",
+   "options": [
+    "Very dissatisfied",
+    "Somewhat dissatisfied",
+    "Neither satisfied nor dissatisfied",
+    "Somewhat satisfied",
+    "Very satisfied",
+    "Unsure"
+   ]
+  },
+  {
+   "q": "Has your group ever used a shared calendar or a poll (Doodle, a WhatsApp poll) to see when everyone is free?",
+   "options": [
+    "Yes, often",
+    "Yes, once or twice",
+    "No",
+    "Unsure"
+   ]
+  },
+  {
+   "q": "In the last year, has a trip you planned been cancelled, or gone ahead with fewer people, because not enough friends could come?",
+   "required": true,
+   "options": [
+    "No, or for another reason",
+    "Yes, a trip was cancelled",
+    "Yes, a trip went ahead with fewer people",
+    "Both happened on different trips",
+    "No trip discussed",
+    "Unsure"
+   ],
+   "branch": {
+    "No, or for another reason": "In the past three years, how many overnight trips have you taken with someone you knew only through a mutual friend before the trip?",
+    "No trip discussed": "In the past three years, how many overnight trips have you taken with someone you knew only through a mutual friend before the trip?",
+    "Unsure": "In the past three years, how many overnight trips have you taken with someone you knew only through a mutual friend before the trip?"
+   }
+  },
+  {
+   "q": "The last time too few friends could come, did anyone invite someone outside the original group?",
+   "options": [
+    "Yes, and they came",
+    "Yes, but they didn’t come",
+    "No",
+    "Unsure"
+   ]
+  },
+  {
+   "q": "In the past three years, how many overnight trips have you taken with someone you knew only through a mutual friend before the trip?",
+   "required": true,
+   "options": [
+    "0",
+    "1",
+    "2–3",
+    "4–5",
+    "6 or more",
+    "Unsure"
+   ]
+  },
+  {
+   "section": "Wilder and that trip",
+   "subtitle": "Friends can enter dates and a budget in Wilder. The group can see a trip suggestion and request agency offers. Each person can pay their share. Checkout shows the agency price and a separate Wilder fee."
+  },
+  {
+   "q": "Thinking of the trip idea you described at the start, what, if anything, would your group have done differently with Wilder? You can answer “nothing” or “unsure”.",
+   "type": "text"
+  },
+  {
+   "q": "What would you still use your usual tools for?",
+   "type": "text"
+  },
+  {
+   "q": "What, if anything, might stop your group from using Wilder? Tick every concern that applies. If you have no concerns, tick only “Nothing comes to mind”. If you can’t say, tick only “Unsure”.",
+   "options": [
+    "We manage fine already",
+    "Friends wouldn’t share dates",
+    "We prefer to book directly",
+    "Agency packages feel too rigid",
+    "Concerns about payments",
+    "Wilder’s added fee",
+    "Other",
+    "Nothing comes to mind",
+    "Unsure"
+   ],
+   "multi": true
+  },
+  {
+   "section": "About you and any final comments",
+   "subtitle": "You can skip any question in this section."
+  },
+  {
+   "q": "What is your gender?",
+   "options": [
+    "Man",
+    "Woman",
+    "Prefer not to say"
+   ]
+  },
+  {
+   "q": "What is your age range?",
+   "options": [
+    "18–20",
+    "21–24",
+    "25–29",
+    "30–35",
+    "36 or older",
+    "Prefer not to say"
+   ]
+  },
+  {
+   "q": "Anything else you want to tell us? Optional.",
+   "type": "text",
+   "long": true
+  }
+ ]
+}

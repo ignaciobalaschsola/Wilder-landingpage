@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """sync-research: refresh the research section of landingpage.wildertrips.app.
 
-Reads both Wilder surveys from Microsoft Forms through Ignacio's logged-in Safari (one tab, about
-10 seconds), keeps a private copy of the raw answers in the Wilder team drive, writes only the totals
-to data/research.json, and with --push commits and pushes them so GitHub Pages republishes the page.
+Reads both Wilder surveys from Tally (key: the TALLY_API_KEY secret in GitHub, or the Mac's Keychain), keeps a
+private copy of the raw answers in the Wilder team drive when run on the Mac, writes only the totals to
+data/research.json, and with --push commits and pushes them so GitHub Pages republishes the page.
+GitHub runs it every hour (.github/workflows/sync-research.yml).
 
     scripts/sync-research            # fetch, count, write data/research.json
     scripts/sync-research --push     # ... and commit + push if the totals changed
@@ -21,7 +22,7 @@ REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO / "scripts"))
 
 from sync_research.count import count_survey, leaked  # noqa: E402
-from sync_research.safari_fetch import fetch_forms  # noqa: E402
+from sync_research.tally_fetch import fetch_forms  # noqa: E402
 
 PRIVATE_COPY = Path.home() / ("Library/CloudStorage/OneDrive-KTH/Wilder/Wilder Team Drive/05 Business Model/"
                               "IBM Team Project/Data and scripts/Interviews/raw answers")
@@ -37,7 +38,7 @@ def main() -> int:
     if args.from_file:
         raw = json.loads(args.from_file.read_text())
     else:
-        raw = fetch_forms(cfg["api_base"], {s["key"]: s["form_id"] for s in cfg["surveys"]})
+        raw = fetch_forms({s["key"]: s["form_id"] for s in cfg["surveys"]})
         if PRIVATE_COPY.parent.exists():
             PRIVATE_COPY.mkdir(exist_ok=True)
             (PRIVATE_COPY / f"forms {time.strftime('%Y-%m-%d %H%M')}.json").write_text(json.dumps(raw, ensure_ascii=False))

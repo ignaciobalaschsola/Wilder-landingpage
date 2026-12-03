@@ -6,10 +6,10 @@
    "name": "Travellers",
    "who": "People who travel with friends",
    "title": "Trips with friends – a KTH student survey",
-   "intro": "A KTH student survey about overnight trips with friends. Depending on your answers, you’ll see up to 20 survey questions, followed by an optional comment.",
-   "answer_url": "https://forms.office.com/Pages/ResponsePage.aspx?id=DQSIkWdsW0yxEjajBLZtrQAAAAAAAAAAAAO__SHEHmpUQ0FKQThCUUE1QkdXQldTUzNKSlI3VlZETy4u",
+   "intro": "",
+   "answer_url": "https://tally.so/r/1W7G6g",
    "minutes": null,
-   "responses": 1,
+   "responses": 0,
    "sections": [
     {
      "title": "A real trip with friends",
@@ -45,7 +45,7 @@
        ]
       },
       {
-       "title": "What contributed to that trip falling through? Select all that apply, or select Unsure on its own.",
+       "title": "What contributed to that trip falling through? Tick every reason that applied. If you’re unsure, tick only “Unsure”.",
        "kind": "multi",
        "answered": null,
        "choices": [
@@ -75,7 +75,7 @@
        ]
       },
       {
-       "title": "Of those trips, how many has the group actually taken so far?",
+       "title": "Of the trips your group discussed in the past 12 months, how many has it actually taken? Count only those trips. For example, if you discussed two, choose 0, 1 or 2.",
        "kind": "single",
        "answered": null,
        "choices": [
@@ -108,7 +108,7 @@
      "title": "How your group plans",
      "questions": [
       {
-       "title": "What has been hardest about organising trips with this group? Select all that apply, or select “Nothing was hard” on its own.",
+       "title": "What has been hardest about organising trips with this group? Tick every difficulty that applied. If none applied, tick only “Nothing was hard”.",
        "kind": "multi",
        "answered": null,
        "choices": [
@@ -124,7 +124,7 @@
        ]
       },
       {
-       "title": "Which tools did the group use on its most recent planning attempt? Select all that apply, or select “None” on its own.",
+       "title": "Which tools did the group use on its most recent planning attempt? Tick every tool used. If the group used no tools, tick only “None”.",
        "kind": "multi",
        "answered": null,
        "choices": [
@@ -229,7 +229,7 @@
        "answered": null
       },
       {
-       "title": "What, if anything, might stop your group from using Wilder? Select all that apply, or select “Nothing comes to mind” or “Unsure” on its own.",
+       "title": "What, if anything, might stop your group from using Wilder? Tick every concern that applies. If you have no concerns, tick only “Nothing comes to mind”. If you can’t say, tick only “Unsure”.",
        "kind": "multi",
        "answered": null,
        "choices": [
@@ -271,10 +271,10 @@
    "name": "Travel agencies",
    "who": "People who work at a travel agency or a travel start-up",
    "title": "Group trip enquiries – a KTH student survey",
-   "intro": "A KTH student survey about how travel businesses handle enquiries from groups of friends. Depending on your answers, you’ll see up to 20 survey questions, followed by an optional comment.",
-   "answer_url": "https://forms.office.com/Pages/ResponsePage.aspx?id=DQSIkWdsW0yxEjajBLZtrQAAAAAAAAAAAAO__SHEHmpUMUQ2Uks2VVcySlBWV1U0OEVCNkRBOExHUy4u",
+   "intro": "",
+   "answer_url": "https://tally.so/r/LDW5ky",
    "minutes": null,
-   "responses": 1,
+   "responses": 0,
    "sections": [
     {
      "title": "Recent friend-group enquiries",

@@ -1,0 +1,224 @@
+# Proposed 3 Dec 2026: move the two Wilder surveys from Microsoft Forms to Tally, so the landing page's results update by themselves.
+title: Wilder surveys move to Tally
+summary: >
+  Today the results page can only update from Ignacio's Mac, because Microsoft Forms has no API and the sync borrows his
+  Safari sign-in. Plan: rebuild the two 20-question surveys in Tally (free, with an API), keep Tally's key as an encrypted
+  GitHub secret, and let a GitHub job fetch the answers every hour and publish only the totals.
+kind: change
+stage: proposed
+project_path: /Users/ignaciobalaschsola/Documents/Wilder/Wilder-landingpage
+
+glance:
+  headline: The surveys move to Tally; a GitHub job updates the results page every hour, Mac or no Mac.
+  hero: where
+  numbers:
+    - {value: "0 €", label: "Tally's free plan: unlimited forms and answers, skips and API included"}
+    - {value: "24", label: "results updates a day, none needing the Mac"}
+    - {value: "1", label: "secret (Tally's key), stored encrypted in GitHub, never in the website"}
+  ask: "Rebuild both surveys in Tally by script, and update the results page hourly from GitHub?"
+
+places:
+  - {id: tally, name: Tally, device: icloud, note: "forms and answers"}
+  - {id: github, name: GitHub, device: server, note: "website and hourly job"}
+  - {id: onedrive, name: OneDrive, device: folder, note: "IBM Team Project/Forms"}
+  - {id: mac, name: Mac, device: macbook, note: "only for the one-time move"}
+lanes: [the answers, the setup]
+
+panels:
+  - id: where
+    kind: map
+    title: What lives where
+    main: [tally-forms, sync-job, landing]
+    caption: "3 parts carry the answers: 2 Tally forms, 1 hourly GitHub job, 1 website; the Mac only helps once, during the move."
+
+  - id: today
+    kind: scene
+    title: Today, the results wait for the Mac
+    when: "03:00 · a traveller answers; the Mac is asleep"
+    mood: night
+    caption: "The sync needs Ignacio's Safari, signed in, so the new answer reaches the website only after he wakes the Mac (about 8 hours)."
+    things:
+      - {prop: moon, x: 80, y: 18}
+      - {device: macbook-shut, x: 30, y: 84, label: "Mac asleep"}
+      - {prop: ticket, x: 64, y: 50, text: "1 new answer · waiting"}
+      - {cast: claude, x: 84, y: 88, pose: front, say: "I can only read Microsoft Forms through your Safari."}
+
+  - id: after
+    kind: scene
+    title: After, GitHub fetches the answers itself
+    when: "04:00 · the hourly job runs"
+    mood: night
+    caption: "Within 60 minutes the job fetches the answer with Tally's key and publishes only the new totals; the Mac stays asleep."
+    things:
+      - {prop: moon, x: 80, y: 18}
+      - {device: server, x: 22, y: 84, label: "GitHub job"}
+      - {prop: ticket, x: 44, y: 52, text: "key from the secret"}
+      - {device: macbook-shut, x: 66, y: 84, label: "Mac asleep"}
+      - {cast: runner, x: 88, y: 88, pose: walk, say: "1 new traveller answer. Totals updated."}
+
+  - id: secret
+    kind: free
+    title: Where the key lives, and where it never goes
+    height: 200
+    html: '<svg viewBox="0 0 560 170" width="560" role="img" aria-label="The key goes from Tally to a GitHub secret to the job; the website only gets totals"><g font-family="var(--sans)" font-size="13"><rect x="10" y="20" width="120" height="44" rx="10" fill="var(--blue)"/><text x="70" y="47" text-anchor="middle" fill="#fff" font-weight="700">Tally key</text><text x="145" y="47" fill="var(--ink-2)">→</text><rect x="165" y="20" width="150" height="44" rx="10" fill="var(--green)"/><text x="240" y="40" text-anchor="middle" fill="#fff" font-weight="700">GitHub secret</text><text x="240" y="56" text-anchor="middle" fill="#fff">encrypted</text><text x="330" y="47" fill="var(--ink-2)">→</text><rect x="350" y="20" width="190" height="44" rx="10" fill="var(--amber)"/><text x="445" y="47" text-anchor="middle" fill="#fff" font-weight="700">hourly job reads it</text><rect x="350" y="100" width="190" height="44" rx="10" fill="var(--paper-2, #eee)" stroke="var(--ink-2)"/><text x="445" y="127" text-anchor="middle" fill="var(--ink)">website: totals only</text><text x="445" y="90" text-anchor="middle" fill="var(--ink-2)">↓ writes</text><text x="10" y="127" fill="var(--red)" font-weight="700">never in the website code</text></g></svg>'
+    caption: "1 key, 2 places it may be: Tally's settings and GitHub's encrypted secrets; 0 copies in the public website. A leak is fixed by making a new key in 1 minute."
+
+  - id: pick-build
+    kind: compare
+    title: How are the 2 surveys rebuilt in Tally?
+    decision: how-build
+    caption: "A script turns our 2 written plans (20 questions each) into Tally forms in minutes and can rebuild them after every change."
+
+  - id: pick-refresh
+    kind: compare
+    title: How often does the results page update?
+    decision: refresh
+    caption: "Hourly costs nothing and needs no server; instant would need a service listening 24 hours a day."
+
+explain:
+  problem:
+    text: "On 3 Dec at 03:00 a new survey answer could reach the Wilder website only after Ignacio woke his Mac, because Microsoft Forms gives programs no way in."
+    picture: moon
+  idea: "Move the surveys to a free form service that lets programs read answers, and let a small timed program on GitHub count them every hour with a password kept secret."
+  like: "Like moving the suggestion box from your bedroom to the front desk, where the receptionist counts it every hour."
+  stages:
+    - {name: Rebuild, picture: pencil, says: "A script builds both surveys in Tally from our written plans", parts: [builder, tally-forms]}
+    - {name: Lock, picture: key, says: "Tally's key goes into GitHub's encrypted secrets", parts: [tally-key]}
+    - {name: Count, picture: clock, says: "Every hour the job fetches answers and publishes totals", parts: [sync-job, landing]}
+  before: "Answers sit in Microsoft Forms until Ignacio's Mac runs the sync through his Safari."
+  after: "Answers sit in Tally; GitHub publishes the totals every hour, with or without the Mac."
+  example:
+    name: A traveller answers at 03:00
+    steps:
+      - {say: "She opens the survey link from the landing page; it is a Tally form now.", parts: [landing, tally-forms]}
+      - {say: "At 04:00 the job asks Tally for new answers using the key.", from: sync-job, to: tally-forms, carry: key, value: 1 answer}
+      - {say: "It writes the new totals into the website, which shows 1 more traveller.", from: sync-job, to: landing, carry: box, value: totals}
+  words:
+    - {word: Tally, means: "a free online form builder, like Microsoft Forms, that lets programs read the answers"}
+    - {word: API, means: "a door that lets a program, not a person, read or change something; here, read the answers"}
+    - {word: API key, means: "a long password for that door, given to a program"}
+    - {word: GitHub secret, means: "a value GitHub keeps encrypted and gives only to the jobs of one repository"}
+    - {word: webhook, means: "a message a service sends to another program the moment something happens"}
+    - {word: JSON, means: "a plain-text format for data that programs read"}
+    - {word: SVG, means: "a picture written as text"}
+    - {word: GitHub job, means: "a small program GitHub runs for us on a timetable, on its own computers"}
+
+components:
+  - id: tally-forms
+    name: 2 Tally surveys
+    layer: outside
+    does: "Travellers and agencies, the same 20 questions and skips as today, plus gender and the last open question."
+    where: tally
+    lane: the answers
+    status: new
+  - id: tally-key
+    name: Tally key
+    layer: data
+    does: "Stored only as an encrypted GitHub secret, used only to read answers."
+    where: github
+    lane: the answers
+    status: new
+  - id: sync-job
+    name: Hourly results job
+    layer: job
+    does: "Every hour fetches answers from Tally, applies the consent and screening rules, writes only totals, commits."
+    where: github
+    lane: the answers
+    status: new
+    tech:
+      choice: "GitHub Actions on a schedule, Python standard library"
+      why: "Free for this repository, already where the website lives, keeps the secret encrypted"
+      alternatives:
+        - {name: Tally webhook to a server, why_not: "needs a service listening all day; nothing else needs it"}
+        - {name: "A job on the Mac", why_not: "stops whenever the Mac sleeps, as today"}
+  - id: landing
+    name: Landing page
+    layer: screen
+    does: "Links to the Tally surveys and shows the totals, holds no key."
+    where: github
+    lane: the answers
+    status: changed
+  - id: builder
+    name: Survey builder script
+    layer: logic
+    does: "Turns our written survey plans into Tally forms through Tally's API, run once, and again after changes."
+    where: mac
+    lane: the setup
+    status: new
+  - id: links
+    name: 4 links on the Drive
+    layer: data
+    does: "Send and edit links in IBM Team Project/Forms, pointing to Tally."
+    where: onedrive
+    lane: the setup
+    status: changed
+  - id: safari-sync
+    name: Safari-based sync
+    layer: job
+    does: "Today's sync that borrows Ignacio's Safari sign-in, retired."
+    where: mac
+    lane: the answers
+    status: removed
+
+connections:
+  - {from: builder, to: tally-forms, what: builds the surveys}
+  - {from: sync-job, to: tally-key, what: reads the key}
+  - {from: sync-job, to: tally-forms, what: fetches answers, how: every hour}
+  - {from: sync-job, to: landing, what: publishes totals}
+  - {from: landing, to: tally-forms, what: survey links}
+
+decisions:
+  - id: how-build
+    question: How are the 2 surveys rebuilt in Tally?
+    chosen: A script through Tally's API, checked on the real survey page
+    options:
+      - name: A script through Tally's API, checked on the real survey page
+        pros: "Minutes, exact copy of today's questions and skips, repeatable after every change."
+        cons: "If Tally's API cannot set skips, they are set by hand in Tally's editor (about 30 skips)."
+      - name: By hand in Tally's editor
+        pros: "No code."
+        cons: "About 2 hours and easy to get a skip wrong; repeated for every later change."
+      - name: Tally's import
+        pros: "One click."
+        cons: "Imports Google Forms and Typeform, not Microsoft Forms."
+    why: "Fastest and exact, and the skips get tested either way."
+    confidence: medium
+    about: [builder, tally-forms]
+    panel: pick-build
+  - id: refresh
+    question: How often does the results page update?
+    chosen: Every hour
+    options:
+      - name: Every hour
+        pros: "Free, no server, at most 60 minutes late."
+        cons: "Not instant."
+      - name: Instantly, through Tally's webhook
+        pros: "Answers appear in seconds."
+        cons: "Needs a small service running 24 hours a day."
+      - name: Only when someone runs the sync
+        pros: "Simplest."
+        cons: "Forgotten, as today."
+    why: "An hour is fast enough for a results page and costs nothing."
+    confidence: high
+    about: [sync-job]
+    panel: pick-refresh
+
+questions:
+  - id: account
+    ask: "Which email owns the Tally account? You sign up once and make the API key yourself."
+    default: "ignacio@balasch.es"
+  - id: old-forms
+    ask: "What happens to the Microsoft Forms once Tally is live?"
+    default: "They stop accepting answers; the 2 answers already there are kept and counted in the report."
+
+files:
+  - scripts/tally_build.py
+  - scripts/sync_research/tally_fetch.py
+  - .github/workflows/sync-research.yml
+  - research/config.json
+
+risks:
+  - text: "Tally's API may not create skip rules."
+    mitigation: "Set them by hand in Tally's editor, then walk every route on the real survey page before sending links."
+  - text: "The key leaks."
+    mitigation: "It is only ever in GitHub's encrypted secrets; revoke it in Tally and make a new one in 1 minute."

@@ -1,0 +1,265 @@
+{
+ "title": "Group trip enquiries – a KTH student survey",
+ "description": "A KTH student survey about how travel businesses handle enquiries from groups of friends. Depending on your answers, you’ll see up to 20 survey questions, followed by an optional comment.",
+ "items": [
+  {
+   "section": "Taking part",
+   "subtitle": "We are KTH students studying how travel businesses handle enquiries from groups of friends. We will use the answers for our Innovative Business Models course report and to guide Wilder. We may publish combined results on Wilder’s website. Participation is voluntary. Please leave names, contact details and details that could identify a customer or your business out of written answers."
+  },
+  {
+   "q": "Do you agree to take part on the terms described above?",
+   "required": true,
+   "options": [
+    "Yes",
+    "No"
+   ],
+   "branch": {
+    "No": "END"
+   }
+  },
+  {
+   "q": "Which of these describe your business? Tick all that apply. If neither applies, select “Neither” on its own.",
+   "options": [
+    "AI-powered",
+    "Completely automated trip planning with AI",
+    "Neither"
+   ],
+   "multi": true
+  },
+  {
+   "q": "Which best describes your business today?",
+   "required": true,
+   "options": [
+    "Travel agency",
+    "Travel start-up",
+    "Fully automated AI trip planner",
+    "None of these"
+   ],
+   "branch": {
+    "Travel start-up": "section:Recent friend-group enquiries",
+    "Fully automated AI trip planner": "section:A sample group request",
+    "None of these": "END"
+   }
+  },
+  {
+   "section": "Recent friend-group enquiries",
+   "subtitle": "Think about the past 12 months. Count each group once, even if it contacted you more than once."
+  },
+  {
+   "q": "In the past 12 months, how many different groups of friends, mostly aged 18–35, enquired about a trip with your business?",
+   "required": true,
+   "options": [
+    "0",
+    "1–5",
+    "6–20",
+    "21 or more",
+    "Unsure of the count",
+    "Unsure of their ages"
+   ],
+   "branch": {
+    "0": "section:A sample group request"
+   }
+  },
+  {
+   "q": "In the past 12 months, do you remember an enquiry from a group of friends, mostly aged 18–35, that you personally handled?",
+   "required": true,
+   "options": [
+    "Yes",
+    "No",
+    "I handled a friend-group enquiry but don’t know their ages",
+    "Outside my role"
+   ],
+   "branch": {
+    "No": "section:A sample group request",
+    "I handled a friend-group enquiry but don’t know their ages": "section:A sample group request",
+    "Outside my role": "section:A sample group request"
+   }
+  },
+  {
+   "section": "Your latest such enquiry",
+   "subtitle": "Think about the same enquiry for this section. A short answer in your own words is enough."
+  },
+  {
+   "q": "What did the group ask for?",
+   "type": "text"
+  },
+  {
+   "q": "What did you do next?",
+   "type": "text"
+  },
+  {
+   "q": "What, if anything, made this enquiry difficult to turn into a booking? You can answer “nothing”.",
+   "type": "text"
+  },
+  {
+   "q": "What information, if any, did you have to ask for before you could quote?",
+   "type": "text"
+  },
+  {
+   "q": "What happened to the group’s enquiry?",
+   "options": [
+    "The group booked with us",
+    "The group chose another option",
+    "The group stopped planning",
+    "We declined the enquiry",
+    "We lost contact",
+    "The enquiry is still open",
+    "Something else",
+    "Unsure"
+   ]
+  },
+  {
+   "q": "How long after the first enquiry did your team send a priced offer?",
+   "required": true,
+   "options": [
+    "Up to 24 hours",
+    "Over 24 hours to 48 hours",
+    "Over 48 hours to 7 days",
+    "Over 7 days",
+    "No offer was sent and the enquiry is closed",
+    "No offer has been sent and the enquiry is still open",
+    "Unsure"
+   ],
+   "branch": {
+    "No offer was sent and the enquiry is closed": "section:Closing the enquiry",
+    "No offer has been sent and the enquiry is still open": "section:Deciding whether to quote",
+    "Unsure": "section:Deciding whether to quote"
+   }
+  },
+  {
+   "section": "Preparing the offer",
+   "subtitle": "Count time actively spent by all staff, including gathering information and preparing the first priced offer."
+  },
+  {
+   "q": "How much active staff time did that first priced offer take in total?",
+   "required": true,
+   "options": [
+    "Under 1 hour",
+    "1 to under 3 hours",
+    "3 to under 8 hours",
+    "8 hours or more",
+    "Unsure",
+    "Prefer not to answer"
+   ],
+   "branch": {
+    "Under 1 hour": "section:Deciding whether to quote",
+    "1 to under 3 hours": "section:Deciding whether to quote",
+    "3 to under 8 hours": "section:Deciding whether to quote",
+    "8 hours or more": "section:Deciding whether to quote",
+    "Unsure": "section:Deciding whether to quote",
+    "Prefer not to answer": "section:Deciding whether to quote"
+   }
+  },
+  {
+   "section": "Closing the enquiry",
+   "subtitle": "One sentence is enough."
+  },
+  {
+   "q": "What happened before your team closed this enquiry without sending an offer?",
+   "type": "text"
+  },
+  {
+   "section": "Deciding whether to quote",
+   "subtitle": "Think about how your team handled that same enquiry."
+  },
+  {
+   "q": "How important was it to decide quickly whether this request was worth quoting?",
+   "required": true,
+   "options": [
+    "Not at all important",
+    "Slightly important",
+    "Moderately important",
+    "Very important",
+    "Extremely important",
+    "Unsure",
+    "I wasn’t involved in that decision"
+   ],
+   "branch": {
+    "I wasn’t involved in that decision": "section:A sample group request"
+   }
+  },
+  {
+   "q": "How satisfied were you with the way your team made that decision on this enquiry?",
+   "options": [
+    "Very dissatisfied",
+    "Somewhat dissatisfied",
+    "Neither satisfied nor dissatisfied",
+    "Somewhat satisfied",
+    "Very satisfied",
+    "Unsure"
+   ]
+  },
+  {
+   "section": "A sample group request",
+   "subtitle": "Imagine your team has just received the following enquiry."
+  },
+  {
+   "q": "Four friends want two nights in Lisbon in May. They can spend €350 per person on accommodation and activities and will arrange their own transport. Their weekend is flexible. If your team received this request today, what would it do first?",
+   "options": [
+    "Prepare a priced offer",
+    "Ask for more information",
+    "Decline for commercial reasons",
+    "Decline because it is outside our destinations or products",
+    "We don’t handle enquiries yet",
+    "Outside my role",
+    "Another action",
+    "Unsure"
+   ]
+  },
+  {
+   "q": "Which detail most influenced that answer?",
+   "type": "text"
+  },
+  {
+   "section": "About your business",
+   "subtitle": "These optional details help us understand which kinds of travel businesses the answers describe."
+  },
+  {
+   "q": "What is your main role?",
+   "options": [
+    "Owner or founder",
+    "Management",
+    "Sales or bookings",
+    "Operations",
+    "Marketing",
+    "Other",
+    "Prefer not to say"
+   ]
+  },
+  {
+   "q": "Which country is your office or team based in?",
+   "type": "text"
+  },
+  {
+   "q": "How many people work at the business, including working owners?",
+   "options": [
+    "1–5",
+    "6–20",
+    "21–100",
+    "101 or more",
+    "Unsure",
+    "Prefer not to say"
+   ]
+  },
+  {
+   "q": "On your business’s most recent group booking sold through a reseller in the past 12 months, what fee did your business pay the reseller as a percentage of the total booking price?",
+   "options": [
+    "0% (our business paid no fee)",
+    "Above 0% to under 10%",
+    "10% to under 15%",
+    "15% to under 20%",
+    "20% or more",
+    "A fixed amount only",
+    "A combination of a percentage and a fixed amount, or another fee structure",
+    "We had no group booking through a reseller in the past 12 months",
+    "Unsure",
+    "Prefer not to say"
+   ]
+  },
+  {
+   "q": "Anything else you want to tell us? Optional.",
+   "type": "text",
+   "long": true
+  }
+ ]
+}

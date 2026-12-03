@@ -1,15 +1,14 @@
 {
-  "_what": "Only the named forms and consenting respondents enter the published research. Public sections contain the approved respondent question IDs.",
-  "api_base": "https://forms.cloud.microsoft/formapi/api/9188040d-6c67-4c5b-b112-36a304b66dad/users/00000000-0000-0000-0003-bffd21c41e6a/",
+  "_what": "Only the named Tally forms and consenting respondents enter the published research. Public sections contain the approved respondent question IDs.",
   "surveys": [
     {
       "key": "travellers",
       "name": "Travellers",
       "who": "People who travel with friends",
-      "form_id": "DQSIkWdsW0yxEjajBLZtrQAAAAAAAAAAAAO__SHEHmpUQ0FKQThCUUE1QkdXQldTUzNKSlI3VlZETy4u",
-      "answer_url": "https://forms.office.com/Pages/ResponsePage.aspx?id=DQSIkWdsW0yxEjajBLZtrQAAAAAAAAAAAAO__SHEHmpUQ0FKQThCUUE1QkdXQldTUzNKSlI3VlZETy4u",
+      "form_id": "1W7G6g",
+      "answer_url": "https://tally.so/r/1W7G6g",
       "required_answers": {
-        "rd5f9d9656a514e69968f95e5c54658d3": [
+        "Vv41Xj": [
           "Yes, I am 18 or older and agree"
         ]
       },
@@ -17,40 +16,40 @@
         {
           "title": "A real trip with friends",
           "question_ids": [
-            "rfe49a0a0df934bf79f030e320610a844",
-            "r5156eb5f0a064f75907a5328b88c3f2a",
-            "r0cef90673f8940ffb97c75b748b521cb",
-            "r2dd128f39efc4b6fa8a4644d1ea90376",
-            "r408b9b45dbb6438496bca00ac1a0747d",
-            "r927ece369e5a436a81f451c193259032",
-            "rc4a776c981c24936921534a818b66230"
+            "PvGBL1",
+            "EvNbel",
+            "rGkrRo",
+            "4ApNRr",
+            "j5k9XQ",
+            "21Dxze",
+            "x4lNEd"
           ]
         },
         {
           "title": "How your group plans",
           "question_ids": [
-            "r253e805a2a594dcabd171a14f04ad7eb",
-            "rddbe64917c944887b20ccd2cba9bacf3",
-            "r0eef3682b9b745dc9f4a854d2efd7180",
-            "rb3cb9e0eecf24f0ab986508908c787e4",
-            "r8bfb49243f59403e8fafc22a1b9c4852",
-            "r6812514680ed47d5934f7768788f47ef",
-            "rcc9ee206fced49a99987652cf0430a0c",
-            "r5c7ec916c7d6498f8d63c39649cc21fa"
+            "ZvZRXV",
+            "NMRBv0",
+            "qokEXO",
+            "QvOBpY",
+            "9poJPE",
+            "eKYx8x",
+            "WDjpXe",
+            "aKarXZ"
           ]
         },
         {
           "title": "Wilder and that trip",
           "question_ids": [
-            "r9bec997fe7f84dc183f6835026c8975e",
-            "r030b63705cdd449bba069b0bbca54d35",
-            "r8d1c5a6ae5944eed984127c94c84aa24"
+            "6ApQGA",
+            "71p9Oa",
+            "bK64X6"
           ]
         },
         {
           "title": "Your age",
           "question_ids": [
-            "rdc574c035b7c469da27f6508bb679cac"
+            "BA2bqe"
           ]
         }
       ]
@@ -59,13 +58,13 @@
       "key": "agencies",
       "name": "Travel agencies",
       "who": "People who work at a travel agency or a travel start-up",
-      "form_id": "DQSIkWdsW0yxEjajBLZtrQAAAAAAAAAAAAO__SHEHmpUMUQ2Uks2VVcySlBWV1U0OEVCNkRBOExHUy4u",
-      "answer_url": "https://forms.office.com/Pages/ResponsePage.aspx?id=DQSIkWdsW0yxEjajBLZtrQAAAAAAAAAAAAO__SHEHmpUMUQ2Uks2VVcySlBWV1U0OEVCNkRBOExHUy4u",
+      "form_id": "LDW5ky",
+      "answer_url": "https://tally.so/r/LDW5ky",
       "required_answers": {
-        "r848abb05ac2948ab8c8bf38ca83ed80e": [
+        "x4lNLd": [
           "Yes"
         ],
-        "rbe7bc884719d4918a268c1939298f4ad": [
+        "NMRB90": [
           "Travel agency",
           "Travel start-up",
           "Fully automated AI trip planner"
@@ -75,54 +74,54 @@
         {
           "title": "Recent friend-group enquiries",
           "question_ids": [
-            "r43a9577156fe4a709b9ffaefeac24642",
-            "r04e63e04d0184b8a8576f60a0266e0c3"
+            "qokE7O",
+            "QvOBaY"
           ]
         },
         {
           "title": "Your latest such enquiry",
           "question_ids": [
-            "r0c7bf5d1985f4502b1ca6d6e98e5a619",
-            "r5a5d266a87c1459d85a02d5852e50115",
-            "r6a9a4ea6dd4b4eed915ad2eb091fb8a4",
-            "rb1d41a4524b943c2adc2ee7a92d5ea22",
-            "red8ff30c61024f4dab327a5a6345c406",
-            "rbd330b9dc01d4f3185e66c8ad84f1c88"
+            "9poJgE",
+            "eKYxjx",
+            "WDjpke",
+            "aKarPZ",
+            "6ApQzA",
+            "71p9ga"
           ]
         },
         {
           "title": "Preparing the offer",
           "question_ids": [
-            "r5a0e89e8b9d247df89e2eb408fe68d55"
+            "bK64E6"
           ]
         },
         {
           "title": "Closing the enquiry",
           "question_ids": [
-            "r9e44f9dd452b46e9b50a7e52f24eacf9"
+            "AAjbOy"
           ]
         },
         {
           "title": "Deciding whether to quote",
           "question_ids": [
-            "re3ca109fd34a406d873eb16b8676da96",
-            "r64bb8a3d0505495b9c543a28f3d6879c"
+            "BA2bVe",
+            "kKkRQr"
           ]
         },
         {
           "title": "A sample group request",
           "question_ids": [
-            "rae8d533214e24f1fb960ddf69156202a",
-            "rdc4a2a22890f422fb090dd58dfe86c58"
+            "vEdxvg",
+            "KvaBNg"
           ]
         },
         {
           "title": "About your business",
           "question_ids": [
-            "r171ea5f2d1df4ac0a0194b808ca4febb",
-            "r247addb500bb4055aef534975d359e94",
-            "r79ee479d87e44b7293feb77602927c05",
-            "r4a7bc83d1c604753b29b4bc0c2daccff"
+            "Lv6Mqy",
+            "pRkP61",
+            "1Dp2gg",
+            "Mv7dQl"
           ]
         }
       ]
