@@ -1,0 +1,453 @@
+{
+ "agencies": {
+  "Do you agree to take part on the terms described above?": {
+   "question_id": "cbe8514e-e09c-56c4-9324-216cec7e6be8",
+   "kind": "MULTIPLE_CHOICE_OPTION",
+   "options": {
+    "Yes": "41c97e8e-c215-5061-9b40-e3c756a4b562",
+    "No": "9cc6e88d-8775-5b61-8aed-18c874059d06"
+   }
+  },
+  "Which of these describe your business? Tick all that apply. If neither applies, select “Neither” on its own.": {
+   "question_id": "56ff2df1-85cc-5cd4-a325-00dd627c5b9f",
+   "kind": "CHECKBOX",
+   "options": {
+    "AI-powered": "7afdcfa9-e3e2-5d67-991e-4de53ae02e8d",
+    "Completely automated trip planning with AI": "928f34b8-cfaf-58c0-892b-a5d7d20ddc5e",
+    "Neither": "9bc41857-3c63-556b-8ee9-e31d1589695c"
+   }
+  },
+  "Which best describes your business today?": {
+   "question_id": "84781096-b25b-5e4a-ab45-ccb0de581919",
+   "kind": "MULTIPLE_CHOICE_OPTION",
+   "options": {
+    "Travel agency": "a8a570ac-d129-5dde-8ccc-c6a7491e4247",
+    "Travel start-up": "75aaa985-a142-5bd6-9466-160e868ec2a6",
+    "Fully automated AI trip planner": "c9ab818e-352e-5a60-99d5-7e368cd9d95a",
+    "None of these": "70609b83-d37c-5cef-beff-56af28da2392"
+   }
+  },
+  "In the past 12 months, how many different groups of friends, mostly aged 18–35, enquired about a trip with your business?": {
+   "question_id": "535c9f0d-fb90-58bd-8c09-c0dab7958f6d",
+   "kind": "MULTIPLE_CHOICE_OPTION",
+   "options": {
+    "0": "21bdc422-e9c1-51db-a726-b2d881ae6fce",
+    "1–5": "a4325064-0848-5e69-be0d-633540e58985",
+    "6–20": "91fd390c-7879-5c24-a3d8-c3dd266bde7d",
+    "21 or more": "ab0d3761-6a62-5a13-8a03-53dfb90ecf38",
+    "Unsure of the count": "1fa3b480-2229-5491-a960-7c7b6a8c3c13",
+    "Unsure of their ages": "cb6c5210-0e55-576d-b965-9abcaf4da437"
+   }
+  },
+  "In the past 12 months, do you remember an enquiry from a group of friends, mostly aged 18–35, that you personally handled?": {
+   "question_id": "dd884de4-fa9b-5466-86e7-53e9e0d055ba",
+   "kind": "MULTIPLE_CHOICE_OPTION",
+   "options": {
+    "Yes": "139dcedf-1ecc-5c59-9908-3ffc64332f5d",
+    "No": "a04f1f40-80dd-5ddc-9c6b-b64a70215679",
+    "I handled a friend-group enquiry but don’t know their ages": "4aa9db10-01f7-5b80-93c9-08d4051da7aa",
+    "Outside my role": "76d3b6d3-6b24-5a62-af39-ad7fa2f67aad"
+   }
+  },
+  "What did the group ask for?": {
+   "question_id": "3100a5d7-f74c-5762-a666-55aca9c3d299",
+   "kind": "INPUT_TEXT",
+   "options": {}
+  },
+  "What did you do next?": {
+   "question_id": "8cd6a29b-ac52-5358-b7cf-44350de76ee6",
+   "kind": "INPUT_TEXT",
+   "options": {}
+  },
+  "What, if anything, made this enquiry difficult to turn into a booking? You can answer “nothing”.": {
+   "question_id": "8bc92cb5-978e-5580-8661-020290827de9",
+   "kind": "INPUT_TEXT",
+   "options": {}
+  },
+  "What information, if any, did you have to ask for before you could quote?": {
+   "question_id": "a614d5d4-d933-5d74-ab5c-f722ad82641a",
+   "kind": "INPUT_TEXT",
+   "options": {}
+  },
+  "What happened to the group’s enquiry?": {
+   "question_id": "611477dc-70d3-5ed0-ae47-c9d4d669fc80",
+   "kind": "MULTIPLE_CHOICE_OPTION",
+   "options": {
+    "The group booked with us": "4c936adb-964c-5c11-90d3-a3be02cb9a4e",
+    "The group chose another option": "10a8ebf5-b132-570f-b9a0-97c3cdc4b9f9",
+    "The group stopped planning": "fb267c70-a7dc-5ba6-9e54-8fc123440813",
+    "We declined the enquiry": "33988e0b-7eb8-5d5a-8f8a-2804106bbeed",
+    "We lost contact": "146d765c-8bf6-5edf-b415-a60e132789b1",
+    "The enquiry is still open": "2272c4cd-a394-509b-9bbc-9e521ce72380",
+    "Something else": "cee87371-81da-5d45-b57a-f64eab38ef00",
+    "Unsure": "9cc29af8-e114-55de-b0c8-e499921d7e4a"
+   }
+  },
+  "How long after the first enquiry did your team send a priced offer?": {
+   "question_id": "bd1c29b1-9df4-5e2b-916e-5ccc002cb8d0",
+   "kind": "MULTIPLE_CHOICE_OPTION",
+   "options": {
+    "Up to 24 hours": "6c44684f-289b-596e-b7db-69589efcb073",
+    "Over 24 hours to 48 hours": "1bc8b73d-9fab-5b4c-8059-ac66acfdb3e2",
+    "Over 48 hours to 7 days": "4161d481-a69f-5329-8b32-bd47e22d6c0d",
+    "Over 7 days": "05d8ef3d-b9e0-54dc-ae1a-c5d9cb4effe5",
+    "No offer was sent and the enquiry is closed": "90f8a4df-1529-59cf-84d4-df2240a301a8",
+    "No offer has been sent and the enquiry is still open": "0d6b318b-941f-5803-a83f-249fe16cd051",
+    "Unsure": "dc6910f2-c856-545d-b40f-f31f93ef41fb"
+   }
+  },
+  "How much active staff time did that first priced offer take in total?": {
+   "question_id": "85c1382d-b677-540e-8c31-6814608ec6f1",
+   "kind": "MULTIPLE_CHOICE_OPTION",
+   "options": {
+    "Under 1 hour": "a9f6bfac-cb3a-5ae0-97b7-f2fe7bd2ed7e",
+    "1 to under 3 hours": "bc6b28f0-ae30-580f-83e1-f403dcdabdca",
+    "3 to under 8 hours": "36741164-c288-5380-86e4-526df4c1f472",
+    "8 hours or more": "e30e7483-8f95-570a-bed0-7e6fc699bdfd",
+    "Unsure": "38a4ec9c-eb4c-5598-9e7d-c2fe866ef0cf",
+    "Prefer not to answer": "89fdd618-81c4-5990-8b7a-29b1d2a2971d"
+   }
+  },
+  "What happened before your team closed this enquiry without sending an offer?": {
+   "question_id": "d1dbc12e-2e09-5258-b9ba-1fdf8561c7f4",
+   "kind": "INPUT_TEXT",
+   "options": {}
+  },
+  "How important was it to decide quickly whether this request was worth quoting?": {
+   "question_id": "3e535ff2-e72b-5d59-bd68-43ea7b7f0bdc",
+   "kind": "MULTIPLE_CHOICE_OPTION",
+   "options": {
+    "Not at all important": "ea23d38b-d994-5544-986e-e96622d11354",
+    "Slightly important": "947bd573-1ede-5191-8202-3ea7efa57883",
+    "Moderately important": "cb4bb42b-c0c2-5137-a26d-28dbebb3f86b",
+    "Very important": "fc13fe98-1bed-5c98-95b7-d4729a87500b",
+    "Extremely important": "aa5e1021-284a-5335-b9d7-b7cfb75979bc",
+    "Unsure": "24da4c68-9e7f-58c9-8d3b-faf21057be19",
+    "I wasn’t involved in that decision": "ffb7c58c-bcb1-5e9b-8f95-7162f4ac9dd6"
+   }
+  },
+  "How satisfied were you with the way your team made that decision on this enquiry?": {
+   "question_id": "f4dca109-3164-5ca2-b94a-e2be8cd290fe",
+   "kind": "MULTIPLE_CHOICE_OPTION",
+   "options": {
+    "Very dissatisfied": "4541e6a9-31a4-580c-87dd-a7a68887b26c",
+    "Somewhat dissatisfied": "1ef83b9b-c35e-5412-891f-c19b4ccacbbf",
+    "Neither satisfied nor dissatisfied": "e0ade05f-2ae8-5a2f-90d5-85bb6633c7f8",
+    "Somewhat satisfied": "b21ed53b-7831-55c7-9033-1fc16c5f57cb",
+    "Very satisfied": "632422a8-56d4-5afb-90e4-f4a6358d6011",
+    "Unsure": "8de79218-856c-5e97-86da-61e3032432a5"
+   }
+  },
+  "Four friends want two nights in Lisbon in May. They can spend €350 per person on accommodation and activities and will arrange their own transport. Their weekend is flexible. If your team received this request today, what would it do first?": {
+   "question_id": "cfc2438c-a5b3-5d08-8a2a-7d166f34bd8a",
+   "kind": "MULTIPLE_CHOICE_OPTION",
+   "options": {
+    "Prepare a priced offer": "b7193d11-3628-562a-a9ab-e6d0b29dabea",
+    "Ask for more information": "c47670d5-0acf-5be7-8ca1-0f0000e03043",
+    "Decline for commercial reasons": "6ac4c731-bff4-5cd1-94f4-5503297fbc55",
+    "Decline because it is outside our destinations or products": "83531138-313f-53a4-a168-6e60a989bcce",
+    "We don’t handle enquiries yet": "c7b3c9b9-5450-5b42-ae39-f02497f0ee91",
+    "Outside my role": "99475a79-aafe-5ccc-afbb-ab3e54129646",
+    "Another action": "855c76c4-ee3c-5010-9838-283451f48e09",
+    "Unsure": "5f5cb006-7f49-5be7-846f-1ac483e3040a"
+   }
+  },
+  "Which detail most influenced that answer?": {
+   "question_id": "ed5ebb83-35bf-54e3-b57d-8b47dc973590",
+   "kind": "INPUT_TEXT",
+   "options": {}
+  },
+  "What is your main role?": {
+   "question_id": "93cd6643-1e7e-5144-9b68-8ab020fe80e7",
+   "kind": "MULTIPLE_CHOICE_OPTION",
+   "options": {
+    "Owner or founder": "751afe3f-0cd0-5dd3-bc46-084fba33fad4",
+    "Management": "5c1c81e2-f49b-5686-b389-1de68038f403",
+    "Sales or bookings": "c17d79de-3df3-5dab-bef1-86cfa5d9cbd2",
+    "Operations": "c50c81de-22e5-5775-946f-04dd0048e6df",
+    "Marketing": "17f0c75b-36e2-5c6a-ad30-bf7580d93067",
+    "Other": "e50b35eb-032f-5bf5-85ad-761c95f28d77",
+    "Prefer not to say": "c4830fc5-8add-5fb7-8a92-838b35c18073"
+   }
+  },
+  "Which country is your office or team based in?": {
+   "question_id": "f4c4ef3a-076a-59b7-82fa-29bac3fd5f59",
+   "kind": "INPUT_TEXT",
+   "options": {}
+  },
+  "How many people work at the business, including working owners?": {
+   "question_id": "05e5fcee-3d97-59fe-9fa0-0e9fd4ad039a",
+   "kind": "MULTIPLE_CHOICE_OPTION",
+   "options": {
+    "1–5": "f2949fee-f2d3-5fb4-a6d4-c8625804920e",
+    "6–20": "b13d4878-05df-520c-8abf-8179a425fb56",
+    "21–100": "29eb7135-4815-50bc-879a-d6e327461ec4",
+    "101 or more": "52dc46f9-da48-5de1-8332-82ec96b1b0b3",
+    "Unsure": "8cbe3cf5-79ab-5388-aa13-febee3ddda43",
+    "Prefer not to say": "3acbeb4b-4406-531a-82ab-dedc61e032cf"
+   }
+  },
+  "On your business’s most recent group booking sold through a reseller in the past 12 months, what fee did your business pay the reseller as a percentage of the total booking price?": {
+   "question_id": "5aad2fe3-a3b8-5e13-83db-8ca425523f09",
+   "kind": "MULTIPLE_CHOICE_OPTION",
+   "options": {
+    "0% (our business paid no fee)": "f2807b69-1383-562f-aaa9-b8d9bfaf293d",
+    "Above 0% to under 10%": "bc1b543b-ca59-5fc0-8a82-158acedf8a7a",
+    "10% to under 15%": "a472be12-cbe8-5097-af6d-97d6f95117c2",
+    "15% to under 20%": "01031876-c836-512f-bfc7-aed33a0a6dee",
+    "20% or more": "4865bc26-75bd-54fc-926b-51695a60d12e",
+    "A fixed amount only": "296b88a9-5084-50fa-8533-4c8f4808c59b",
+    "A combination of a percentage and a fixed amount, or another fee structure": "443c1295-b5af-5487-b6b1-44facc8e8dc0",
+    "We had no group booking through a reseller in the past 12 months": "14ec8cbd-eb30-56e6-b647-6ef8a827aed1",
+    "Unsure": "d580d3bc-f660-5d78-8f63-69e22258bed1",
+    "Prefer not to say": "38e8506a-20c6-5460-a9b8-0f1984ae86e6"
+   }
+  },
+  "Anything else you want to tell us? Optional.": {
+   "question_id": "981b2166-161e-531f-b06f-35fcd43f28da",
+   "kind": "TEXTAREA",
+   "options": {}
+  }
+ },
+ "travellers": {
+  "Are you at least 18 years old, and do you agree to take part on the terms above?": {
+   "question_id": "b8639920-5dea-551f-8b52-a1e661806b11",
+   "kind": "MULTIPLE_CHOICE_OPTION",
+   "options": {
+    "Yes, I am 18 or older and agree": "088a5709-a261-5155-b618-e5348913f8c8",
+    "No": "009f9c43-e407-5ab3-a5f9-d9a9d1ac3f0c"
+   }
+  },
+  "Think of the latest overnight trip your friends stopped planning in the past year, or the last one you discussed if none fell through. What happened after it was suggested? Leave blank if you discussed no trip.": {
+   "question_id": "4e3c3e66-d3c4-5d87-8a50-4ee05c9ae836",
+   "kind": "INPUT_TEXT",
+   "options": {}
+  },
+  "In the last 12 months, did your friends talk about a trip that never happened?": {
+   "question_id": "3c474d0e-d2a4-5793-a6b3-0d8bfa7c4650",
+   "kind": "MULTIPLE_CHOICE_OPTION",
+   "options": {
+    "Yes, more than one": "0e384cdf-df28-5a93-a2cc-d06a1f97a5c7",
+    "Yes, one": "aecf98f7-d823-5e50-add7-89470d2d5641",
+    "No, all the trips we discussed went ahead": "807e101f-b6fa-5a8c-ba3c-0995e98c6f98",
+    "No, we still have one or more trips in the works": "14356b10-9de9-5b37-b8a9-a448ff152e81",
+    "No, we discussed no overnight trip": "f2e87e78-150f-5303-a33a-09d00b59eb0e",
+    "Unsure": "d94991e9-63c1-5544-b0d6-5b30b91e0723"
+   }
+  },
+  "Thinking of the latest of those trips, what is its status today?": {
+   "question_id": "8c163ecb-df44-52f0-8cf4-327c6761909b",
+   "kind": "MULTIPLE_CHOICE_OPTION",
+   "options": {
+    "The group stopped planning": "e7c482fb-b632-50f9-b29f-ad0c7d34ee5f",
+    "We still want to go but have no date": "f6debdb8-26e4-52cc-8320-7bf97815f22e",
+    "We have a future date": "6003eb4b-4cff-526a-9611-df5b06ab148a",
+    "Something else": "4b24abc2-7dc3-5915-ba15-2d4f4d7ae15b",
+    "I’m unsure": "9f6793af-cdcf-519c-981a-5415bece6742"
+   }
+  },
+  "What contributed to that trip falling through? Tick every reason that applied. If you’re unsure, tick only “Unsure”.": {
+   "question_id": "371ce92a-7e41-5c8a-9918-33e1ae98bf55",
+   "kind": "CHECKBOX",
+   "options": {
+    "Dates didn’t line up": "5fcef34d-ace2-5170-b565-af6dc3161da5",
+    "The total cost was too high": "9d359461-821e-54de-9827-0f3d6408ed40",
+    "We disagreed about the budget": "0b357c50-cea7-5b82-be91-edcf17e62e55",
+    "Nobody took the lead": "3a448fa7-766c-5ade-98ae-292a40a781e2",
+    "We disagreed about the destination": "9a8b00a1-066c-53ff-a05a-f9539c22d8ea",
+    "Too few people could come": "98e862c7-91c3-58e8-b734-08ef9d037ae8",
+    "Booking was too complicated": "11e12db8-3daf-5902-996a-adf556b6995d",
+    "Other": "cb48162f-73b4-520b-8cd9-d368bd1f9f2a",
+    "Unsure": "32d56ed5-2919-562b-8f09-af1c3f24adce"
+   }
+  },
+  "In the past 12 months, how many different overnight trips did this friend group discuss taking?": {
+   "question_id": "c33b652f-9c23-5e8f-b38d-427e63cadf18",
+   "kind": "MULTIPLE_CHOICE_OPTION",
+   "options": {
+    "0": "8c74d3e3-7874-5fca-889f-a15abcdf10d5",
+    "1": "4790c9e6-eef0-5a98-8534-077ae73a9775",
+    "2": "6439f525-b593-5976-ac3b-7f7310aa1aa6",
+    "3": "d7c217c8-c8f5-5b3a-ba62-c921e157a333",
+    "4": "6dc7d45e-d50c-513a-b381-ccf0399c9086",
+    "5 or more": "dc8952ac-7e5b-5866-970b-346996d10cff",
+    "Unsure": "8cb00d0d-d0b0-5b8a-be9b-e9886268a7f3"
+   }
+  },
+  "Of the trips your group discussed in the past 12 months, how many has it actually taken? Count only those trips. For example, if you discussed two, choose 0, 1 or 2.": {
+   "question_id": "8b155b02-bf4c-5758-ba7b-405bc11b5e2f",
+   "kind": "MULTIPLE_CHOICE_OPTION",
+   "options": {
+    "0": "a59bbc36-c56b-5c6e-be7a-7b87863940ff",
+    "1": "70a17bf5-bad8-5c88-92ad-32461f966cdc",
+    "2": "0ef3e31c-4bdc-5bb6-b058-441ba14146c1",
+    "3": "06732595-d876-5113-8c38-ad75b42d44ba",
+    "4": "27ca0913-02c3-553b-a966-c2ec973fefc9",
+    "5 or more": "8ccf97a3-fa35-5db0-9f6d-ada248ba52ae",
+    "Unsure": "b4f487fc-c345-56ae-acf2-7408c5827d55"
+   }
+  },
+  "On the most recent overnight trip this group actually took, who handled most of the bookings?": {
+   "question_id": "fce8ca55-61d4-50cf-884c-c7ce28feeeaa",
+   "kind": "MULTIPLE_CHOICE_OPTION",
+   "options": {
+    "One friend booked for the group": "b43157a9-3c02-59e3-9e6e-2cbc892e810b",
+    "Several friends booked for the group": "ba6a35c4-3945-53ed-8bcd-e6d0c88ac6a4",
+    "Everyone booked separately": "f5bbfecb-946a-5872-a850-005ab04f52ac",
+    "An outside organiser": "ce160336-f0df-5b09-bafd-e44dd6e3faa4",
+    "Nothing needed booking": "67a61d34-51ed-5a32-9e6b-817bfea0c6ad",
+    "Other": "6d8ba43d-0e4c-56c5-a438-089311f881e4",
+    "Unsure": "8e196fc2-2d93-58fd-aab4-5ff349411017"
+   }
+  },
+  "What has been hardest about organising trips with this group? Tick every difficulty that applied. If none applied, tick only “Nothing was hard”.": {
+   "question_id": "fa52ee29-c870-5540-8a22-dd54cd8a8081",
+   "kind": "CHECKBOX",
+   "options": {
+    "Finding dates": "c0b53259-442a-561f-9bf1-867ad347d900",
+    "Getting enough people": "ff43d8f6-4fba-505c-8416-ed7cfbc7d7ce",
+    "Choosing where to go": "0eb7efa7-8767-553e-a285-448bb4bb7853",
+    "Agreeing a budget": "4923a272-e4e6-5d6b-bfb6-24447ca1a951",
+    "One person doing the work": "e3e75397-742d-5417-ba91-38687051efcb",
+    "Chasing payments": "f46ddf61-80c6-5138-9287-140108b0e9ba",
+    "Comparing options": "5418d8ae-8556-5e82-b230-251408295a35",
+    "Other": "3cad072f-0fe8-54f1-a243-637061f9ba3c",
+    "Nothing was hard": "da650a8c-829b-5778-9464-6a01134830d5"
+   }
+  },
+  "Which tools did the group use on its most recent planning attempt? Tick every tool used. If the group used no tools, tick only “None”.": {
+   "question_id": "dfe89885-25b4-52ea-b033-30ddf723da59",
+   "kind": "CHECKBOX",
+   "options": {
+    "Group chat": "b87a013e-c7be-55a3-921d-993de195f74d",
+    "Date poll": "da83132c-605a-53f0-bb6e-437eba64b924",
+    "Shared calendar": "4f70830d-eca7-59a7-894f-cd3ebe3fac3f",
+    "Shared document": "cb72a61b-3acc-556d-ae10-822bbf73ec76",
+    "Expense-sharing app": "9ba8bfd7-40df-5371-9c37-e67a1160176e",
+    "Trip-planning app": "c0467404-3b57-5507-9c1e-d3263e5365ac",
+    "Other": "2c48b3c0-38dd-52b6-b4e6-ea463cf3323f",
+    "None": "8fc333e0-bea1-5e9c-a355-83036154474a"
+   }
+  },
+  "On that planning attempt, how important was it to find a date everyone could make?": {
+   "question_id": "ffb27d6c-25c2-5f9a-b759-8d4959a8c71d",
+   "kind": "MULTIPLE_CHOICE_OPTION",
+   "options": {
+    "Not at all important": "ca72f53c-af06-5b6c-8547-bd5d3b919e2a",
+    "Slightly important": "d8106aa0-5f2c-5933-beb6-62408b28a75f",
+    "Moderately important": "aed5a2de-5794-5db2-a885-73e3263dedab",
+    "Very important": "8792b4f1-a1f6-5236-8474-b36a113ad956",
+    "Extremely important": "dd00c0c7-65ff-5163-840b-23ce68c9a37d",
+    "Unsure": "14ab428d-4815-54bf-956f-73ac65a57bcc",
+    "We did not try to agree on dates": "4711d8c1-f5d0-51fe-a6aa-6f75beb14570"
+   }
+  },
+  "How satisfied were you with the way your group tried to find that date?": {
+   "question_id": "7ee1ff29-cdc4-51b5-a592-8452930dc7dd",
+   "kind": "MULTIPLE_CHOICE_OPTION",
+   "options": {
+    "Very dissatisfied": "f14a79e3-188a-50af-8c02-e9d2da07c500",
+    "Somewhat dissatisfied": "c187f15a-d7d4-59d6-9231-dbf7b82a23f0",
+    "Neither satisfied nor dissatisfied": "2eb3ac3d-3fbc-56e7-a49b-91f73f877c5c",
+    "Somewhat satisfied": "a4c12cf4-b409-542d-8659-8c68d9cc6291",
+    "Very satisfied": "4cb2ff74-66e8-52db-9dab-71603afa550f",
+    "Unsure": "22857c96-92dc-5553-abba-c7449b1c8a5f"
+   }
+  },
+  "Has your group ever used a shared calendar or a poll (Doodle, a WhatsApp poll) to see when everyone is free?": {
+   "question_id": "55ee392f-3073-518d-854d-c02fe2a10676",
+   "kind": "MULTIPLE_CHOICE_OPTION",
+   "options": {
+    "Yes, often": "3a335067-d575-5666-9200-2ac819f0f42e",
+    "Yes, once or twice": "1924dceb-6d6d-53d1-ac96-c8317bd09159",
+    "No": "6709d2ea-92c6-5d9b-aa9d-25d7ccf29b3c",
+    "Unsure": "78da3c05-5b67-5bf5-8008-995a89f1bafa"
+   }
+  },
+  "In the last year, has a trip you planned been cancelled, or gone ahead with fewer people, because not enough friends could come?": {
+   "question_id": "1eeb9766-ab9e-573d-9c12-088001508b45",
+   "kind": "MULTIPLE_CHOICE_OPTION",
+   "options": {
+    "No, or for another reason": "5ae590fb-2b8e-5e5f-be92-a5ec7bbe348f",
+    "Yes, a trip was cancelled": "d0fc14bd-d024-509d-9971-2f6122103fb0",
+    "Yes, a trip went ahead with fewer people": "242c8fa0-432d-5f0f-a17d-24d275592f82",
+    "Both happened on different trips": "9fef2b50-ef54-53f5-b448-04afd7462085",
+    "No trip discussed": "6c02d5e9-63d4-5986-b038-09b9fa4d8993",
+    "Unsure": "fd00faa8-1400-5e4a-9290-92cf656fd021"
+   }
+  },
+  "The last time too few friends could come, did anyone invite someone outside the original group?": {
+   "question_id": "aa10644e-fab7-5b25-950b-11962f35906a",
+   "kind": "MULTIPLE_CHOICE_OPTION",
+   "options": {
+    "Yes, and they came": "c62876ce-d7bd-5bf0-9aa8-af790d032b56",
+    "Yes, but they didn’t come": "84a6c595-f75f-5fe1-b991-f6b09330b138",
+    "No": "7ce8ceb0-43e5-56ec-b074-417689d20a60",
+    "Unsure": "c7d912d4-a4ab-5bb5-95a6-20399fc3c898"
+   }
+  },
+  "In the past three years, how many overnight trips have you taken with someone you knew only through a mutual friend before the trip?": {
+   "question_id": "b44f0a08-cf33-5b76-8c37-a9e1b8113832",
+   "kind": "MULTIPLE_CHOICE_OPTION",
+   "options": {
+    "0": "0cd64171-e436-55f0-a086-00871d329a20",
+    "1": "ba034dd8-2ecd-58b0-a73b-1c1c6bbc54a0",
+    "2–3": "c5804131-16af-5d14-85b7-797ff9149eb6",
+    "4–5": "b1896826-fa95-5f67-b850-84bcb5084e29",
+    "6 or more": "94ea3be5-091f-5381-b467-f86c6e59647e",
+    "Unsure": "1677b2bf-2eec-55f2-9c69-c48a963e0a5b"
+   }
+  },
+  "Thinking of the trip idea you described at the start, what, if anything, would your group have done differently with Wilder? You can answer “nothing” or “unsure”.": {
+   "question_id": "dc348090-2838-5f46-9c75-ce4398f56df2",
+   "kind": "INPUT_TEXT",
+   "options": {}
+  },
+  "What would you still use your usual tools for?": {
+   "question_id": "5d81caf1-5d40-5a3f-a592-9dfb01473efd",
+   "kind": "INPUT_TEXT",
+   "options": {}
+  },
+  "What, if anything, might stop your group from using Wilder? Tick every concern that applies. If you have no concerns, tick only “Nothing comes to mind”. If you can’t say, tick only “Unsure”.": {
+   "question_id": "a9a6e3ad-1151-5549-843a-34557eb99fc5",
+   "kind": "CHECKBOX",
+   "options": {
+    "We manage fine already": "29632889-1c5a-5ad0-b68f-c1ed7dd46016",
+    "Friends wouldn’t share dates": "7dde20c3-9771-55ef-8a09-16c5409f8203",
+    "We prefer to book directly": "19035728-1564-5a1a-9f49-6921427cc269",
+    "Agency packages feel too rigid": "d6509929-d947-5abf-a129-f15935958b9f",
+    "Concerns about payments": "7b7ef2d6-8ed8-5838-9cb5-c19c9aca8bef",
+    "Wilder’s added fee": "9a280c6c-c235-5fed-8ae4-ab55706f5873",
+    "Other": "9cf8b579-61c2-5761-aa38-d71746724a50",
+    "Nothing comes to mind": "ffb27651-dfd2-5e4a-87e3-77f921f6201e",
+    "Unsure": "68720e97-59ca-52b6-bbac-80e0e7e129e4"
+   }
+  },
+  "What is your gender?": {
+   "question_id": "aac61f46-6133-5346-ac08-5c1d6d3b9d00",
+   "kind": "MULTIPLE_CHOICE_OPTION",
+   "options": {
+    "Man": "64c95b4c-1bb1-5bb7-b7db-b7d355e14a38",
+    "Woman": "aa039b68-1ff2-5ded-8b10-9f275221d063",
+    "Prefer not to say": "525ba2cc-7533-534f-9829-97e08327f75d"
+   }
+  },
+  "What is your age range?": {
+   "question_id": "6f59e014-12d8-5edc-a494-e76d88f92f5e",
+   "kind": "MULTIPLE_CHOICE_OPTION",
+   "options": {
+    "18–20": "af756080-4958-511f-9580-06d793b14846",
+    "21–24": "0000cbe3-a6ea-5724-ad6a-5a7891e4211b",
+    "25–29": "cb5b090a-1dc8-5d52-aa03-06d8a07e96af",
+    "30–35": "dfd8ff99-f917-5bda-8cf3-c0b73a08cb3d",
+    "36 or older": "2f4d6cc1-a5a6-5a4a-b80e-acd84d630217",
+    "Prefer not to say": "3defc730-8e74-5850-b5d6-94088c61e413"
+   }
+  },
+  "Anything else you want to tell us? Optional.": {
+   "question_id": "61d25b58-8366-51be-a40c-637aedd8293d",
+   "kind": "TEXTAREA",
+   "options": {}
+  }
+ }
+}
