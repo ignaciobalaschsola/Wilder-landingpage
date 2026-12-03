@@ -95,6 +95,11 @@
 }
 .hg-arrow .hg-head,
 .hg-arrow .hg-tail { fill: #ec4274; }
+#app-preview [data-cal-grid].hg-target {
+  outline: 1.5px solid #ec4274;
+  outline-offset: 3px;
+  border-radius: 6px;
+}
 
 @media (prefers-reduced-motion: no-preference) {
   .home-guide .hg-track i { transition: transform .5s cubic-bezier(.2, .7, .2, 1); }
@@ -104,4 +109,5 @@
 }
 @media print {
   .home-guide, .hg-again, .hg-arrow { display: none !important; }
+  #app-preview [data-cal-grid].hg-target { outline: none; }
 }

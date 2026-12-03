@@ -42,14 +42,20 @@
   const arrow = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   arrow.setAttribute("class", "hg-arrow");
   arrow.setAttribute("aria-hidden", "true");
-  arrow.hidden = true;
-  arrow.innerHTML = `<circle class="hg-tail" r="3.5"></circle><path class="hg-shaft"></path><path class="hg-head"></path>`;
+  arrow.setAttribute("hidden", "");
+  arrow.innerHTML = `
+    <defs><marker id="hg-tip" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="10" refY="5" orient="auto">
+      <path class="hg-head" d="M 0 0 L 10 5 L 0 10 Z"></path>
+    </marker></defs>
+    <circle class="hg-tail" r="3"></circle>
+    <path class="hg-shaft" marker-end="url(#hg-tip)"></path>`;
   section.append(arrow);
   const shaft = arrow.querySelector(".hg-shaft");
   const tail = arrow.querySelector(".hg-tail");
-  const head = arrow.querySelector(".hg-head");
 
   const line = caption.querySelector(".hg-line");
+  const textRange = document.createRange();
+  const actions = caption.querySelector(".hg-actions");
   const track = caption.querySelector(".hg-track");
   const fill = track.firstElementChild;
   const next = caption.querySelector(".hg-next");
@@ -114,63 +120,67 @@
   }
 
   function clearArrow() {
+    followEl?.classList.remove("hg-target");
     followEl = null;
-    arrow.hidden = true;
+    arrow.setAttribute("hidden", "");
   }
 
-  function drawArrow(x1, y1, x2, y2, lane) {
-    if (!followEl) return;
-    const dx = x2 - x1;
-    const dy = y2 - y1;
-    const size = 12;
-    const c1x = Math.max(x1, lane);
-    const c1y = y1 + Math.min(42, dy * 0.28);
-    const c2x = lane;
-    const c2y = y2 - Math.min(48, Math.max(16, dy * 0.22));
-    const tip = Math.atan2(y2 - c2y, x2 - c2x);
-    const ex = x2 - Math.cos(tip) * (size - 2);
-    const ey = y2 - Math.sin(tip) * (size - 2);
-    const spread = 0.46;
-    const lx = x2 - Math.cos(tip - spread) * size;
-    const ly = y2 - Math.sin(tip - spread) * size;
-    const rx = x2 - Math.cos(tip + spread) * size;
-    const ry = y2 - Math.sin(tip + spread) * size;
-    shaft.setAttribute("d", `M ${x1.toFixed(1)} ${y1.toFixed(1)} C ${c1x.toFixed(1)} ${c1y.toFixed(1)} ${c2x.toFixed(1)} ${c2y.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}`);
-    head.setAttribute("d", `M ${x2.toFixed(1)} ${y2.toFixed(1)} L ${lx.toFixed(1)} ${ly.toFixed(1)} L ${rx.toFixed(1)} ${ry.toFixed(1)} Z`);
-    tail.setAttribute("cx", x1.toFixed(1));
-    tail.setAttribute("cy", y1.toFixed(1));
-    arrow.hidden = false;
-  }
-
-  // The tail sits at the end of the sentence. The head lands on the thing this step is about.
   function moveArrow(el) {
-    if (el !== followEl) return;
     const host = section.getBoundingClientRect();
-    const sentence = line.getBoundingClientRect();
     const box = el.getBoundingClientRect();
     const phone = (el.closest(".tb-phone") || frame).getBoundingClientRect();
-    const top = Math.max(box.top, phone.top + 6);
-    const bottom = Math.min(box.bottom, phone.bottom - 6);
-    const left = Math.max(box.left, phone.left + 8);
-    const right = Math.min(box.right, phone.right - 8);
-    if (right - left < 8 || bottom - top < 8) { arrow.hidden = true; return; }
-    const into = Math.min(34, Math.max(12, (bottom - top) * 0.3));
-    const x1 = Math.min(sentence.right - host.left + 6, host.width - 14);
-    const y1 = sentence.bottom - host.top - 1;
-    const x2 = (left + right) / 2 - host.left;
-    const y2 = top + into - host.top;
-    if (y2 - y1 < 28) { arrow.hidden = true; return; }
-    const lane = Math.min(host.width - 12, phone.right - host.left - 22);
-    drawArrow(x1, y1, x2, y2, lane);
+    const scrollport = el.closest(".trip-scroll, .prefs-body, .demo-screen, .reel-wishlist")?.getBoundingClientRect();
+    const top = Math.max(box.top, scrollport?.top ?? phone.top);
+    const bottom = Math.min(box.bottom, scrollport?.bottom ?? phone.bottom);
+    textRange.selectNodeContents(line);
+    const lines = textRange.getClientRects();
+    const sentence = lines[lines.length - 1];
+    if (!sentence || box.width < 8 || bottom - top < 8) {
+      arrow.setAttribute("hidden", "");
+      return;
+    }
+
+    const controls = actions.getBoundingClientRect();
+    const rightLimit = host.width - 5;
+    const startX = Math.min(sentence.right - host.left + 7, rightLimit);
+    const startY = (sentence.top + sentence.bottom) / 2 - host.top;
+    const turnX = Math.min(rightLimit, Math.max(startX + 10, controls.right - host.left + 10));
+    const turnY = controls.bottom - host.top + 5;
+    const start = `M ${startX} ${startY} C ${turnX} ${startY} ${turnX} ${startY} ${turnX} ${turnY}`;
+
+    let route;
+    // Reach high targets from above. Enter lower targets from the paper beside the phone.
+    if (top - phone.top < 85) {
+      const endX = (box.left + box.right) / 2 - host.left;
+      const endY = top - host.top - 2;
+      const bendY = (turnY + endY) / 2;
+      route = `C ${turnX} ${bendY} ${endX} ${bendY} ${endX} ${endY}`;
+    } else {
+      const paperX = Math.min(rightLimit, phone.right - host.left + 9);
+      const calendar = el.matches("[data-cal-grid]");
+      const endX = box.right - host.left + (calendar ? 4 : 2);
+      const endY = top - host.top + Math.min(22, (bottom - top) / 2);
+      const shoulderY = Math.min(phone.top - host.top - 4, turnY + 28);
+      route = `C ${turnX} ${shoulderY} ${paperX} ${turnY} ${paperX} ${shoulderY}
+        C ${paperX} ${endY - 18} ${paperX} ${endY} ${endX} ${endY}`;
+    }
+    const path = `${start} ${route}`;
+    if (shaft.getAttribute("d") !== path) {
+      shaft.setAttribute("d", path);
+      tail.setAttribute("cx", startX);
+      tail.setAttribute("cy", startY);
+    }
+    arrow.removeAttribute("hidden");
   }
 
   function follow(el) {
-    followEl = el || null;
-    if (!followEl) { arrow.hidden = true; return; }
+    if (!el) return;
+    followEl = el;
+    followEl.classList.add("hg-target");
     if (followOn) return;
     followOn = true;
     const tick = () => {
-      if (!followEl) { arrow.hidden = true; followOn = false; return; }
+      if (!followEl) { followOn = false; return; }
       moveArrow(followEl);
       requestAnimationFrame(tick);
     };
@@ -182,12 +192,16 @@
       text: "You mark the days you could get away. Wilder lines them up with your friends.",
       async show() {
         press("#app-tab-calendar");
-        return document.querySelector("[data-cal-grid]");
+        press("[data-cal-view='availability']");
+        const grid = document.querySelector("[data-cal-grid]");
+        if (grid) grid.closest(".demo-screen").scrollTop = 0;
+        return grid;
       },
     },
     {
       text: "9–11 July works for you, Ana and Lea.",
       async show() {
+        press("#app-tab-calendar");
         document.querySelector("[data-demo-calendar]")?.dispatchEvent(
           new CustomEvent("wilder:guide-mark", {detail: {days: [9, 10, 11]}}));
         const matched = document.querySelector('.demo-result[data-state="match"]');
@@ -199,7 +213,7 @@
       text: "Preferences are the trips you’d like, the people you’d go with, and what you can spend.",
       async show() {
         press("#app-tab-prefs");
-        return document.querySelector("#app-preview .prefs-kinds");
+        return document.querySelector("#app-preview .prefs-tabs");
       },
     },
     {
