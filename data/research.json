@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-04T08:26:05Z",
+ "updated": "2026-12-04T17:28:23Z",
  "surveys": [
   {
    "key": "travellers",
@@ -9,7 +9,7 @@
    "intro": "",
    "answer_url": "https://tally.so/r/1W7G6g",
    "minutes": null,
-   "responses": 14,
+   "responses": 15,
    "sections": [
     {
      "title": "A real trip with friends",
@@ -22,7 +22,7 @@
       {
        "title": "In the last 12 months, did your friends talk about a trip that never happened?",
        "kind": "single",
-       "answered": 14,
+       "answered": 15,
        "options": [
         {
          "label": "Yes, more than one",
@@ -38,7 +38,7 @@
         },
         {
          "label": "No, we still have one or more trips in the works",
-         "count": 0
+         "count": 1
         },
         {
          "label": "No, we discussed no overnight trip",
@@ -123,7 +123,7 @@
       {
        "title": "In the past 12 months, how many different overnight trips did this friend group discuss taking?",
        "kind": "single",
-       "answered": 14,
+       "answered": 15,
        "options": [
         {
          "label": "0",
@@ -135,7 +135,7 @@
         },
         {
          "label": "2",
-         "count": 5
+         "count": 6
         },
         {
          "label": "3",
@@ -158,7 +158,7 @@
       {
        "title": "Of the trips your group discussed in the past 12 months, how many has it actually taken? Count only those trips. For example, if you discussed two, choose 0, 1 or 2.",
        "kind": "single",
-       "answered": 14,
+       "answered": 15,
        "options": [
         {
          "label": "0",
@@ -166,7 +166,7 @@
         },
         {
          "label": "1",
-         "count": 4
+         "count": 5
         },
         {
          "label": "2",
@@ -193,7 +193,7 @@
       {
        "title": "On the most recent overnight trip this group actually took, who handled most of the bookings?",
        "kind": "single",
-       "answered": 10,
+       "answered": 11,
        "options": [
         {
          "label": "One friend booked for the group",
@@ -201,7 +201,7 @@
         },
         {
          "label": "Several friends booked for the group",
-         "count": 1
+         "count": 2
         },
         {
          "label": "Everyone booked separately",
@@ -233,11 +233,11 @@
       {
        "title": "What has been hardest about organising trips with this group? Tick every difficulty that applied. If none applied, tick only “Nothing was hard”.",
        "kind": "multi",
-       "answered": 14,
+       "answered": 15,
        "options": [
         {
          "label": "Finding dates",
-         "count": 13
+         "count": 14
         },
         {
          "label": "Getting enough people",
@@ -261,7 +261,7 @@
         },
         {
          "label": "Comparing options",
-         "count": 4
+         "count": 5
         },
         {
          "label": "Other",
@@ -276,11 +276,11 @@
       {
        "title": "Which tools did the group use on its most recent planning attempt? Tick every tool used. If the group used no tools, tick only “None”.",
        "kind": "multi",
-       "answered": 14,
+       "answered": 15,
        "options": [
         {
          "label": "Group chat",
-         "count": 14
+         "count": 15
         },
         {
          "label": "Date poll",
@@ -315,7 +315,7 @@
       {
        "title": "On that planning attempt, how important was it to find a date everyone could make?",
        "kind": "single",
-       "answered": 14,
+       "answered": 15,
        "options": [
         {
          "label": "Not at all important",
@@ -331,7 +331,7 @@
         },
         {
          "label": "Very important",
-         "count": 3
+         "count": 4
         },
         {
          "label": "Extremely important",
@@ -350,7 +350,7 @@
       {
        "title": "How satisfied were you with the way your group tried to find that date?",
        "kind": "single",
-       "answered": 14,
+       "answered": 15,
        "options": [
         {
          "label": "Very dissatisfied",
@@ -370,7 +370,7 @@
         },
         {
          "label": "Very satisfied",
-         "count": 0
+         "count": 1
         },
         {
          "label": "Unsure",
@@ -381,7 +381,7 @@
       {
        "title": "Has your group ever used a shared calendar or a poll (Doodle, a WhatsApp poll) to see when everyone is free?",
        "kind": "single",
-       "answered": 14,
+       "answered": 15,
        "options": [
         {
          "label": "Yes, often",
@@ -393,7 +393,7 @@
         },
         {
          "label": "No",
-         "count": 6
+         "count": 7
         },
         {
          "label": "Unsure",
@@ -404,11 +404,11 @@
       {
        "title": "In the last year, has a trip you planned been cancelled, or gone ahead with fewer people, because not enough friends could come?",
        "kind": "single",
-       "answered": 14,
+       "answered": 15,
        "options": [
         {
          "label": "No, or for another reason",
-         "count": 6
+         "count": 7
         },
         {
          "label": "Yes, a trip was cancelled",
@@ -458,7 +458,7 @@
       {
        "title": "In the past three years, how many overnight trips have you taken with someone you knew only through a mutual friend before the trip?",
        "kind": "single",
-       "answered": 14,
+       "answered": 15,
        "options": [
         {
          "label": "0",
@@ -466,7 +466,7 @@
         },
         {
          "label": "1",
-         "count": 8
+         "count": 9
         },
         {
          "label": "2–3",
@@ -494,7 +494,7 @@
       {
        "title": "Thinking of the trip idea you described at the start, what, if anything, would your group have done differently with Wilder? You can answer “nothing” or “unsure”.",
        "kind": "text",
-       "answered": 12
+       "answered": 13
       },
       {
        "title": "What would you still use your usual tools for?",
@@ -504,7 +504,7 @@
       {
        "title": "What, if anything, might stop your group from using Wilder? Tick every concern that applies. If you have no concerns, tick only “Nothing comes to mind”. If you can’t say, tick only “Unsure”.",
        "kind": "multi",
-       "answered": 14,
+       "answered": 15,
        "options": [
         {
          "label": "We manage fine already",
@@ -536,7 +536,7 @@
         },
         {
          "label": "Nothing comes to mind",
-         "count": 1
+         "count": 2
         },
         {
          "label": "Unsure",
@@ -552,7 +552,7 @@
       {
        "title": "What is your age range?",
        "kind": "single",
-       "answered": 14,
+       "answered": 15,
        "options": [
         {
          "label": "18–20",
@@ -572,7 +572,7 @@
         },
         {
          "label": "36 or older",
-         "count": 2
+         "count": 3
         },
         {
          "label": "Prefer not to say",
