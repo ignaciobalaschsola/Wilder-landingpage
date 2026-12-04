@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-03T13:46:23Z",
+ "updated": "2026-12-04T08:26:05Z",
  "surveys": [
   {
    "key": "travellers",
@@ -9,7 +9,7 @@
    "intro": "",
    "answer_url": "https://tally.so/r/1W7G6g",
    "minutes": null,
-   "responses": 7,
+   "responses": 14,
    "sections": [
     {
      "title": "A real trip with friends",
@@ -17,24 +17,24 @@
       {
        "title": "Think of the latest overnight trip your friends stopped planning in the past year, or the last one you discussed if none fell through. What happened after it was suggested? Leave blank if you discussed no trip.",
        "kind": "text",
-       "answered": 5
+       "answered": 10
       },
       {
        "title": "In the last 12 months, did your friends talk about a trip that never happened?",
        "kind": "single",
-       "answered": 7,
+       "answered": 14,
        "options": [
         {
          "label": "Yes, more than one",
-         "count": 4
+         "count": 7
         },
         {
          "label": "Yes, one",
-         "count": 2
+         "count": 4
         },
         {
          "label": "No, all the trips we discussed went ahead",
-         "count": 1
+         "count": 3
         },
         {
          "label": "No, we still have one or more trips in the works",
@@ -53,19 +53,19 @@
       {
        "title": "Thinking of the latest of those trips, what is its status today?",
        "kind": "single",
-       "answered": 6,
+       "answered": 11,
        "options": [
         {
          "label": "The group stopped planning",
-         "count": 2
+         "count": 3
         },
         {
          "label": "We still want to go but have no date",
-         "count": 4
+         "count": 7
         },
         {
          "label": "We have a future date",
-         "count": 0
+         "count": 1
         },
         {
          "label": "Something else",
@@ -80,27 +80,27 @@
       {
        "title": "What contributed to that trip falling through? Tick every reason that applied. If you’re unsure, tick only “Unsure”.",
        "kind": "multi",
-       "answered": 2,
+       "answered": 3,
        "options": [
         {
          "label": "Dates didn’t line up",
-         "count": 2
+         "count": 3
         },
         {
          "label": "The total cost was too high",
-         "count": 0
+         "count": 1
         },
         {
          "label": "We disagreed about the budget",
-         "count": 1
+         "count": 2
         },
         {
          "label": "Nobody took the lead",
-         "count": 1
+         "count": 2
         },
         {
          "label": "We disagreed about the destination",
-         "count": 0
+         "count": 1
         },
         {
          "label": "Too few people could come",
@@ -123,7 +123,7 @@
       {
        "title": "In the past 12 months, how many different overnight trips did this friend group discuss taking?",
        "kind": "single",
-       "answered": 7,
+       "answered": 14,
        "options": [
         {
          "label": "0",
@@ -135,7 +135,7 @@
         },
         {
          "label": "2",
-         "count": 1
+         "count": 5
         },
         {
          "label": "3",
@@ -143,7 +143,7 @@
         },
         {
          "label": "4",
-         "count": 3
+         "count": 6
         },
         {
          "label": "5 or more",
@@ -158,27 +158,27 @@
       {
        "title": "Of the trips your group discussed in the past 12 months, how many has it actually taken? Count only those trips. For example, if you discussed two, choose 0, 1 or 2.",
        "kind": "single",
-       "answered": 7,
+       "answered": 14,
        "options": [
         {
          "label": "0",
-         "count": 2
+         "count": 4
         },
         {
          "label": "1",
-         "count": 3
+         "count": 4
         },
         {
          "label": "2",
-         "count": 0
+         "count": 2
         },
         {
          "label": "3",
-         "count": 1
+         "count": 2
         },
         {
          "label": "4",
-         "count": 1
+         "count": 2
         },
         {
          "label": "5 or more",
@@ -193,11 +193,11 @@
       {
        "title": "On the most recent overnight trip this group actually took, who handled most of the bookings?",
        "kind": "single",
-       "answered": 5,
+       "answered": 10,
        "options": [
         {
          "label": "One friend booked for the group",
-         "count": 2
+         "count": 7
         },
         {
          "label": "Several friends booked for the group",
@@ -233,39 +233,39 @@
       {
        "title": "What has been hardest about organising trips with this group? Tick every difficulty that applied. If none applied, tick only “Nothing was hard”.",
        "kind": "multi",
-       "answered": 7,
+       "answered": 14,
        "options": [
         {
          "label": "Finding dates",
-         "count": 7
+         "count": 13
         },
         {
          "label": "Getting enough people",
-         "count": 1
-        },
-        {
-         "label": "Choosing where to go",
-         "count": 1
-        },
-        {
-         "label": "Agreeing a budget",
-         "count": 4
-        },
-        {
-         "label": "One person doing the work",
-         "count": 3
-        },
-        {
-         "label": "Chasing payments",
          "count": 2
         },
         {
+         "label": "Choosing where to go",
+         "count": 3
+        },
+        {
+         "label": "Agreeing a budget",
+         "count": 5
+        },
+        {
+         "label": "One person doing the work",
+         "count": 5
+        },
+        {
+         "label": "Chasing payments",
+         "count": 4
+        },
+        {
          "label": "Comparing options",
-         "count": 1
+         "count": 4
         },
         {
          "label": "Other",
-         "count": 1
+         "count": 2
         },
         {
          "label": "Nothing was hard",
@@ -276,15 +276,15 @@
       {
        "title": "Which tools did the group use on its most recent planning attempt? Tick every tool used. If the group used no tools, tick only “None”.",
        "kind": "multi",
-       "answered": 7,
+       "answered": 14,
        "options": [
         {
          "label": "Group chat",
-         "count": 7
+         "count": 14
         },
         {
          "label": "Date poll",
-         "count": 2
+         "count": 3
         },
         {
          "label": "Shared calendar",
@@ -296,7 +296,7 @@
         },
         {
          "label": "Expense-sharing app",
-         "count": 4
+         "count": 7
         },
         {
          "label": "Trip-planning app",
@@ -315,7 +315,7 @@
       {
        "title": "On that planning attempt, how important was it to find a date everyone could make?",
        "kind": "single",
-       "answered": 7,
+       "answered": 14,
        "options": [
         {
          "label": "Not at all important",
@@ -327,15 +327,15 @@
         },
         {
          "label": "Moderately important",
-         "count": 0
+         "count": 1
         },
         {
          "label": "Very important",
-         "count": 2
+         "count": 3
         },
         {
          "label": "Extremely important",
-         "count": 5
+         "count": 10
         },
         {
          "label": "Unsure",
@@ -350,7 +350,7 @@
       {
        "title": "How satisfied were you with the way your group tried to find that date?",
        "kind": "single",
-       "answered": 7,
+       "answered": 14,
        "options": [
         {
          "label": "Very dissatisfied",
@@ -358,15 +358,15 @@
         },
         {
          "label": "Somewhat dissatisfied",
-         "count": 2
+         "count": 5
         },
         {
          "label": "Neither satisfied nor dissatisfied",
-         "count": 1
+         "count": 3
         },
         {
          "label": "Somewhat satisfied",
-         "count": 3
+         "count": 5
         },
         {
          "label": "Very satisfied",
@@ -381,34 +381,34 @@
       {
        "title": "Has your group ever used a shared calendar or a poll (Doodle, a WhatsApp poll) to see when everyone is free?",
        "kind": "single",
-       "answered": 7,
+       "answered": 14,
        "options": [
         {
          "label": "Yes, often",
-         "count": 3
+         "count": 4
         },
         {
          "label": "Yes, once or twice",
-         "count": 1
+         "count": 2
         },
         {
          "label": "No",
-         "count": 3
+         "count": 6
         },
         {
          "label": "Unsure",
-         "count": 0
+         "count": 2
         }
        ]
       },
       {
        "title": "In the last year, has a trip you planned been cancelled, or gone ahead with fewer people, because not enough friends could come?",
        "kind": "single",
-       "answered": 7,
+       "answered": 14,
        "options": [
         {
          "label": "No, or for another reason",
-         "count": 3
+         "count": 6
         },
         {
          "label": "Yes, a trip was cancelled",
@@ -416,7 +416,7 @@
         },
         {
          "label": "Yes, a trip went ahead with fewer people",
-         "count": 1
+         "count": 5
         },
         {
          "label": "Both happened on different trips",
@@ -435,11 +435,11 @@
       {
        "title": "The last time too few friends could come, did anyone invite someone outside the original group?",
        "kind": "single",
-       "answered": 3,
+       "answered": 7,
        "options": [
         {
          "label": "Yes, and they came",
-         "count": 0
+         "count": 1
         },
         {
          "label": "Yes, but they didn’t come",
@@ -447,7 +447,7 @@
         },
         {
          "label": "No",
-         "count": 2
+         "count": 5
         },
         {
          "label": "Unsure",
@@ -458,15 +458,15 @@
       {
        "title": "In the past three years, how many overnight trips have you taken with someone you knew only through a mutual friend before the trip?",
        "kind": "single",
-       "answered": 7,
+       "answered": 14,
        "options": [
         {
          "label": "0",
-         "count": 1
+         "count": 4
         },
         {
          "label": "1",
-         "count": 5
+         "count": 8
         },
         {
          "label": "2–3",
@@ -474,7 +474,7 @@
         },
         {
          "label": "4–5",
-         "count": 0
+         "count": 1
         },
         {
          "label": "6 or more",
@@ -494,21 +494,21 @@
       {
        "title": "Thinking of the trip idea you described at the start, what, if anything, would your group have done differently with Wilder? You can answer “nothing” or “unsure”.",
        "kind": "text",
-       "answered": 6
+       "answered": 12
       },
       {
        "title": "What would you still use your usual tools for?",
        "kind": "text",
-       "answered": 5
+       "answered": 10
       },
       {
        "title": "What, if anything, might stop your group from using Wilder? Tick every concern that applies. If you have no concerns, tick only “Nothing comes to mind”. If you can’t say, tick only “Unsure”.",
        "kind": "multi",
-       "answered": 7,
+       "answered": 14,
        "options": [
         {
          "label": "We manage fine already",
-         "count": 2
+         "count": 3
         },
         {
          "label": "Friends wouldn’t share dates",
@@ -516,19 +516,19 @@
         },
         {
          "label": "We prefer to book directly",
-         "count": 1
+         "count": 3
         },
         {
          "label": "Agency packages feel too rigid",
-         "count": 5
+         "count": 10
         },
         {
          "label": "Concerns about payments",
-         "count": 2
+         "count": 5
         },
         {
          "label": "Wilder’s added fee",
-         "count": 2
+         "count": 6
         },
         {
          "label": "Other",
@@ -552,7 +552,7 @@
       {
        "title": "What is your age range?",
        "kind": "single",
-       "answered": 7,
+       "answered": 14,
        "options": [
         {
          "label": "18–20",
@@ -560,11 +560,11 @@
         },
         {
          "label": "21–24",
-         "count": 5
+         "count": 8
         },
         {
          "label": "25–29",
-         "count": 2
+         "count": 4
         },
         {
          "label": "30–35",
@@ -572,7 +572,7 @@
         },
         {
          "label": "36 or older",
-         "count": 0
+         "count": 2
         },
         {
          "label": "Prefer not to say",
