@@ -8,7 +8,9 @@
   const tagline = document.querySelector(".tagline-block");
   const beds = document.querySelector(".beds");
   const track = document.querySelector("#wilder-press .wp-track");
-  const film = track?.querySelector(".wp-stage");
+  // Without the film (Ignacio, 5 Dec 2026: replaced by a to-do box), the box takes its place in the
+  // page and no cords are drawn through it.
+  const film = track?.querySelector(".wp-stage") || document.querySelector(".story-todo");
   const mission = document.querySelector(".mission-story");
   if (!mark || !brand || !tagline || !beds || !film || !mission) return;
 
@@ -244,7 +246,7 @@
     // The four rooms carry no lines (Ignacio, 5 Dec 2026): the cords from the rooms down to the film
     // are not drawn. The film's own chapter rail still draws its threads.
     bedPaths.forEach(path => path.removeAttribute('d'));
-    if (stage.top <= H && stage.bottom >= 0) {
+    if (track && stage.top <= H && stage.bottom >= 0) {
       const rail = window.wilderFilmRail;
       const nextOnScreen = mission.getBoundingClientRect().top <= H && film.dataset.scene === 'midnight';
       const progress = rail?.progress || 0;
