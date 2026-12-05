@@ -327,6 +327,8 @@
         threadX:entries[k].x - stageLeft, threadWidth:entries[k].width,
         left:x0 + col * (rw + gap), top:y0 + row * (rh + gap)};
     });
+    // Where each home is, for the plan flags (story-flags.js), in the stage's own pixels.
+    window.wilderDoorHomes = homes.map(h => ({ k: h.k, left: h.left, top: h.top, width: rw, height: rh, wide }));
     for (const h of homes) {
       c.save(); c.translate(h.left, h.top); c.scale(u, u);
       c.beginPath(); c.roundRect(0, 0, 100, 80, 2.4); c.clip();
@@ -593,6 +595,7 @@
     c.lineCap = "round"; c.lineJoin = "round";
     // 1. The door (fades as the first photo lands on it).
     const doorFade = 1 - span(.207, .26, q);
+    window.wilderDoorFade = doorFade;
     if (doorFade > 0) { c.save(); c.globalAlpha = doorFade; c.fillStyle = "#f6f2ea"; c.fillRect(0, 0, W, H); doors(q); c.restore(); }
     // 2-4. The photos: dealt onto the pile, then flown up onto the strings.
     const wide = W > H * 1.1, big = Math.min(W * (wide ? 0.42 : 0.8), H * 0.62 / 0.88);

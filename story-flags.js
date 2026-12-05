@@ -82,10 +82,36 @@
     update();
   }
 
-  // The four doors at the end.
+  // The four doors at the end: one flag per friend, as in the rooms, shown while the doors are.
   const doors = document.querySelector(".mission-story .ms-stage");
   if (doors) {
-    const flag = doors.appendChild(make("Four doors: 30 s Higgsfield film", `${LOOP}. The four friends walk out of their doors into the light, filmed; the mission words stay code.`));
-    flag.classList.add("plan-flag-film");
+    const DOORS = [
+      { who: "Blue friend", assets: "the door swinging open, daylight pouring into the hall, his jacket moving as he walks" },
+      { who: "Orange friend", assets: "the door, hard sun on the step, a bag swinging on his shoulder" },
+      { who: "Teal friend", assets: "the door, wind in her hair, the sea light outside" },
+      { who: "Gold friend", assets: "the door, snow light outside, breath in the cold air" },
+    ];
+    const flags = DOORS.map(d => doors.appendChild(make(`${d.who} out of the door: 30 s Higgsfield film`, `${LOOP}. Walks out of their own door into the light, filmed. Video assets over it: ${d.assets}. The mission words stay code.`)));
+    let raf = 0;
+    const place = () => {
+      raf = 0;
+      const homes = window.wilderDoorHomes, fade = window.wilderDoorFade ?? 0;
+      flags.forEach((f, i) => {
+        const h = homes?.find(x => x.k === i);
+        // Gone before the first photo lands on the doors.
+        const shown = Math.min(1, Math.max(0, (fade - .7) / .3));
+        if (!h || shown <= 0) { f.style.visibility = "hidden"; return; }
+        f.style.visibility = "visible";
+        f.style.opacity = String(shown);
+        f.classList.toggle("plan-flag-inside", !h.wide);
+        f.style.left = `${h.left}px`;
+        f.style.width = h.wide ? `${h.width}px` : "";
+        f.style.top = h.wide ? `${h.top + h.height + 8}px` : `${h.top + h.height - f.offsetHeight - 6}px`;
+      });
+    };
+    // Follow the doors every frame while their section is on screen (mission.js draws them per frame).
+    let near = false;
+    const loop = () => { place(); raf = near ? requestAnimationFrame(loop) : 0; };
+    new IntersectionObserver(([e]) => { near = e.isIntersecting; if (near && !raf) raf = requestAnimationFrame(loop); }).observe(doors.parentElement);
   }
 })();
