@@ -278,14 +278,14 @@
     planTag(k, x, y, w, rot);
   }
 
-  // Every photo is a stand-in (Ignacio, 5 Dec 2026): each will be redone with image generation. A dark
+  // Every photo is a stand-in (Ignacio, 5 Dec 2026): each will be redone with video generation. A dark
   // "Plan" tag on the photo's bottom border says so and what the photo will show.
   const SUBJECTS = ["hiking", "surfing", "skiing", "a city", "a road trip", "sailing", "camping", "a festival",
     "cycling", "kayaking", "a train above a lake", "a market abroad", "the friends round a fire with new people"];
   function planTag(k, x, y, w, rot) {
     const h = paperHeight(w), m = w * 0.05, ih = (w - 2 * m) * 0.75, band = h - ih - 2 * m;
     const size = Math.max(7, Math.min(15, w * 0.034));
-    const label = w > 170 ? `Redo with image generation: ${SUBJECTS[k]}` : "Redo: image gen.";
+    const label = w > 170 ? `Redo with video generation: ${SUBJECTS[k]}` : "Redo: video gen.";
     c.save(); c.translate(x, y); c.rotate(rot);
     c.font = `600 ${size}px WilderOutfit, Outfit, system-ui, sans-serif`;
     const plan = "PLAN", pw = c.measureText(plan).width, lw = c.measureText(label).width;
