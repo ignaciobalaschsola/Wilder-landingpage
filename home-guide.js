@@ -15,7 +15,7 @@
     "Who & when": "Planning starts with who and when. The place comes later.",
     "Brief": "The group’s wish becomes a brief. It goes to vetted travel agencies, without your names.",
     "Questions": "Agencies can ask the group questions before they answer.",
-    "Offers": "Up to five agencies each send one sealed offer, planned down to the transfers.",
+    "Offers": "Vetted agencies each send one complete trip, sealed, planned down to the transfers. Wilder never picks for you.",
     "Vote": "The group votes for one offer.",
     "Pay": "Each of you pays your own share. The agency that runs the trip is named before you pay.",
   };
