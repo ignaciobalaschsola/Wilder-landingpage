@@ -44,7 +44,7 @@ window.WilderSketch = (() => {
     rocks: (y, tone = 110) => `<path d="M0 ${y} q60 -16 120 -6 t110 -4 t90 8 V180 H0z" fill="${g(tone)}"/>`,
     sun: (x, y, r = 14) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/><circle cx="${x}" cy="${y}" r="${r * 2.6}" fill="#fff" opacity=".25" filter="url(#blur)"/>`,
     cards: (x, y) => [0, 1, 2, 3].map(i => `<rect x="${x + i * 9}" y="${y + (i % 2) * 3}" width="8" height="11" fill="#fff" transform="rotate(${i * 12 - 18} ${x + i * 9} ${y})"/>`).join(""),
-    split: n => Array.from({ length: n - 1 }, (_, i) => `<rect x="${(320 / n) * (i + 1) - 1.5}" width="3" height="180" fill="#111"/>`).join(""),
+    panels: n => Array.from({ length: n - 1 }, (_, i) => `<rect x="${(320 / n) * (i + 1) - 1.5}" width="3" height="180" fill="#111"/>`).join(""),
     note: (x, y, txt, size = 8) => `<text x="${x}" y="${y}" font-size="${size}" fill="#111" font-family="sans-serif" font-weight="700">${txt}</text>`,
     cam: (x1, y1, x2, y2) => `<path d="M${x1} ${y1} L${x2} ${y2}" stroke="#ec4274" stroke-width="2.2" stroke-dasharray="5 4" marker-end="url(#tip)" fill="none"/>`,
     frame: (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="#ec4274" stroke-width="1.6" stroke-dasharray="4 3"/>`,
