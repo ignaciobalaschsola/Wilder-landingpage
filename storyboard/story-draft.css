@@ -21,3 +21,8 @@
 .sd-cta { display: inline-flex; gap: 12px; }
 .sd-pic video { width: 100%; height: 100%; object-fit: cover; display: block; filter: grayscale(1); }
 .has-clip .sd-pic { transform: none; }
+/* Tall screens: the whole frame as a band across the middle, the app card under it, the line at the foot. */
+@media (max-aspect-ratio: 1/1) {
+  .sd-pic { inset: 18% 0 auto; height: 40%; }
+  .sd-app { top: 60%; right: 16px; }
+}

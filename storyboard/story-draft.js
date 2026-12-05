@@ -19,6 +19,8 @@
       </div>
     </section>`).join("");
   const els = [...host.querySelectorAll(".sd-shot")];
+  // On a tall screen a 16:9 sketch cropped to fill would cut its subject off: show the whole frame instead.
+  if (innerHeight > innerWidth) host.querySelectorAll(".sd-pic svg").forEach(svg => svg.setAttribute("preserveAspectRatio", "xMidYMid meet"));
   // A generated clip, once film/clips/<shot>.mp4 exists, replaces the sketch and is scrubbed by the scroll
   // (its time follows how far the reader is through the shot). Until then the sketch stands in.
   for (const el of els) {
