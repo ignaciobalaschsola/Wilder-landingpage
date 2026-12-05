@@ -69,3 +69,8 @@
 .hiw-photo > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .hiw-photo.has-photo > span, .hiw-photo.has-photo > em { display: none; }
 .hiw-photo.has-photo::before { opacity: .25; }
+/* The quiet link under Home's three buttons, down to How it works. */
+.hiw-jump { display: inline-block; margin-top: 18px; color: #2b1219; font: 600 1rem/1 WilderOutfit, Outfit, system-ui, sans-serif; text-decoration: underline; text-underline-offset: .25em; text-decoration-color: #ec427488; }
+.hiw-jump:hover { color: #ec4274; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
