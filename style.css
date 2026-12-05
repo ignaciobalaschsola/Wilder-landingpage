@@ -434,3 +434,11 @@ svg.bed-stitches, #wilder-press .wp-threads {
 /* Ignacio, 5 Dec 2026: no lines in the four rooms. The film's threads therefore begin in the film itself,
    fading in from nothing at its top instead of arriving from the rooms. */
 #wilder-press .wp-threads { -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 22%); mask-image: linear-gradient(to bottom, transparent 0, #000 22%); }
+
+/* Plan flags (story-flags.js): a small note on each mock-up saying what it will become. */
+.plan-flag { position: absolute; z-index: 40; display: grid; grid-template-columns: auto 1fr; column-gap: 8px; align-items: baseline; padding: 6px 11px; border: 0; border-radius: 10px; background: #2b1219e8; color: #fbf5ea; text-align: left; cursor: pointer; font: 500 .78rem/1.35 WilderOutfit, Outfit, system-ui, sans-serif; box-shadow: 0 10px 24px -14px #000; }
+.plan-flag b { color: #ff9fbd; font-size: .66rem; letter-spacing: .09em; text-transform: uppercase; }
+.plan-flag .pf-body { display: none; grid-column: 1 / -1; margin-top: 4px; color: #fbf5eacc; }
+.plan-flag[aria-expanded="true"] .pf-body { display: block; }
+.plan-flag:focus-visible { outline: 3px solid #ec4274; outline-offset: 2px; }
+.plan-flag-film { top: 84px; left: 50%; transform: translateX(-50%); max-width: min(34rem, 86%); }
