@@ -59,3 +59,17 @@
   document.getElementById("sb-close").addEventListener("click", stop);
   document.addEventListener("keydown", e => { if (e.key === "Escape" && !player.hidden) stop(); });
 })();
+
+// The shot list as one CSV (shot, tool, seconds, title, still prompt, motion prompt), for working through
+// the shots one by one in Runway or Higgsfield. Code-only shots are left out; Home's stills are added.
+document.getElementById("sb-csv")?.addEventListener("click", () => {
+  const { story, home } = window.WilderStoryboard;
+  const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const rows = [["shot", "tool", "seconds", "title", "still prompt", "motion prompt"]];
+  for (const s of story) if (s.prompt) rows.push([s.id, s.tool, s.seconds, s.title, s.prompt.still, s.prompt.motion]);
+  for (const h of home) rows.push([h.id, "still only", "", h.picture, h.prompt, ""]);
+  const blob = new Blob([rows.map(r => r.map(q).join(",")).join("\n")], { type: "text/csv" });
+  const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: "wilder-shot-list.csv" });
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
