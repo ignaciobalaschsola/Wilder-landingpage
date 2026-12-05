@@ -13,35 +13,50 @@
   <meta property="og:title" content="Wilder: a social network for organising travel">
   <meta property="og:description" content="Help shape Wilder. Tell our KTH student team how you plan trips with friends in a seven-minute survey.">
   <meta property="og:image" content="https://landingpage.wildertrips.app/img/steps/6.jpg?v=4848d60a6">
-  <link rel="stylesheet" href="style.css?v=4cad3ff14">
+  <link rel="stylesheet" href="style.css?v=20261205q">
 <link rel="stylesheet" href="site-header.css?v=20261203-paper">
 <link rel="icon" href="film/wilder.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="survey.css?v=bb71e14fa">
 </head>
 <body>
 <header class="site-header">
   <a class="welcome-brand" href="./" aria-label="Wilder home"><i aria-hidden="true"></i>Wilder</a>
   <nav aria-label="Wilder pages"><a href="./">Home</a><a href="story.html"><span class="nav-long">See it in action</span><span class="nav-short">In action</span></a><a href="research.html" aria-current="page">Research</a><a href="team.html">Team</a><a href="investors.html">Invest in us</a></nav>
 </header>
-<div class="wp-project">
 <main>
-  <section id="research" class="research" aria-labelledby="research-heading">
-    <div class="research-head">
-      <p class="kicker">Our research · KTH, autumn 2026</p>
-      <h2 id="research-heading">How do groups <em>actually travel?</em></h2>
-      <p>We’re asking travellers about their last group trip and agencies about the requests they receive. Explore the questions and the latest published results from our KTH study.</p>
-      <p class="updated" id="updated"></p>
+<section class="story-todo" id="research" aria-labelledby="todo-title">
+  <div class="todo-box">
+    <p class="todo-k">To do</p>
+    <h2 id="todo-title">Our research results, shown beautifully</h2>
+    <p class="todo-lede">This page will show what travellers and travel agencies told us in our KTH study, autumn 2026, drawn in the website style Ines chose for Wilder. The old page, a cork board of survey cards, is retired: Ines rejected the board.</p>
+    <div class="todo-grid">
+      <div>
+        <h3>What it must show</h3>
+        <ul>
+          <li>The traveller survey and the travel agency survey, theme by theme: who answered, how groups plan a trip today, what gets in the way, and whether a friend of a friend could fill a seat.</li>
+          <li>How many people answered, and when the numbers were last updated.</li>
+          <li>Only totals. Written answers and contact details stay with the research team, and a survey shows nothing until five people have finished it.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>The style it must follow</h3>
+        <ul>
+          <li>The typeface Outfit for every word, never a serif. Hot pink #EC4274 and green #3FA77D.</li>
+          <li>Pictures are realistic black-and-white photographs with a retro feel, of people today in today's clothes. A model may make them and animate them. No coloured drawings.</li>
+          <li>No boards: no cork board, no framed board. What replaces them is still open.</li>
+          <li>The exact cream of the page is still open; Ines wants it less cream than before.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Already there to use</h3>
+        <ul>
+          <li>The numbers: <code>data/research.json</code>, refreshed every hour from the survey answers by <code>scripts/sync-research</code>.</li>
+          <li>The surveys stay open: the <a href="https://tally.so/r/1W7G6g">traveller survey</a> and the <a href="https://tally.so/r/LDW5ky">travel agency survey</a>.</li>
+          <li><b>Not decided:</b> the form of each chart or picture. That is chosen in a style round with Ines.</li>
+        </ul>
+      </div>
     </div>
-    <div class="board">
-      <div class="surveys" id="surveys"></div>
-      <div class="tabs" role="tablist" id="tabs" aria-label="Survey"></div>
-      <div class="notes" id="survey"><p class="loading">Survey results appear here when the research data loads.</p></div>
-    </div>
-    <p class="privacy"><b>Private by design.</b> We check Tally hourly for new responses. Once five eligible people complete a survey, we publish a breakdown of their choices. Written answers and contact details stay with the research team.</p>
-  </section>
+  </div>
+</section>
 </main>
-</div>
-<script src="survey.js?v=d23c93201"></script>
-<script src="research.js?v=56a98b111"></script>
 </body>
 </html>

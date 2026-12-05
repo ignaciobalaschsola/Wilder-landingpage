@@ -457,5 +457,8 @@ svg.bed-stitches, #wilder-press .wp-threads {
 .todo-grid h3 { margin: 0 0 .5rem; font-size: 1rem; }
 .todo-grid ul { margin: 0; padding-left: 1.1rem; line-height: 1.5; font-size: .95rem; color: #3d2e2e; }
 .todo-grid li + li { margin-top: .45rem; }
-.story-todo, .story-todo * { font-family: "Outfit", system-ui, sans-serif; }
+.story-todo, .story-todo * { font-family: WilderOutfit, "Outfit", system-ui, sans-serif; }
 @media (max-width: 700px) { .story-todo { padding: 10vh 64px 10vh 14px; } }
+.todo-box code { font-family: WilderOutfit, "Outfit", system-ui, sans-serif; font-weight: 600; background: rgba(236,66,116,.08); padding: 0 .25em; border-radius: 4px; }
+.todo-box a { color: #EC4274; }
+#research.story-todo { min-height: auto; padding-top: 7vh; }
