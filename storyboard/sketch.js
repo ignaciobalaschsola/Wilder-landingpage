@@ -53,6 +53,6 @@ window.WilderSketch = (() => {
   return steps => {
     L = "L" + ++uid;
     const body = steps.map(([name, ...args]) => (P[name] ? P[name](...args) : "")).join("");
-    return `<svg viewBox="0 0 320 180" role="img" xmlns="http://www.w3.org/2000/svg">${defs}${body}<rect width="320" height="180" filter="url(#grain)"/></svg>`;
+    return `<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" role="img" xmlns="http://www.w3.org/2000/svg">${defs}${body}<rect width="320" height="180" filter="url(#grain)"/></svg>`;
   };
 })();
