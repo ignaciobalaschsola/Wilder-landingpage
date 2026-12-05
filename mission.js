@@ -275,6 +275,27 @@
     c.scale(iw / 100, ih / 75);
     PHOTOS[k](t);
     c.restore();
+    planTag(k, x, y, w, rot);
+  }
+
+  // Every photo is a stand-in (Ignacio, 5 Dec 2026): each will be redone with image generation. A dark
+  // "Plan" tag on the photo's bottom border says so and what the photo will show.
+  const SUBJECTS = ["hiking", "surfing", "skiing", "a city", "a road trip", "sailing", "camping", "a festival",
+    "cycling", "kayaking", "a train above a lake", "a market abroad", "the friends round a fire with new people"];
+  function planTag(k, x, y, w, rot) {
+    const h = paperHeight(w), m = w * 0.05, ih = (w - 2 * m) * 0.75, band = h - ih - 2 * m;
+    const size = Math.max(7, Math.min(15, w * 0.034));
+    const label = w > 170 ? `Redo with image generation: ${SUBJECTS[k]}` : "Redo: image gen.";
+    c.save(); c.translate(x, y); c.rotate(rot);
+    c.font = `600 ${size}px WilderOutfit, Outfit, system-ui, sans-serif`;
+    const plan = "PLAN", pw = c.measureText(plan).width, lw = c.measureText(label).width;
+    const pad = size * 0.6, tw = pw + pad + lw + pad * 2, th = size * 1.7;
+    const tx = -Math.min(tw, w - 2 * m) / 2, ty = h / 2 - m - band / 2 - th / 2 + m * .5;
+    box(tx, ty, Math.min(tw, w - 2 * m), th, "rgba(42,22,26,.92)", th / 2);
+    c.textBaseline = "middle";
+    c.fillStyle = "#EC4274"; c.fillText(plan, tx + pad, ty + th / 2);
+    c.fillStyle = "#fbf6ec"; c.fillText(label, tx + pad * 2 + pw, ty + th / 2, w - 2 * m - pw - pad * 3);
+    c.restore();
   }
 
   // ---- the door (part 1) --------------------------------------------------------------------------
