@@ -2,8 +2,8 @@
 // One shot = what the photograph shows, a rough sketch (drawn by sketch.js), the app screen that sits on it
 // (in colour, drawn by code, never by the video model), what moves, which tool makes it, and the prompts.
 // Rough on purpose (Ignacio, 5 Dec 2026): it is for agreeing the story before any picture is paid for.
-// Names: Ben is the one we follow; Ana, Lea and Omar are his friends. Omar is a placeholder: the fourth
-// person's name is not decided (TODO item 6).
+// Names: Max is the one we follow; Ana, Lea and Ben are his friends, the same three as on Home's sample
+// phone ("You, Ana, Lea and Ben"). Max is a placeholder name.
 window.WilderStoryboard = (() => {
   // Ines's line, 3 Dec 2026: retro is the energy of the photograph, the people and their things are now.
   const STYLE = "Realistic black-and-white photograph, 35mm film grain, hard side light, deep blacks, tight considered crop with empty space. The people are contemporary, in their mid-twenties, in contemporary vintage clothes, holding current smartphones. Candid, unposed. Not a fashion advertisement, not a stock photo, no period costume, no colour.";
@@ -19,10 +19,10 @@ window.WilderStoryboard = (() => {
       prompt: null, fixes: ["Ines 3 Dec: W, Wilder and the line stay"] },
 
     { id: "S1", act: "Night", seconds: 5, tool: "runway",
-      title: "00:40. Ben can’t sleep.",
-      picture: "Ben lies on his bed in the dark, phone held above his face, its light the only light. Duvet, a charger cable, a glass of water. Seen from above.",
+      title: "00:40. Max can’t sleep.",
+      picture: "Max lies on his bed in the dark, phone held above his face, its light the only light. Duvet, a charger cable, a glass of water. Seen from above.",
       sketch: [["bg", 70, 15], ["bed", 40, 100, 240], ["figure", 160, 104, 1.1, "lie", 230], ["phone", 128, 82, 1.1], ["light", 128, 90, 40, .5], ["cam", 270, 30, 230, 60]],
-      app: { kind: "proposal", lines: ["Proposal", "You, Ana, Lea and Omar", "9–11 July · €300–400 each", "Interested?"] },
+      app: { kind: "proposal", lines: ["Proposal", "You, Ana, Lea and Ben", "9–11 July · €300–400 each", "Interested?"] },
       motion: "Slow push-in from above. His thumb scrolls; the phone light flickers on his face. The proposal card slides up in the app overlay.",
       prompt: { still: "Overhead shot of a young man lying on his bed at night, lit only by the phone he holds above his face, rumpled white duvet, charger cable, glass of water on the floor. " + STYLE,
         motion: "Very slow push-in from directly above. His thumb scrolls twice, the screen light flickers softly on his face, he half-smiles. " + MOTION },
@@ -39,11 +39,11 @@ window.WilderStoryboard = (() => {
       fixes: ["TODO 8: no buttons; the story plays by scrolling"] },
 
     { id: "S3", act: "Night", seconds: 5, tool: "runway",
-      title: "Ana, Lea and Omar say yes, each on their own.",
-      picture: "Three frames side by side, the same minute: Ana on a night bus, Lea at a desk under a lamp, Omar in a kitchen with the fridge open. Each looks at a phone.",
+      title: "Ana, Lea and Ben say yes, each on their own.",
+      picture: "Three frames side by side, the same minute: Ana on a night bus, Lea at a desk under a lamp, Ben in a kitchen with the fridge open. Each looks at a phone.",
       sketch: [["bg", 150, 40], ["figure", 53, 120, .9, "sit"], ["window", 15, 40, 76, 40, 120], ["phone", 62, 92, .8], ["figure", 160, 120, .9, "sit"], ["light", 150, 70, 30], ["phone", 170, 92, .8], ["figure", 266, 125, .9, "stand"], ["light", 290, 90, 30], ["phone", 276, 96, .8], ["split", 3]],
-      app: { kind: "threads", lines: ["Ana ✓", "Lea ✓", "Omar ✓"] },
-      motion: "Three generated clips, each 4 s, played as a triptych. Over them, in code, the four coloured threads (blue, orange, teal, gold) run from Ben to each of them: the four-rooms idea, now as photographs.",
+      app: { kind: "threads", lines: ["Ana ✓", "Lea ✓", "Ben ✓"] },
+      motion: "Three generated clips, each 4 s, played as a triptych. Over them, in code, the four coloured threads (blue, orange, teal, gold) run from Max to each of them: the four-rooms idea, now as photographs.",
       prompt: { still: "Three separate shots, same character style: (a) a young woman on a night bus, face lit by her phone, city lights streaked in the window; (b) a young woman at a desk under a single lamp, laptop closed, phone in hand; (c) a young man in a dark kitchen lit by the open fridge, reading his phone. " + STYLE,
         motion: "Each: the person reads, a small private smile, taps once. Camera still. " + MOTION },
       fixes: ["Four people everywhere (TODO 6)", "Keeps the four-rooms threads as code"] },
@@ -71,14 +71,14 @@ window.WilderStoryboard = (() => {
       picture: "A travel agent in a bright, modern office, headset on, pinning the last transfer time onto a printed day plan. Daylight, plants, a big screen with a map.",
       sketch: [["bg", 225, 120], ["window", 200, 15, 100, 80, 250], ["table", 30, 118, 200], ["figure", 110, 118, 1.2, "sit", 50], ["paper", 140, 108, 36, 10], ["paper", 182, 106, 30, 10, 6], ["laptop", 70, 118, 1], ["cam", 300, 160, 250, 130]],
       app: { kind: "brief", lines: ["Brief", "9–11 July · 4 travellers", "≤ €400 each · the sea, a hike", "Names hidden"] },
-      motion: "The brief card (code) slides from Ben’s phone side to this desk. Camera slowly dollies in; her pen ticks the transfer time.",
+      motion: "The brief card (code) slides from Max’s phone side to this desk. Camera slowly dollies in; her pen ticks the transfer time.",
       prompt: { still: "A travel agent in her thirties in a bright, contemporary office, wireless headset, writing a pick-up time onto a printed day-by-day itinerary, laptop and a large monitor with a coastline map behind her, daylight from tall windows. " + STYLE,
         motion: "Slow dolly in. She writes '14:10' and ticks it, glances at the monitor. " + MOTION },
       fixes: ["TODO 1b: agency-booked = planned to a T"] },
 
     { id: "S7", act: "Who plans it", seconds: 4, tool: "higgsfield",
       title: "Two complete trips arrive, sealed.",
-      picture: "Two sealed envelopes on the agency desk, then Ben’s friends on a sofa looking at one phone together.",
+      picture: "Two sealed envelopes on the agency desk, then Max’s friends on a sofa looking at one phone together.",
       sketch: [["bg", 200, 90], ["sofa", 40, 110, 240], ["figure", 110, 128, 1, "sit"], ["figure", 150, 126, 1, "sit", 60], ["figure", 190, 128, 1, "sit"], ["figure", 228, 126, 1, "sit", 70], ["phone", 170, 96, .9], ["envelope", 50, 40, .9], ["envelope", 90, 46, .9]],
       app: { kind: "vote", lines: ["Offers", "Fjord & coast · €350", "Cabins & trails · €380", "Vote: 3 – 1"] },
       motion: "Higgsfield camera preset (slow dolly out) from the phone screen to the four on the sofa. Four small faces fill in on the vote in code.",
@@ -98,7 +98,7 @@ window.WilderStoryboard = (() => {
 
     { id: "S9", act: "Go", seconds: 4, tool: "runway",
       title: "Friday morning.",
-      picture: "Ben’s same bed from S1, now in morning sun, a half-packed duffel on it. His phone on the duvet shows the day plan.",
+      picture: "Max’s same bed from S1, now in morning sun, a half-packed duffel on it. His phone on the duvet shows the day plan.",
       sketch: [["bg", 240, 150], ["window", 20, 20, 70, 70, 255], ["bed", 40, 100, 240], ["bag", 170, 94, 1.4], ["phone", 230, 110, .8, false], ["figure", 280, 140, 1.2, "stand", 50], ["shadow", 120, 100, 60, 40, .25]],
       app: { kind: "plan", lines: ["Fri 9 July", "14:10 transfer from Bodø", "16:00 cabins, Reine", "Sat 08:30 guided hike"] },
       motion: "Same overhead frame as S1, day instead of night: a match cut. He drops a jumper into the bag.",
@@ -128,10 +128,10 @@ window.WilderStoryboard = (() => {
 
     { id: "S12", act: "The trip", seconds: 4, tool: "runway",
       title: "The transfer was waiting.",
-      picture: "A driver by a van holding a small sign with Ben’s name; the four walk towards him from the ferry.",
-      sketch: [["bg", 210, 110], ["floor", 130, 160], ["van", 220, 140, 1.2], ["figure", 180, 140, 1, "stand", 40], ["sign", 180, 104, "BEN"], ["figure", 70, 150, .9, "walk"], ["figure", 90, 152, .9, "walk", 60], ["figure", 110, 150, .9, "walk"], ["figure", 130, 152, .9, "walk", 50]],
+      picture: "A driver by a van holding a small sign with Max’s name; the four walk towards him from the ferry.",
+      sketch: [["bg", 210, 110], ["floor", 130, 160], ["van", 220, 140, 1.2], ["figure", 180, 140, 1, "stand", 40], ["sign", 180, 104, "MAX"], ["figure", 70, 150, .9, "walk"], ["figure", 90, 152, .9, "walk", 60], ["figure", 110, 150, .9, "walk"], ["figure", 130, 152, .9, "walk", 50]],
       app: { kind: "plan", lines: ["14:10 transfer", "On time ✓"] },
-      motion: "Handheld, gentle. The driver lifts the sign; Ben waves.",
+      motion: "Handheld, gentle. The driver lifts the sign; Max waves.",
       prompt: { still: "A driver standing by a white minivan at a small ferry harbour holding a handwritten name sign, four young travellers with bags walking towards him, mountains behind. " + STYLE,
         motion: "Gentle handheld. The driver lifts the sign, one of the travellers waves. " + MOTION },
       fixes: ["TODO 1b: planned to a T, visibly"] },
@@ -140,7 +140,7 @@ window.WilderStoryboard = (() => {
       title: "Off the app, together.",
       picture: "Night, a long table outside a cabin, four phones face down in a pile, the four laughing.",
       sketch: [["bg", 90, 20], ["table", 40, 110, 240, 80], ["figure", 80, 110, 1, "sit", 170], ["figure", 130, 108, 1, "sit", 190], ["figure", 200, 110, 1, "sit", 170], ["figure", 250, 108, 1, "sit", 190], ["phone", 160, 104, .7, false], ["phone", 168, 102, .7, false], ["light", 160, 70, 40, .5]],
-      app: { kind: "ledger", lines: ["Ledger", "Dinner €84 · Lea", "Fuel €40 · Omar", "All square ✓"] },
+      app: { kind: "ledger", lines: ["Ledger", "Dinner €84 · Lea", "Fuel €40 · Ben", "All square ✓"] },
       motion: "Slow push-in on the pile of phones; candle flicker. The ledger appears once and fades: the app steps aside.",
       prompt: { still: "Night, four friends at a long wooden table outside a cabin, string lights, plates and glasses, their four phones in a face-down pile in the middle, everyone laughing. " + STYLE,
         motion: "Slow push-in towards the pile of phones; candle and string lights flicker; laughter. " + MOTION },
