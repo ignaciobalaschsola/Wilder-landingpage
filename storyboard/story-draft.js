@@ -15,7 +15,6 @@
       <div class="sd-stick">
         <div class="sd-pic">${draw(s.sketch)}</div>
         <div class="sd-copy"><p class="sd-act">${esc(s.act)} · ${s.id} · ${TOOL[s.tool]}</p><h2>${strike(s.title)}</h2></div>
-        <ol class="sd-build" aria-label="How this scene is built">${(s.layers || []).map(([k, v]) => `<li data-k="${esc(k)}"><b>${esc(k)}</b>${esc(v)}</li>`).join("")}</ol>
         ${s.app ? `<div class="sd-app sd-app-${s.app.kind}">${s.app.lines.map((l, i) => i ? `<span>${esc(l)}</span>` : `<b>${esc(l)}</b>`).join("")}</div>` : ""}
       </div>
     </section>`).join("");

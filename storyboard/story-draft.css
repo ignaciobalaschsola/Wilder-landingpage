@@ -26,11 +26,3 @@
   .sd-pic { inset: 18% 0 auto; height: 40%; }
   .sd-app { top: 60%; right: 16px; }
 }
-/* How the scene is built, labelled on the frame itself: grey = video generation, ink = a generated asset
-   animated over it, pink = code. */
-.sd-build { position: absolute; top: 112px; left: clamp(20px, 5vw, 80px); max-width: min(30rem, 60vw); margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; font: 500 .85rem/1.35 WilderOutfit, Outfit, system-ui, sans-serif; opacity: var(--in, 1); }
-.sd-build li { padding: 8px 12px; border-radius: 10px; background: #ffffffeb; color: #2b1219; border-left: 4px solid #8a8a8a; box-shadow: 0 10px 26px -16px #000; }
-.sd-build li[data-k="Video asset"] { border-left-color: #2b1219; }
-.sd-build li[data-k="Code"] { border-left-color: #ec4274; }
-.sd-build b { display: block; font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; color: #2b1219a6; }
-@media (max-aspect-ratio: 1/1) { .sd-build { top: 64%; max-width: 92vw; font-size: .75rem; } .sd-app { top: auto; bottom: 30%; } }
