@@ -119,7 +119,7 @@ window.WilderStoryboard = (() => {
     { id: "S11", act: "The trip", seconds: 6, tool: "runway",
       title: "Nobody spent the week planning.",
       picture: "Halcy’s bar, in black and white: the four from above on warm rocks by the sea, hard sun, a game of cards on a towel. Full width.",
-      sketch: [["bg", 220, 120], ["sea", 0, 160], ["rocks", 90, 200], ["paper", 120, 95, 70, 40, -6], ["cards", 140, 105], ["figure", 112, 120, .9, "sit"], ["figure", 210, 110, .9, "lie", 50], ["figure", 160, 150, .9, "sit", 60], ["figure", 200, 145, .9, "sit"], ["sun", 290, 20, 10]],
+      sketch: [["bg", 235, 150], ["sea", 0, 150], ["rocks", 60, 205], ["paper", 120, 82, 80, 34], ["cards", 150, 92], ["figure", 112, 104, .8, "sit"], ["figure", 210, 104, .8, "sit", 60], ["figure", 140, 150, .8, "sit", 50], ["figure", 190, 150, .8, "sit"], ["shadow", 130, 120, 40, 10, .3], ["sun", 290, 20, 10]],
       app: null,
       motion: "Very slow descent from above; cards are laid down; water glints. The sentence sits on the picture.",
       prompt: { still: "Top-down photograph of four friends on sun-warmed rocks beside the sea, a striped towel with a card game, hard midday sun and strong shadows, water at the frame edge, lots of empty space. " + STYLE,
