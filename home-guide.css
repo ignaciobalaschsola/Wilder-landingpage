@@ -165,3 +165,6 @@
 .home-guide .hg-where { display: flex; align-items: baseline; gap: 14px; }
 .home-guide .hg-where .hg-step { font-size: .6875rem; }
 .home-guide { gap: 8px; }
+/* The chapters and "n of 13" say where the tour is, so the thin bar is no longer drawn. */
+.home-guide .hg-track { display: none; }
+@media (max-width: 420px) { .home-guide .hg-chapters { gap: 4px 12px; } .home-guide .hg-where .hg-step { display: none; } }

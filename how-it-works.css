@@ -64,3 +64,4 @@
   .hiw.js .hiw-step.in .hiw-text > :nth-child(3) { transition-delay: .22s; }
   .hiw.js .hiw-step.in .hiw-text > :nth-child(4) { transition-delay: .34s; }
 }
+.hiw-lede { margin: 22px 0 0; max-width: 38rem; font-size: clamp(1.05rem, 1.4vw, 1.25rem); line-height: 1.5; color: #2b1219c2; }
