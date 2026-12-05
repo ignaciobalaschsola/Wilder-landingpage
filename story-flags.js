@@ -114,4 +114,27 @@
     const loop = () => { place(); raf = near ? requestAnimationFrame(loop) : 0; };
     new IntersectionObserver(([e]) => { near = e.isIntersecting; if (near && !raf) raf = requestAnimationFrame(loop); }).observe(doors.parentElement);
   }
+
+  // After the trip photos: a to-do box in place of the photos hung on strings.
+  const msStage = document.querySelector(".mission-story .ms-stage");
+  if (msStage) {
+    const box = document.createElement("div");
+    box.className = "todo-box ms-todo";
+    box.innerHTML = `<p class="todo-k">To do</p>
+      <h2>All the trip videos, side by side</h2>
+      <p class="todo-lede">After the trips are shown one by one, every trip video plays at once. How to lay them out is still to be worked out; the photos hung on strings are retired.</p>
+      <ul>
+        <li><b>What it must say:</b> every kind of trip counts, and the same friends keep going on them.</li>
+        <li><b>Made of:</b> the trip videos made with video generation (hiking, surfing, skiing, a city, a road trip, sailing, camping, a festival, cycling, kayaking, a train, a market, the fire with new people).</li>
+        <li><b>Not decided:</b> the layout, for example a grid, a wall of screens, or one long row that slides.</li>
+      </ul>`;
+    msStage.appendChild(box);
+    const show = () => {
+      const g = window.wilderPhotosGone ?? 0;
+      box.style.opacity = String(g);
+      box.style.visibility = g > 0 ? "visible" : "hidden";
+      requestAnimationFrame(show);
+    };
+    show();
+  }
 })();

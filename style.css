@@ -462,3 +462,9 @@ svg.bed-stitches, #wilder-press .wp-threads {
 .todo-box code { font-family: WilderOutfit, "Outfit", system-ui, sans-serif; font-weight: 600; background: rgba(236,66,116,.08); padding: 0 .25em; border-radius: 4px; }
 .todo-box a { color: #EC4274; }
 #research.story-todo { min-height: auto; padding-top: 7vh; }
+.ms-todo { position: absolute; left: 50%; top: 8vh; transform: translateX(-50%); width: min(52rem, 88vw); background: var(--site-paper, #f6f2ea); z-index: 3; font-family: WilderOutfit, "Outfit", system-ui, sans-serif; padding: clamp(1.1rem, 3vw, 2.2rem); }
+.ms-todo * { font-family: inherit; }
+.ms-todo h2 { margin: 0 0 .6rem; font-size: clamp(1.3rem, 2.6vw, 2rem); line-height: 1.1; }
+.ms-todo .todo-lede { margin-bottom: 1rem; font-size: .98rem; }
+.ms-todo ul { margin: 0; padding-left: 1.1rem; line-height: 1.45; font-size: .92rem; color: #3d2e2e; }
+.ms-todo li + li { margin-top: .35rem; }

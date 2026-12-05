@@ -622,8 +622,11 @@
     const wide = W > H * 1.1, big = Math.min(W * (wide ? 0.42 : 0.8), H * 0.62 / 0.88);
     const {small, lines} = garland(wide);
     const hang = ease(span(0.76, 0.92, q));
-    lines.forEach((line, i) => hangCord(line, ease(span(0.756 + i * 0.007, 0.837 + i * 0.007, q))));
-    for (let k = 0; k < N; k++) {
+    // The photos no longer fly up onto strings (Ignacio, 5 Dec 2026: how to show all the trip videos side
+    // by side is still to be worked out). The pile fades and a to-do box takes its place (story-flags.js).
+    const gone = ease(span(0.74, 0.8, q));
+    window.wilderPhotosGone = gone;
+    for (let k = 0; gone < 1 && k < N; k++) {
       const d = ease(span(dealAt(k), dealAt(k) + (k < N - 1 ? 0.04 : 0.05), q));
       if (d <= 0) continue;
       // Only the top few photos of the pile need drawing until they are hung up.
@@ -631,7 +634,7 @@
       const jx = (rand(k) - 0.5) * W * 0.06, jy = (rand(k + 9) - 0.5) * H * 0.04, jr = (rand(k + 3) - 0.5) * 0.16;
       const fromX = W * (k % 2 ? 1.35 : -0.35), fromY = H * 1.2;
       let x = mix(fromX, W / 2 + jx, d), y = mix(fromY, H * 0.42 + jy, d), rot = mix(k % 2 ? 0.8 : -0.8, jr, d), w = big * (k === N - 1 ? 1.08 : 1);
-      const hk = ease(clamp(hang * 1.6 - (k / N) * 0.6));
+      const hk = 0;
       const group = k < 4 ? 0 : 1 + Math.floor((k - 4) / 3), line = lines[group];
       const slot = k < 4 ? k : (k - 4) % 3, u = (slot + 0.5) / (group === 0 ? 4 : 3);
       const gx = line.left + u * line.width, gy = sag(line, u);
@@ -639,13 +642,13 @@
       x = mix(x, gx - Math.sin(angle) * half, hk); y = mix(y, gy + Math.cos(angle) * half, hk);
       w = mix(w, small, hk); rot = mix(rot, angle, hk);
       photo(k, x, y, w, rot, t);
-      if (k === N - 1) unspool(q, lines, x, y, w, rot);
       if (hk > 0.92) {
         c.save(); c.globalAlpha = ease(span(0.92, 1, hk));
         c.translate(gx, gy); c.rotate(angle); box(-2.2, -3.2, 4.4, 8, "#9d704d", 0.9);
         box(-1.5, -2.7, 1.4, 6, "#d4ad80", 0.7); c.restore();
       }
     }
+    if (gone > 0) { c.save(); c.globalAlpha = gone; c.fillStyle = "#f6f2ea"; c.fillRect(0, 0, W, H); c.restore(); }
     // The words, one part at a time.
     const show = [span(0.04, 0.12, q), span(0.24, 0.32, q), span(0.64, 0.7, q), span(0.82, 0.9, q)];
     parts.forEach((el, i) => { const a = ease(show[i]); el.style.opacity = String(0.12 + 0.88 * a); });
