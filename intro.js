@@ -1,6 +1,7 @@
 // The opening is one animation, told by scrolling:
-//   1. On load the four friends' threads are arriving from the edges of the screen: this is Wilder's
-//      own opening (Wilder Style, opening/opening.js, chosen 10 Nov 2026) held at an early frame, until the visitor scrolls.
+//   1. On load the page is empty paper and the Scroll cue (Ignacio, 5 Dec 2026: the lines appear after you
+//      start scrolling, not before). The first scroll starts Wilder's own opening (Wilder Style,
+//      opening/opening.js, chosen 10 Nov 2026) from its first frame: the threads arrive from the edges.
 //   2. Scrolling through #intro (which stays pinned) plays that opening forward: the threads weave
 //      side by side, write the W and swell into the pink logo.
 //   3. Only once the finished W is fully off the top of the screen do its four cords fall back in from the top edge, past the wordmark and the tagline.
@@ -16,7 +17,7 @@
   const clamp = v => Math.min(1, Math.max(0, v));
   const span = (a, b, v) => clamp((v - a) / (b - a));
   const ease = t => t * t * (3 - 2 * t);
-  const FIRST = 250;
+  const FIRST = 0;
   let opening, loading = false, lastMs = -1, raf = 0;
   const nearby = new Set();
   function schedule() {
@@ -47,6 +48,8 @@
     const rect = intro.getBoundingClientRect();
     const p = still.matches ? 1 : clamp(-rect.top / Math.max(1, rect.height - innerHeight));
     window.wilderWritten = p;
+    // Nothing is drawn until the visitor has scrolled; then the threads fade in over the first few pixels.
+    mark.style.opacity = still.matches ? "1" : String(span(0, 0.015, p));
     // The camera follows the threads down: at the top the view is on the arriving threads (high on
     // the opening's screen), and it tilts down onto the W as they write it (190 phone units).
     mark.style.setProperty("--tilt", (190 * innerWidth / 390 * (1 - ease(span(0, 0.7, p)))).toFixed(1) + "px");
