@@ -19,6 +19,19 @@
       </div>
     </section>`).join("");
   const els = [...host.querySelectorAll(".sd-shot")];
+  // A generated clip, once film/clips/<shot>.mp4 exists, replaces the sketch and is scrubbed by the scroll
+  // (its time follows how far the reader is through the shot). Until then the sketch stands in.
+  for (const el of els) {
+    const v = document.createElement("video");
+    v.muted = true; v.playsInline = true; v.preload = "auto";
+    v.addEventListener("loadedmetadata", () => {
+      const pic = el.querySelector(".sd-pic");
+      pic.replaceChildren(v);
+      el.classList.add("has-clip");
+      el._clip = v;
+    }, { once: true });
+    v.src = `film/clips/${el.dataset.id}.mp4`;
+  }
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const ease = t => 1 - Math.pow(1 - t, 3);
   function frame() {
@@ -30,6 +43,10 @@
       const t = Math.min(1, Math.max(0, -r.top / Math.max(1, span)));
       const enter = Math.min(1, Math.max(0, (vh - r.top) / vh));
       el.style.setProperty("--t", reduce ? 1 : t.toFixed(4));
+      if (el._clip && el._clip.duration && !reduce) {
+        const want = t * (el._clip.duration - .05);
+        if (Math.abs(el._clip.currentTime - want) > .03) el._clip.currentTime = want;
+      }
       el.style.setProperty("--in", reduce ? 1 : ease(enter).toFixed(4));
       el.style.setProperty("--card", reduce ? 1 : ease(Math.min(1, Math.max(0, (enter - .55) / .45))).toFixed(4));
     }

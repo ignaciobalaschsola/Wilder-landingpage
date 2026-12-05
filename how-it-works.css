@@ -65,3 +65,7 @@
   .hiw.js .hiw-step.in .hiw-text > :nth-child(4) { transition-delay: .34s; }
 }
 .hiw-lede { margin: 22px 0 0; max-width: 38rem; font-size: clamp(1.05rem, 1.4vw, 1.25rem); line-height: 1.5; color: #2b1219c2; }
+/* A real photograph, once img/photos/<shot>.jpg exists: it fills the frame and the placeholder words go. */
+.hiw-photo > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.hiw-photo.has-photo > span, .hiw-photo.has-photo > em { display: none; }
+.hiw-photo.has-photo::before { opacity: .25; }

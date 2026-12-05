@@ -19,3 +19,5 @@
 .sd-mission { margin: 0; max-width: 46rem; font: 650 clamp(1.5rem, 3vw, 2.4rem)/1.2 WilderOutfit, Outfit, system-ui, sans-serif; letter-spacing: -.02em; color: #2b1219; }
 .sd-mission em { font-style: normal; color: #ec4274; }
 .sd-cta { display: inline-flex; gap: 12px; }
+.sd-pic video { width: 100%; height: 100%; object-fit: cover; display: block; filter: grayscale(1); }
+.has-clip .sd-pic { transform: none; }
