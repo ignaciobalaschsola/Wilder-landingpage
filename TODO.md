@@ -108,7 +108,7 @@ Take one item, do it, tick it here in the same commit. Since 1 Dec 2026 the site
 - [ ] **16. Storyboard for See it in action, as photographs animated by Runway or Higgsfield.** Ignacio, 5 Dec 2026:
   "use runway or higgsfield to convert all images/animations into animations made by them (except the W and Wilder
   and tagline) … just create a rough storyboard". Draft on branch `agent/landing-sprint-dec5`: `storyboard/index.html`
-  (open it from a local server; it has an animatic), and `story-draft.html`, the same shots played by the scroll after the unchanged W opening. Fifteen shots, 68 seconds: Max in bed at 00:40, his three friends
+  (open it from a local server; it has an animatic), and `story.html` (See it in action) now plays the same shots by the scroll after the unchanged W opening, each frame labelled with how it is built; the old drawn film is `story-film.html`. Fifteen shots, 68 seconds: Max in bed at 00:40, his three friends
   say yes, the usual way (twenty tabs) against an agency planning it to a T, sealed offers, own shares, Friday morning,
   the four out of the door, the trip, phones face down. It answers items 1, 1b, 6, 8 and the door and photographs
   of 3 Dec in one story. The shots and their prompts are data in `storyboard/shots.js`; the six Home stills (H1–H6)
