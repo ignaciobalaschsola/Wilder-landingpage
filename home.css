@@ -113,3 +113,6 @@
   #app-preview { margin-inline: -8px; }
   #app-preview #how { padding-inline: 16px; }
 }
+/* Home's plan flag (home-flags.js), at the foot of the background beside the pause button. */
+#app-preview .plan-flag-home { left: auto; right: 64px; bottom: 16px; max-width: min(26rem, 70%); }
+@media (max-width: 720px) { #app-preview .plan-flag-home { right: 12px; left: 12px; bottom: auto; top: 12px; max-width: none; } }

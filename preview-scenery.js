@@ -55,6 +55,7 @@
   const art = scenery.querySelector(".scenery-art");
   const toggle = document.querySelector(".scenery-motion");
   scenery.dataset.light = light;
+  scenery.dataset.place = chosen;
   scenery.style.setProperty("--portrait-offset", `${portraitOffset}%`);
   scenery.classList.add("scenery-pending");
 
