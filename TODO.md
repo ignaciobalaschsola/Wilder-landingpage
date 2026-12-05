@@ -105,6 +105,16 @@ Take one item, do it, tick it here in the same commit. Since 1 Dec 2026 the site
   Hand back which setup, the cost of one month, what a person does in the tool, and what would make that setup fail. Paying is not decided. If both still tests miss the Halcy bar, say so. A person with a camera is the specialist if a model cannot reach it. Do not invent what that person would cost.
   The same job is the open note in Wilder-planning, `apps/style/notes/20261203-184200-ibs-grok-photograph-tool.md`.
 
+- [ ] **16. Storyboard for See it in action, as photographs animated by Runway or Higgsfield.** Ignacio, 5 Dec 2026:
+  "use runway or higgsfield to convert all images/animations into animations made by them (except the W and Wilder
+  and tagline) … just create a rough storyboard". Draft on branch `agent/landing-sprint-dec5`: `storyboard/index.html`
+  (open it from a local server; it has an animatic). Fifteen shots, 68 seconds: Ben in bed at 00:40, his three friends
+  say yes, the usual way (twenty tabs) against an agency planning it to a T, sealed offers, own shares, Friday morning,
+  the four out of the door, the trip, phones face down. It answers items 1, 1b, 6, 8 and the door and photographs
+  of 3 Dec in one story. The shots and their prompts are data in `storyboard/shots.js`; the six Home stills (H1–H6)
+  are there too. App screens stay in code, in colour, over the clips. Not decided: paying for either tool, the
+  fourth friend's name (Omar is a placeholder), and the story itself until Ignacio likes it.
+
 ## Waiting on someone else
 
 - [ ] **The web address.** On 1 December the CNAME resolved to `ignaciobalaschsola.github.io`, but a fresh HTTPS client received a certificate for a different hostname. Check custom-domain certificate provisioning in GitHub Pages settings and enable HTTPS once it is ready.

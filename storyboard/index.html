@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Storyboard · See it in action · Wilder</title>
+<link rel="icon" href="../film/wilder.svg" type="image/svg+xml">
+<link rel="stylesheet" href="storyboard.css?v=20261205">
+</head>
+<body>
+<header class="sb-head">
+  <a class="sb-back" href="../story.html">← See it in action</a>
+  <p class="sb-kicker">Storyboard · rough · 5 Dec 2026</p>
+  <h1>One night, one yes, one trip.</h1>
+  <p class="sb-lede">The story follows Ben from his bed at 00:40 to a table by the sea. Every picture becomes a black-and-white photograph, generated as a still and then animated by Runway or Higgsfield. The W, the word Wilder, the line and the struck headline stay in code, as they are. The app screens stay in code too, in colour, laid over the photographs, so no model ever draws Wilder’s interface.</p>
+  <dl class="sb-totals" id="sb-totals"></dl>
+  <div class="sb-actions">
+    <button type="button" id="sb-play">▶ Play the animatic</button>
+    <a href="#home-stills">Home › How it works: six stills</a>
+    <a href="#how-to-make">How a shot gets made</a>
+  </div>
+  <ul class="sb-legend">
+    <li><i class="k-grey"></i> Grey sketch: the black-and-white photograph</li>
+    <li><i class="k-pink"></i> Pink dashes: the camera</li>
+    <li><i class="k-app"></i> Colour card: the app screen, drawn in code</li>
+  </ul>
+</header>
+
+<main>
+  <ol class="sb-grid" id="sb-story"></ol>
+
+  <section class="sb-section" id="home-stills">
+    <h2>Home › How it works: six stills</h2>
+    <p>The grey frames on Home (H1–H6) are waiting for these. Stills first; a still is animated only after it is accepted.</p>
+    <ol class="sb-stills" id="sb-home"></ol>
+  </section>
+
+  <section class="sb-section" id="how-to-make">
+    <h2>How a shot gets made</h2>
+    <ol class="sb-steps">
+      <li><b>Still.</b> Make the photograph first, with the shot’s still prompt and Ines’s sheet (<code>workspace/style/references/taste/20261203-ines-retro-bw</code> in the planning repository) as the style reference. Four or more tries per shot; keep the one closest to the Halcy bar: crop, hard light, what is left out.</li>
+      <li><b>The same four people.</b> Make one portrait of each of Ben, Ana, Lea and Omar first and give them to every later shot as character references, so they stay the same people from S1 to S13.</li>
+      <li><b>Accept.</b> A person accepts the still before it moves. Grok Imagine is out for these pictures (3 Dec).</li>
+      <li><b>Animate.</b> Image to video with the shot’s motion prompt: Runway for most shots, Higgsfield where the shot is a named camera move (S7, S10). 4–6 seconds each, no sound.</li>
+      <li><b>Lay the app on top in code.</b> The colour card, the threads and the checkmarks are HTML over the clip, moved by the scroll, so the text is sharp and true to the app.</li>
+      <li><b>Scroll plays it.</b> Each clip is scrubbed by the scroll (no buttons, TODO item 8), as the canvas film is today.</li>
+    </ol>
+    <p class="sb-warn"><b>Not decided:</b> paying for either tool, and which plan. Neither account exists yet, and no price here is checked. On 3 Dec Higgsfield’s Starter plan was recorded at $19 a month for 270 credits; Runway’s prices were not read.</p>
+  </section>
+</main>
+
+<div class="sb-player" id="sb-player" hidden>
+  <div class="sb-player-frame"><div class="sb-player-pic" id="sb-player-pic"></div><div class="sb-player-app" id="sb-player-app"></div></div>
+  <p class="sb-player-title" id="sb-player-title"></p>
+  <button type="button" id="sb-close">Close</button>
+</div>
+
+<script src="sketch.js?v=20261205"></script>
+<script src="shots.js?v=20261205"></script>
+<script src="storyboard.js?v=20261205"></script>
+</body>
+</html>
