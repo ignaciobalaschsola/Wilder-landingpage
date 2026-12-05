@@ -431,3 +431,6 @@ svg.bed-stitches, #wilder-press .wp-threads {
 
 /* Home headline since 2 Dec 2026 (Ignacio): one plain sentence, so it is set smaller than the old three-word one. */
 .welcome-copy h1.welcome-statement { color: var(--pink, #EC4274); font-size: clamp(34px, min(5.6vw, 8.6vh), 92px); line-height: .95; letter-spacing: -.045em; max-width: 11ch; text-wrap: balance; }
+/* Ignacio, 5 Dec 2026: no lines in the four rooms. The film's threads therefore begin in the film itself,
+   fading in from nothing at its top instead of arriving from the rooms. */
+#wilder-press .wp-threads { -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 22%); mask-image: linear-gradient(to bottom, transparent 0, #000 22%); }

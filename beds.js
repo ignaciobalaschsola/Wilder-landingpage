@@ -183,8 +183,7 @@
     // Each friend killing time their own way, every one of them on the phone.
     SCENES[k](f, t);
     handset(f, k, t, handoff);
-    // The outgoing length sits in front, with its first bend lifting off the glass.
-    strokeCord(drawing.departure, handoff.emerging, f.cord, drawing.u);
+    // No cord leaves the phone here (Ignacio, 5 Dec 2026: no lines in the four rooms).
   }
 
   // Every visible screen has its own moving feed, even when scrolling stops.

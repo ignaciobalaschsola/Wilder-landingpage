@@ -238,9 +238,9 @@
     } else sleep(pageInk);
 
     const lanes = layout();
-    if (bedroom.bottom >= 0 && bedroom.top <= H) {
-      rooms.forEach((room, k) => fromBedroom(bedPaths[k], room, rooms, bedroom, lanes[k]));
-    }
+    // The four rooms carry no lines (Ignacio, 5 Dec 2026): the cords from the rooms down to the film
+    // are not drawn. The film's own chapter rail still draws its threads.
+    bedPaths.forEach(path => path.removeAttribute('d'));
     if (stage.top <= H && stage.bottom >= 0) {
       const rail = window.wilderFilmRail;
       const nextOnScreen = mission.getBoundingClientRect().top <= H && film.dataset.scene === 'midnight';
