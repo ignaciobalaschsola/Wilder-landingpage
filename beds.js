@@ -513,6 +513,13 @@
   function ensureLayout() {
     if (stage.clientWidth !== W || stage.clientHeight !== H || dpr !== window.WilderPaper.density(stage.clientWidth, stage.clientHeight)) layout();
   }
+  // The order on arrival (Ignacio, 5 Dec 2026): each friend's line falls straight to the top of their
+  // room, is drawn down into it until gone (retract), and only then does the room appear (reveal).
+  // Both are read from how far the pinned rooms' stage has been scrolled (entrance, in screen heights).
+  window.wilderRoomPhase = {
+    retract: (k, e) => still.matches ? 1 : ease(span(.04 + k * .05, .34 + k * .05, e)),
+    reveal: (k, e) => still.matches ? 1 : ease(span(.30 + k * .05, .52 + k * .05, e)),
+  };
   window.wilderBedCords = () => {
     ensureLayout();
     const time = timeline(), bounds = stage.getBoundingClientRect();
@@ -561,8 +568,11 @@
     c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
     rooms.forEach((rm, k) => {
       const handoff = roomProgress(time, rm, k);
+      const shown = window.wilderRoomPhase.reveal(k, time.entrance);
+      if (shown <= 0) return;
       c.save();
-      c.translate(rm.x, rm.y); c.scale(rm.u, rm.u);
+      c.globalAlpha = shown;
+      c.translate(rm.x, rm.y + (1 - shown) * 18); c.scale(rm.u, rm.u);
       c.beginPath(); c.roundRect(0, 0, 100, 80, 2.4); c.clip();
       room(FRIENDS[k], k, t, rm, handoff);
       c.shadowColor = "rgba(110,76,40,.4)"; c.shadowBlur = 5 * rm.u * dpr; c.shadowOffsetY = 1.2 * rm.u * dpr;

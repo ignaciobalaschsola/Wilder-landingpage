@@ -92,36 +92,31 @@
     return r.top + r.height * .59 + h / 2 + (790.9 - 486.5) * unit;
   }
 
-  function fromMark(k, b, tag, textLeft, fallen, bedProgress, pen) {
-    const gap = Math.max(3.9, Math.min(8, W * .009));
-    const lane = (k - 1.5) * gap;
-    // Keep the cords clear of the story guide on the right edge (story-guide.js).
-    const guide = window.wilderStoryGuide?.getBoundingClientRect();
-    const margin = Math.max(Math.min(W * .068, 90), guide?.width ? W - guide.left + 3 * gap + pen : 0);
-    // Keep the text clear. The bundle crosses the paper in the space between the two headlines.
-    const right = W - margin - lane;
-    const spread = gap * 1.5;
-    const left = Math.max(spread + pen, Math.min(margin, textLeft - spread - pen - 5)) + lane;
-    const by = b.top + b.height * .50, ty = tag.top + tag.height * .50;
-    // The cords come back in from the top edge, where the W left, and fall down the right margin.
+  // After the W (Ignacio, 5 Dec 2026): the four cords come back in from the top edge as four straight
+  // lines, one above each room, and fall straight down to the top of their own room. Once the rooms'
+  // stage is pinned, each line is drawn down into its room from the top until it is gone; only then
+  // does the room appear (beds.js reads the same window.wilderRoomPhase). The lines break around the
+  // words they pass ("Wilder", its line, the struck headline) instead of crossing them.
+  function fromMark(k, room, fallen, pen, entrance) {
+    // Two by two on a phone: the upper room's line runs at a third of its width and the lower room's at
+    // two thirds, so the two lines of a column never lie on top of each other.
+    const wide = W / H > 1.05;
+    const share = wide ? .5 : (k < 2 ? .34 : .66);
+    const x = room.rect.left + (room.rect.right - room.rect.left) * share;
+    const roomTop = room.rect.top - pen * 1.5;
     const top = -pen * 2;
-    const curves = [
-      [right, mix(top, by - H * .31, .3), right, by - H * .47, right, by - H * .31],
-      [right, by - H * .07, right - W * .012, by + H * .16, right - W * .025, by + H * .23],
-      [right - W * .12, by + H * .47, left + W * .11, ty - H * .47, left, ty - H * .28],
-      [left, ty - H * .16, left, ty + H * .13, left, ty + H * .22],
-    ];
-    // Since 2 Dec 2026 (Ignacio) the cords no longer run on to the rooms: past the tagline they
-    // fade away down the left margin, as if they vanish into the page.
-    const fadeFrom = ty + H * .02, fadeTo = ty + H * .22;
-    const ink = pageInk.createLinearGradient(0, fadeFrom, 0, fadeTo);
-    ink.addColorStop(0, colors[k]);
-    ink.addColorStop(1, colors[k] + "00");
-    const readingLine = H * .70 + bedProgress * H * .65 - k * 2;
-    // The tip falls a little faster than the page scrolls, with the left-most cord leading,
-    // until it reaches the reading line and then keeps pace with it.
-    const tip = Math.min(readingLine, fadeTo, top + Math.max(0, fallen * 1.8 - (3 - k) * pen * 2.5));
-    draw(pageInk, [right, top], curves, tip, ink, pen);
+    // The tips fall a little faster than the page, the left-most first.
+    const tip = Math.min(roomTop, top + Math.max(0, fallen * 1.8 - k * pen * 6));
+    const gone = window.wilderRoomPhase?.retract(k, entrance) ?? 0;
+    const tail = top + (roomTop - top) * gone;
+    if (tip - tail < 1) return;
+    pageInk.beginPath();
+    pageInk.moveTo(x, tail);
+    pageInk.lineTo(x, tip);
+    pageInk.lineCap = "round";
+    pageInk.lineWidth = pen;
+    pageInk.strokeStyle = colors[k];
+    pageInk.stroke();
   }
 
   // The gutter follows the order in which the strands leave the rooms. On a
@@ -229,11 +224,19 @@
       prepare(pageInk, W, H, window.WilderPaper.density(W, H));
       pageInk.save();
       pageInk.beginPath(); pageInk.rect(0, 0, W, H);
-      for (const {rect: r} of rooms) pageInk.rect(r.left, r.top, r.right - r.left, r.bottom - r.top);
+      // Leave the words clear: the lines stop just above a word and continue below it.
+      const words = [...brand.querySelectorAll(".brand-word, .brand-line"), ...tagline.querySelectorAll(".intro-head")];
+      for (const el of words) {
+        const r = el.getBoundingClientRect();
+        if (r.bottom > 0 && r.top < H) pageInk.rect(r.left - 14, r.top - 12, r.width + 28, r.height + 24);
+      }
+      const entrance = -beds.getBoundingClientRect().top / H;
+      // On a phone two rooms sit above the other two: a line never crosses a room already showing.
+      rooms.forEach(({rect: r}, k) => {
+        if ((window.wilderRoomPhase?.reveal(k, entrance) ?? 0) > 0) pageInk.rect(r.left, r.top, r.right - r.left, r.bottom - r.top);
+      });
       pageInk.clip('evenodd');
-      const b = brand.getBoundingClientRect(), tag = tagline.getBoundingClientRect();
-      const left = Math.min(...Array.from(tagline.querySelectorAll('.intro-head span'), el => el.getBoundingClientRect().left));
-      rooms.forEach((room, k) => fromMark(k, b, tag, left, fallen, bed.progress, bed.width));
+      rooms.forEach((room, k) => fromMark(k, room, fallen, Math.max(2.6, bed.width * 1.15), entrance));
       pageInk.restore();
     } else sleep(pageInk);
 

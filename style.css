@@ -178,7 +178,7 @@ body { color-scheme: light; background: var(--site-paper); }
 }
 
 /* Let the rooms hold briefly while the phones light up, then move straight into the calendar. */
-.beds { height: 165vh; height: 165svh; position: relative; background: var(--site-paper); }
+.beds { height: 215vh; height: 215svh; position: relative; background: var(--site-paper); }
 .beds-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
 .beds-art { position: absolute; inset: 0; width: 100%; height: 100%; }
 @media (prefers-reduced-motion: reduce) { .beds { height: auto; } .beds-stage { position: relative; } }
@@ -442,3 +442,7 @@ svg.bed-stitches, #wilder-press .wp-threads {
 .plan-flag[aria-expanded="true"] .pf-body { display: block; }
 .plan-flag:focus-visible { outline: 3px solid #ec4274; outline-offset: 2px; }
 .plan-flag-film { top: 84px; left: 50%; transform: translateX(-50%); max-width: min(34rem, 86%); }
+/* The prelude before the W (intro.js): four threads wander, then the opening takes over. */
+.intro { height: 360vh; }
+.intro-prelude { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+.plan-flag.plan-flag-inside { font-size: .66rem; padding: 4px 8px; margin-left: 4px; width: auto !important; max-width: calc(var(--room-w, 45vw) - 8px); }

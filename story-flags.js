@@ -47,11 +47,19 @@
       const cords = window.wilderBedCords?.();
       if (!cords) return;
       const b = stage.getBoundingClientRect();
+      const entrance = -stage.parentElement.getBoundingClientRect().top / innerHeight;
       cords.rooms.forEach(({ rect }, k) => {
         const f = flags[k];
         f.style.left = `${rect.left - b.left}px`;
-        f.style.top = `${rect.bottom - b.top + 8}px`;
+        // Under the room on a wide screen; inside its foot on a phone, where another room sits below.
+        const wide = innerWidth / innerHeight > 1.05;
+        f.classList.toggle("plan-flag-inside", !wide);
+        f.style.top = wide ? `${rect.bottom - b.top + 8}px` : `${rect.bottom - b.top - f.offsetHeight - 6}px`;
         f.style.width = `${rect.right - rect.left}px`;
+        // A flag shows with its room, never before it.
+        const shown = window.wilderRoomPhase?.reveal(k, entrance) ?? 1;
+        f.style.opacity = String(shown);
+        f.style.visibility = shown > 0 ? "visible" : "hidden";
       });
     };
     const schedule = () => { if (!raf) raf = requestAnimationFrame(place); };
