@@ -155,6 +155,31 @@ window.WilderStoryboard = (() => {
       prompt: null, fixes: ["Ines 3 Dec: photographs of people, hung, stays"] },
   ];
 
+  // How each scene is built (Ignacio, 5 Dec 2026): every photographed scene is one 30-second video that
+  // starts and ends on the same frame, so it loops without a seam, and the people keep shifting a little in
+  // their relaxed positions so it reads as real. Each frame in this storyboard is a single still labelled
+  // with its layers: what video generation makes, what generated assets move over it, and what code draws.
+  const LOOP = "30 s seamless loop: the first and last frame are the same still. People stay in their relaxed position but keep shifting slightly (breathing, a hand moving, a foot crossing, a head tilt), so it reads as real footage. Camera locked or a very slow drift that returns to its start.";
+  const EXTRA = {
+    S1: [["Video asset", "Phone-light flicker on his face, generated as a separate light pass and animated over the base."]],
+    S2: [["Code", "The proposal card leaving to the right when the thumb swipes."]],
+    S3: [["Video generation", "Three separate 30 s loops, one per friend, played side by side."], ["Code", "Ana ✓, Lea ✓, Ben ✓ ticking in one by one in their colours."]],
+    S5: [["Video asset", "Phone buzz and screen glow on the table, animated over the base."], ["Code", "The tab counter ticking up."]],
+    S6: [["Code", "The brief card sliding in from the left."]],
+    S7: [["Video generation", "Higgsfield camera preset (slow dolly out) for the base loop; it must return to the first frame."], ["Code", "Four faces filling in on the vote."]],
+    S8: [["Video generation", "Four separate 30 s loops in a grid."], ["Code", "Checkmarks filling in, one per friend."]],
+    S9: [["Video asset", "Morning light shifting across the duvet."]],
+    S10: [["Video generation", "Higgsfield preset (dolly out). The walk-out happens once mid-loop; the loop returns to the empty lit doorway."]],
+    S11: [["Video asset", "Sun glints on the water, animated over the base."]],
+    S13: [["Video asset", "Candle and string-light flicker as a separate light pass."]],
+  };
+  for (const shot of story) {
+    if (shot.tool === "code") { shot.layers = [["Code", shot.motion]]; continue; }
+    shot.seconds = 30;
+    shot.layers = [["Video generation", (shot.tool === "higgsfield" ? "Higgsfield" : "Runway") + " image-to-video from the accepted still: 30 s, first frame = last frame, people shifting slightly."], ...(EXTRA[shot.id] || []), ...(shot.app ? [["Code", "The app card in colour, laid over the video (never generated)."]] : [])];
+    if (shot.prompt) shot.prompt.motion += " Make it a seamless 30-second loop: end on exactly the opening frame. The people keep shifting slightly in their relaxed positions.";
+  }
+
   // Home › How it works: one still each (animated later only if the still is accepted).
   const home = [
     ["H1", "A young woman on her bed at night, phone light on her face, marking days with her thumb.", "Overhead, young woman lying on her bed at night, phone above her face lighting it, thumb on the screen. "],
@@ -165,5 +190,5 @@ window.WilderStoryboard = (() => {
     ["H6", "The four step out of a door into hard sun.", "From inside a dark hallway, four friends walk out of an open door into hard sunlight. "],
   ].map(([id, picture, p]) => ({ id, picture, prompt: p + STYLE }));
 
-  return { STYLE, MOTION, story, home };
+  return { STYLE, MOTION, LOOP, story, home };
 })();

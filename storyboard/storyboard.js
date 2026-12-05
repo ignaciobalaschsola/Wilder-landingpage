@@ -10,7 +10,7 @@
 
   document.getElementById("sb-totals").innerHTML = [
     ["Shots", story.length],
-    ["Seconds", story.reduce((t, s) => t + s.seconds, 0)],
+    ["Each scene", "30 s loop"],
     ["Runway", story.filter(s => s.tool === "runway").length],
     ["Higgsfield", story.filter(s => s.tool === "higgsfield").length],
     ["Code only", story.filter(s => s.tool === "code").length],
@@ -18,11 +18,12 @@
 
   document.getElementById("sb-story").innerHTML = story.map(s => `
     <li class="sb-shot" id="${s.id}">
-      <div class="sb-pic">${draw(s.sketch)}${app(s.app)}<span class="sb-id">${s.id}</span><span class="sb-tool sb-tool-${s.tool}">${TOOL[s.tool]} · ${s.seconds}s</span></div>
+      <div class="sb-pic">${draw(s.sketch)}${app(s.app)}<span class="sb-id">${s.id}</span><span class="sb-tool sb-tool-${s.tool}">${TOOL[s.tool]} · ${s.tool === "code" ? s.seconds + "s" : "30 s loop"}</span><span class="sb-stack">${[...new Set(s.layers.map(l => l[0]))].map(k => `<i data-k="${esc(k)}">${esc(k)}</i>`).join("")}</span></div>
       <p class="sb-act">${esc(s.act)}</p>
       <h2>${strike(s.title)}</h2>
       <p><b>Picture.</b> ${esc(s.picture)}</p>
       <p><b>Moves.</b> ${esc(s.motion)}</p>
+      <ol class="sb-layers">${s.layers.map(([k, v]) => `<li data-k="${esc(k)}"><b>${esc(k)}</b> ${esc(v)}</li>`).join("")}</ol>
       ${s.prompt ? `<details><summary>Prompts</summary><p><b>Still</b> ${esc(s.prompt.still)}</p><p><b>Motion</b> ${esc(s.prompt.motion)}</p><button type="button" class="sb-copy" data-copy="${esc(s.prompt.still + "\n\n" + s.prompt.motion)}">Copy both</button></details>` : ""}
       <ul class="sb-fixes">${s.fixes.map(f => `<li>${esc(f)}</li>`).join("")}</ul>
     </li>`).join("");
@@ -50,9 +51,9 @@
     appBox.innerHTML = app(s.app);
     title.innerHTML = `${s.id} · ${strike(s.title)}`;
     const svg = pic.firstElementChild;
-    if (!reduce) svg.animate([{ transform: "scale(1)" }, { transform: "scale(1.08)" }], { duration: s.seconds * 1000, easing: "cubic-bezier(.3,.1,.3,1)", fill: "forwards" });
+    if (!reduce) svg.animate([{ transform: "scale(1)" }, { transform: "scale(1.08)" }], { duration: 3500, easing: "cubic-bezier(.3,.1,.3,1)", fill: "forwards" });
     appBox.animate?.([{ opacity: 0, transform: "translateY(16px)" }, { opacity: 1, transform: "none" }], { duration: reduce ? 1 : 700, delay: reduce ? 0 : 500, easing: "cubic-bezier(.16,1,.3,1)", fill: "both" });
-    timer = setTimeout(() => show(i + 1), s.seconds * 1000);
+    timer = setTimeout(() => show(i + 1), 3500);
   }
   function stop() { clearTimeout(timer); player.hidden = true; }
   document.getElementById("sb-play").addEventListener("click", () => { player.hidden = false; show(0); });

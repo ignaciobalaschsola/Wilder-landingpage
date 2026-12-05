@@ -58,3 +58,13 @@ code { font-size: .85em; background: #2b12190f; padding: 1px 5px; border-radius:
   .sb-shot { animation: sb-in .8s cubic-bezier(.16, 1, .3, 1) both; }
   @keyframes sb-in { from { opacity: 0; transform: translateY(14px); } }
 }
+/* Layers: how each frame is built. Grey = video generation, ink = generated assets over it, pink = code. */
+.sb-layers { list-style: none; padding: 0; margin: 10px 0; display: grid; gap: 6px; }
+.sb-layers li { font-size: .86rem; line-height: 1.4; padding: 7px 10px; border-radius: 8px; background: #fff; border-left: 4px solid #8a8a8a; }
+.sb-layers li[data-k="Video asset"] { border-left-color: #2b1219; }
+.sb-layers li[data-k="Code"] { border-left-color: var(--pink); }
+.sb-layers b { display: block; font-size: .7rem; letter-spacing: .07em; text-transform: uppercase; color: #2b1219b3; }
+.sb-stack { position: absolute; left: 8px; bottom: 8px; display: flex; flex-direction: column; gap: 3px; align-items: flex-start; }
+.sb-stack i { font-style: normal; font-size: .62rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; padding: 2px 7px; border-radius: 4px; background: #8a8a8a; color: #fff; }
+.sb-stack i[data-k="Video asset"] { background: #2b1219; }
+.sb-stack i[data-k="Code"] { background: var(--pink); }
