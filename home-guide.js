@@ -12,21 +12,25 @@
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const STAGES = ["Who & when", "Brief", "Questions", "Offers", "Vote", "Pay"];
   const STAGE_LINES = {
-    "Who & when": "Who & when: the dates are still open. A trip at any stage can be opened.",
-    "Brief": "Brief: the wish for the trip, before anyone books it.",
-    "Questions": "Questions: what the group still has to ask.",
-    "Offers": "Offers: what came back.",
-    "Vote": "Vote: the group picks one.",
-    "Pay": "Pay: your share is ready.",
+    "Who & when": "Planning starts with who and when. The place comes later.",
+    "Brief": "The group’s wish becomes a brief. It goes to vetted travel agencies, without your names.",
+    "Questions": "Agencies can ask the group questions before they answer.",
+    "Offers": "Up to five agencies each send one sealed offer, planned down to the transfers.",
+    "Vote": "The group votes for one offer.",
+    "Pay": "Each of you pays your own share. The agency that runs the trip is named before you pay.",
   };
+  // Four chapters, shown under the sentence; a click jumps to a chapter's first step.
+  const CHAPTERS = ["When", "What", "Who plans it", "Go"];
 
   const caption = document.createElement("div");
   caption.className = "home-guide";
   caption.hidden = true;
   caption.innerHTML = `
     <p class="hg-line" role="status"></p>
+    <div class="hg-where"><ol class="hg-chapters" aria-label="Tour chapters"></ol><span class="hg-step" aria-hidden="true"></span></div>
     <div class="hg-track" role="progressbar" aria-label="How far through the tour" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
     <div class="hg-actions">
+      <button type="button" class="hg-back" aria-label="Previous step">Back</button>
       <button type="button" class="hg-next">Next</button>
       <button type="button" class="hg-end">End the tour</button>
     </div>`;
@@ -59,6 +63,9 @@
   const track = caption.querySelector(".hg-track");
   const fill = track.firstElementChild;
   const next = caption.querySelector(".hg-next");
+  const back = caption.querySelector(".hg-back");
+  const stepLabel = caption.querySelector(".hg-step");
+  const chapterList = caption.querySelector(".hg-chapters");
 
   let gen = 0;
   let touring = false;
@@ -189,7 +196,8 @@
 
   const slides = [
     {
-      text: "You mark the days you could get away. Wilder lines them up with your friends.",
+      chapter: 0,
+      text: "You mark the days you could get away. Wilder lines them up with your friends’ days.",
       async show() {
         press("#app-tab-calendar");
         press("[data-cal-view='availability']");
@@ -199,7 +207,8 @@
       },
     },
     {
-      text: "9–11 July works for you, Ana and Lea.",
+      chapter: 0,
+      text: "9–11 July works for you, Ana and Lea. No group chat needed.",
       async show() {
         press("#app-tab-calendar");
         document.querySelector("[data-demo-calendar]")?.dispatchEvent(
@@ -210,14 +219,16 @@
       },
     },
     {
-      text: "Preferences are the trips you’d like, the people you’d go with, and what you can spend.",
+      chapter: 1,
+      text: "Preferences say the trips you’d like, who you’d go with, and what you can spend.",
       async show() {
         press("#app-tab-prefs");
         return document.querySelector("#app-preview .prefs-tabs");
       },
     },
     {
-      text: "Wilder then proposes the people and the dates. A destination comes later.",
+      chapter: 1,
+      text: "Wilder proposes the people and the dates. Swipe right if you’re in.",
       async show(mine) {
         window.wilderProposals?.restart();
         if (!await openFeed("proposals", mine)) return null;
@@ -226,6 +237,7 @@
       },
     },
     {
+      chapter: 1,
       text: "Reels are short looks at a place, or a way of travelling.",
       async show(mine) {
         if (!await openFeed("reels", mine)) return null;
@@ -233,6 +245,7 @@
       },
     },
     {
+      chapter: 1,
       text: "Save one and it stays on your wishlist.",
       async show(mine) {
         const save = document.querySelector("#app-preview [data-reel-save]");
@@ -246,6 +259,7 @@
 
   for (const stage of STAGES) {
     slides.push({
+      chapter: stage === "Pay" ? 3 : 2,
       text: STAGE_LINES[stage],
       async show() {
         press("#app-tab-trips");
@@ -259,7 +273,8 @@
   }
 
   slides.push({
-    text: "That’s the core idea. You can explore the whole app.",
+    chapter: 3,
+    text: "That’s Wilder: you choose the people and the days, an agency plans the rest. Explore freely.",
     async show() {
       if (narrowed) {
         narrowed = false;
@@ -276,6 +291,13 @@
     say(slide.text);
     progress((i + 1) / slides.length);
     next.textContent = i === slides.length - 1 ? "Done" : "Next";
+    back.disabled = i === 0;
+    stepLabel.textContent = `${i + 1} of ${slides.length}`;
+    chapterList.querySelectorAll("button").forEach((b, n) => {
+      const on = n === slide.chapter;
+      b.classList.toggle("is-on", on);
+      if (on) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current");
+    });
     clearArrow();
     const el = await slide.show(mine);
     if (mine !== gen || !touring) return;
@@ -317,6 +339,29 @@
     if (!touring) return;
     if (index >= slides.length - 1) { stop(); return; }
     showSlide(index + 1);
+  });
+  back.addEventListener("click", () => { if (touring && index > 0) showSlide(index - 1); });
+  CHAPTERS.forEach((name, n) => {
+    const li = document.createElement("li");
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = name;
+    b.addEventListener("click", () => {
+      const first = slides.findIndex(sl => sl.chapter === n);
+      if (touring && first >= 0) showSlide(first);
+    });
+    li.append(b);
+    chapterList.append(li);
+  });
+  // Arrow keys step through the tour while it is open and nothing is being typed; Escape ends it.
+  document.addEventListener("keydown", e => {
+    if (!touring || e.altKey || e.metaKey || e.ctrlKey) return;
+    if (e.target.closest?.("input, textarea, select, [contenteditable]")) return;
+    const rect = frame.getBoundingClientRect();
+    if (rect.bottom < 0 || rect.top > innerHeight) return;
+    if (e.key === "ArrowRight") { e.preventDefault(); next.click(); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); back.click(); }
+    else if (e.key === "Escape") stop();
   });
   caption.querySelector(".hg-end").addEventListener("click", stop);
   again.addEventListener("click", start);

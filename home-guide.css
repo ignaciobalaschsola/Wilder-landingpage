@@ -111,3 +111,57 @@
   .home-guide, .hg-again, .hg-arrow { display: none !important; }
   #app-preview [data-cal-grid].hg-target { outline: none; }
 }
+
+/* 5 Dec 2026: step count, four chapters and Back, so a visitor always knows where they are in the tour. */
+.home-guide .hg-step {
+  margin: 0;
+  color: #2b121999;
+  font: 600 .75rem/1 WilderOutfit, Outfit, system-ui, sans-serif;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.home-guide .hg-chapters {
+  display: flex;
+  gap: 4px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.home-guide .hg-chapters button {
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: #2b121980;
+  cursor: pointer;
+  font: 560 .8125rem/1.2 WilderOutfit, Outfit, system-ui, sans-serif;
+}
+.home-guide .hg-chapters button:hover { color: #2b1219; }
+.home-guide .hg-chapters button.is-on { color: #ec4274; font-weight: 720; }
+.home-guide .hg-chapters button:focus-visible,
+.home-guide .hg-back:focus-visible { outline: 3px solid #ec4274; outline-offset: 3px; border-radius: 6px; }
+.home-guide .hg-back {
+  padding: 7px 12px;
+  border: 1.5px solid #2b121933;
+  border-radius: 999px;
+  background: transparent;
+  color: #2b1219;
+  cursor: pointer;
+  font: 600 .875rem/1 WilderOutfit, Outfit, system-ui, sans-serif;
+}
+.home-guide .hg-back:disabled { opacity: .35; cursor: default; }
+.home-guide .hg-back:not(:disabled):hover { border-color: #ec4274; color: #ec4274; }
+/* Every pointed-at thing gets the same thin pink ring, not only the calendar. */
+#app-preview .hg-target {
+  outline: 1.5px solid #ec4274;
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #app-preview .hg-target { animation: hg-ring 1.6s cubic-bezier(.2,.7,.2,1) 1; }
+  @keyframes hg-ring { from { outline-offset: 10px; outline-color: transparent; } to { outline-offset: 3px; } }
+}
+.home-guide .hg-where { display: flex; align-items: baseline; gap: 14px; }
+.home-guide .hg-where .hg-step { font-size: .6875rem; }
+.home-guide { gap: 8px; }

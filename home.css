@@ -16,7 +16,7 @@
   .welcome-copy { align-self: center; padding-block: 32px; }
   #app-preview { border-radius: 0; display: grid; align-items: center; }
   #app-preview #how { border-radius: 0; padding-block: 24px; background: none; }
-  #app-preview .app-frame { width: min(100%, 360px, calc((100svh - 220px) / 1.72)); --phone-height: min(172cqi, calc(100svh - 200px)); }
+  #app-preview .app-frame { width: min(100%, 360px, calc((100svh - 350px) / 1.72)); --phone-height: min(172cqi, calc(100svh - 330px)); }
   .site-header { border-bottom-color: transparent; }
 }
 /* On a phone the picture stays a rounded card under the words, and the phone fills the width. */
